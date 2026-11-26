@@ -1,6 +1,7 @@
 package eu.darken.sdmse.appcontrol.ui.list.actions
 
 import android.content.Context
+import eu.darken.sdmse.appcontrol.core.ApkHasher
 import eu.darken.sdmse.appcontrol.core.AppControl
 import eu.darken.sdmse.appcontrol.core.AppInfo
 import eu.darken.sdmse.appcontrol.core.archive.ArchiveException
@@ -15,10 +16,14 @@ import eu.darken.sdmse.appcontrol.core.uninstall.UninstallTask
 import eu.darken.sdmse.appcontrol.ui.list.actions.items.AppActionItem
 import eu.darken.sdmse.common.ca.CaString
 import eu.darken.sdmse.common.ca.toCaString
+import eu.darken.sdmse.common.files.APath
+import eu.darken.sdmse.common.files.local.LocalPath
+import eu.darken.sdmse.common.hashing.Hasher
 import eu.darken.sdmse.common.pkgs.Pkg
 import eu.darken.sdmse.common.pkgs.features.InstallDetails
 import eu.darken.sdmse.common.pkgs.features.InstallId
 import eu.darken.sdmse.common.pkgs.features.Installed
+import eu.darken.sdmse.common.pkgs.features.SourceAvailable
 import eu.darken.sdmse.common.progress.Progress
 import eu.darken.sdmse.common.user.UserHandle2
 import eu.darken.sdmse.common.user.UserManager2
@@ -34,17 +39,23 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import okio.ByteString.Companion.decodeHex
+import okio.IOException
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
+import java.time.Instant
 
 class AppActionViewModelTest : BaseTest() {
 
@@ -61,13 +72,23 @@ class AppActionViewModelTest : BaseTest() {
         canBeRestored: Boolean = false,
         canBeExported: Boolean = false,
         isEnabled: Boolean = true,
+        sourceDir: APath? = null,
+        splitSources: Set<APath>? = null,
+        versionCode: Long = 1L,
+        updatedAt: Instant = Instant.parse("2026-04-01T12:00:00Z"),
     ): AppInfo {
         val pkgId = Pkg.Id(pkgName)
         val installId = InstallId(pkgId, userHandle)
         val labelCa: CaString = label.toCaString()
+        // Only a package with a source dir implements SourceAvailable, like HiddenPkg doesn't.
+        val interfaces = if (sourceDir != null) {
+            arrayOf(InstallDetails::class, SourceAvailable::class)
+        } else {
+            arrayOf(InstallDetails::class)
+        }
         val pkg = mockk<Installed>(
             relaxed = true,
-            moreInterfaces = arrayOf(InstallDetails::class),
+            moreInterfaces = interfaces,
         ).apply {
             every { id } returns pkgId
             every { this@apply.installId } returns installId
@@ -77,6 +98,12 @@ class AppActionViewModelTest : BaseTest() {
             every { (this@apply as InstallDetails).isEnabled } returns isEnabled
             every { (this@apply as InstallDetails).isSystemApp } returns false
             every { (this@apply as InstallDetails).installerInfo } returns mockk(relaxed = true)
+            every { this@apply.versionCode } returns versionCode
+            every { (this@apply as InstallDetails).updatedAt } returns updatedAt
+            if (sourceDir != null) {
+                every { (this@apply as SourceAvailable).sourceDir } returns sourceDir
+                every { (this@apply as SourceAvailable).splitSources } returns splitSources
+            }
         }
         return AppInfo(
             pkg = pkg,
@@ -126,6 +153,7 @@ class AppActionViewModelTest : BaseTest() {
         val userManager: UserManager2,
         val stateFlow: MutableStateFlow<AppControl.State>,
         val exclusionsFlow: MutableStateFlow<Collection<ExclusionHolder>>,
+        val apkHasher: ApkHasher,
     )
 
     private class CollectedEvents<T>(
@@ -165,6 +193,7 @@ class AppActionViewModelTest : BaseTest() {
         canForceStop: Boolean = true,
         canArchive: Boolean = false,
         canRestore: Boolean = false,
+        apkHasher: ApkHasher = mockk(relaxed = true),
     ): Harness {
         val stateFlow = MutableStateFlow(
             appControlState(
@@ -206,6 +235,7 @@ class AppActionViewModelTest : BaseTest() {
             taskManager = taskSubmitter,
             exclusionManager = exclusionManager,
             userManager2 = userManager,
+            apkHasher = apkHasher,
         )
         return Harness(
             vm = vm,
@@ -215,7 +245,14 @@ class AppActionViewModelTest : BaseTest() {
             userManager = userManager,
             stateFlow = stateFlow,
             exclusionsFlow = exclusionsFlow,
+            apkHasher = apkHasher,
         )
+    }
+
+    private fun TestScope.keepStateAlive(vm: AppActionViewModel) {
+        backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            vm.state.collect { /* keep WhileSubscribed alive */ }
+        }
     }
 
     // ─────────────────────────── state binding ───────────────────────────
@@ -604,9 +641,218 @@ class AppActionViewModelTest : BaseTest() {
         h.vm.state.first().appInfo?.installId shouldBe installId
     }
 
+    // ─────────────────────────── base APK hash ───────────────────────────
+
+    private val baseApk = LocalPath.build("/data/app/com.a.app-1/base.apk")
+    private val updatedBaseApk = LocalPath.build("/data/app/com.a.app-2/base.apk")
+
+    private fun hashResult(hex: String) = Hasher.Result(Hasher.Type.SHA256, hex.decodeHex())
+
+    private val AppActionViewModel.State.apkHash: AppActionItem.Info.ApkHash?
+        get() = items?.filterIsInstance<AppActionItem.Info.ApkHash>()?.singleOrNull()
+
+    @Test
+    fun `the hash row goes from loading to ready with the rest of the sheet rendered`() = runTest2 {
+        val app = appInfo("com.a.app", sourceDir = baseApk)
+        val gate = CompletableDeferred<Hasher.Result>()
+        val hasher = mockk<ApkHasher>().apply { coEvery { sha256(baseApk) } coAnswers { gate.await() } }
+        val h = harness(apps = listOf(app), apkHasher = hasher)
+        keepStateAlive(h.vm)
+
+        h.vm.setInstallId(app.installId)
+        advanceUntilIdle()
+
+        h.vm.state.value.apkHash shouldBe AppActionItem.Info.ApkHash(
+            state = AppActionItem.Info.ApkHash.State.Loading,
+            isSplitInstall = false,
+        )
+        h.vm.state.value.items!!.any { it is AppActionItem.Info.Usage } shouldBe true
+        h.vm.state.value.items!!.any { it is AppActionItem.Action.Uninstall } shouldBe true
+
+        gate.complete(hashResult(HASH_OLD))
+        advanceUntilIdle()
+
+        h.vm.state.value.apkHash!!.state shouldBe AppActionItem.Info.ApkHash.State.Ready(HASH_OLD)
+        h.vm.state.value.appInfo?.installId shouldBe app.installId
+    }
+
+    @Test
+    fun `a failed read stays in the hash row and the sheet keeps rendering`() = runTest2 {
+        val app = appInfo("com.a.app", sourceDir = baseApk)
+        val hasher = mockk<ApkHasher>().apply { coEvery { sha256(any()) } throws IOException("unreadable") }
+        val h = harness(apps = listOf(app), apkHasher = hasher)
+        val errors = collectErrors(h.vm)
+        keepStateAlive(h.vm)
+
+        h.vm.setInstallId(app.installId)
+        advanceUntilIdle()
+
+        h.vm.state.value.apkHash!!.state shouldBe AppActionItem.Info.ApkHash.State.Failed
+        h.vm.state.value.appInfo?.installId shouldBe app.installId
+        h.vm.state.value.items!!.any { it is AppActionItem.Action.Uninstall } shouldBe true
+        errors.list shouldBe emptyList()
+        errors.cancel()
+    }
+
+    @Test
+    fun `a split install says so on the hash row`() = runTest2 {
+        val app = appInfo(
+            "com.a.app",
+            sourceDir = baseApk,
+            splitSources = setOf(LocalPath.build("/data/app/com.a.app-1/split_config.xxhdpi.apk")),
+        )
+        val hasher = mockk<ApkHasher>().apply { coEvery { sha256(baseApk) } returns hashResult(HASH_OLD) }
+        val h = harness(apps = listOf(app), apkHasher = hasher)
+        keepStateAlive(h.vm)
+
+        h.vm.setInstallId(app.installId)
+        advanceUntilIdle()
+
+        h.vm.state.value.apkHash shouldBe AppActionItem.Info.ApkHash(
+            state = AppActionItem.Info.ApkHash.State.Ready(HASH_OLD),
+            isSplitInstall = true,
+        )
+    }
+
+    @Test
+    fun `a package without a source gets a normal sheet without a hash row`() = runTest2 {
+        val app = appInfo("com.a.app", sourceDir = null)
+        val hasher = mockk<ApkHasher>()
+        val h = harness(apps = listOf(app), apkHasher = hasher)
+        keepStateAlive(h.vm)
+
+        h.vm.setInstallId(app.installId)
+        advanceUntilIdle()
+
+        h.vm.state.value.appInfo?.installId shouldBe app.installId
+        h.vm.state.value.items.shouldNotBeEmpty()
+        h.vm.state.value.apkHash shouldBe null
+        coVerify(exactly = 0) { hasher.sha256(any()) }
+    }
+
+    @Test
+    fun `progress, refreshes and exclusion changes don't rehash`() = runTest2 {
+        val app = appInfo("com.a.app", sourceDir = baseApk)
+        val hasher = mockk<ApkHasher>().apply { coEvery { sha256(baseApk) } returns hashResult(HASH_OLD) }
+        val h = harness(apps = listOf(app), apkHasher = hasher)
+        keepStateAlive(h.vm)
+        h.vm.setInstallId(app.installId)
+        advanceUntilIdle()
+
+        h.stateFlow.value = h.stateFlow.value.copy(progress = Progress.Data())
+        advanceUntilIdle()
+        h.stateFlow.value = h.stateFlow.value.copy(data = null)
+        advanceUntilIdle()
+        h.stateFlow.value = appControlState(apps = listOf(appInfo("com.a.app", sourceDir = baseApk)))
+        advanceUntilIdle()
+        h.exclusionsFlow.value = listOf(
+            mockk<ExclusionHolder>().apply { every { exclusion } returns PkgExclusion(pkgId = app.id) },
+        )
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { hasher.sha256(any()) }
+        h.vm.state.value.apkHash!!.state shouldBe AppActionItem.Info.ApkHash.State.Ready(HASH_OLD)
+    }
+
+    @Test
+    fun `an update never shows the hash of the old version`() = runTest2 {
+        val appV1 = appInfo("com.a.app", sourceDir = baseApk, versionCode = 1L)
+        val appV2 = appInfo("com.a.app", sourceDir = updatedBaseApk, versionCode = 2L)
+        val gateV2 = CompletableDeferred<Hasher.Result>()
+        val hasher = mockk<ApkHasher>().apply {
+            coEvery { sha256(baseApk) } returns hashResult(HASH_OLD)
+            coEvery { sha256(updatedBaseApk) } coAnswers { gateV2.await() }
+        }
+        val h = harness(apps = listOf(appV1), apkHasher = hasher)
+        // Unconfined, so the history also holds the states in between, not just the settled one.
+        val history = mutableListOf<AppActionViewModel.State>()
+        backgroundScope.launch(Dispatchers.Unconfined) { h.vm.state.collect { history.add(it) } }
+        h.vm.setInstallId(appV1.installId)
+        advanceUntilIdle()
+        h.vm.state.value.apkHash!!.state shouldBe AppActionItem.Info.ApkHash.State.Ready(HASH_OLD)
+
+        h.stateFlow.value = appControlState(apps = listOf(appV2))
+        advanceUntilIdle()
+
+        h.vm.state.value.apkHash!!.state shouldBe AppActionItem.Info.ApkHash.State.Loading
+        history.none {
+            it.appInfo?.pkg?.versionCode == 2L && it.apkHash?.state == AppActionItem.Info.ApkHash.State.Ready(HASH_OLD)
+        } shouldBe true
+
+        gateV2.complete(hashResult(HASH_NEW))
+        advanceUntilIdle()
+
+        h.vm.state.value.apkHash!!.state shouldBe AppActionItem.Info.ApkHash.State.Ready(HASH_NEW)
+    }
+
+    @Test
+    fun `an update cancels the hashing of the old version`() = runTest2 {
+        val appV1 = appInfo("com.a.app", sourceDir = baseApk, versionCode = 1L)
+        val appV2 = appInfo("com.a.app", sourceDir = baseApk, versionCode = 2L)
+        val gateV1 = CompletableDeferred<Hasher.Result>()
+        val gateV2 = CompletableDeferred<Hasher.Result>()
+        val gates = ArrayDeque(listOf(gateV1, gateV2))
+        val hasher = mockk<ApkHasher>().apply { coEvery { sha256(baseApk) } coAnswers { gates.removeFirst().await() } }
+        val h = harness(apps = listOf(appV1), apkHasher = hasher)
+        keepStateAlive(h.vm)
+        h.vm.setInstallId(appV1.installId)
+        advanceUntilIdle()
+
+        h.stateFlow.value = appControlState(apps = listOf(appV2))
+        advanceUntilIdle()
+        gateV1.complete(hashResult(HASH_OLD))
+        advanceUntilIdle()
+
+        h.vm.state.value.apkHash!!.state shouldBe AppActionItem.Info.ApkHash.State.Loading
+
+        gateV2.complete(hashResult(HASH_NEW))
+        advanceUntilIdle()
+
+        h.vm.state.value.apkHash!!.state shouldBe AppActionItem.Info.ApkHash.State.Ready(HASH_NEW)
+        coVerify(exactly = 2) { hasher.sha256(baseApk) }
+    }
+
+    @Test
+    fun `tapping a ready hash copies exactly the digest`() = runTest2 {
+        val app = appInfo("com.a.app", sourceDir = baseApk)
+        val h = harness(apps = listOf(app))
+        h.vm.setInstallId(app.installId)
+        advanceUntilIdle()
+        val collected = collectEvents(h.vm)
+
+        h.vm.onActionTapped(
+            AppActionItem.Info.ApkHash(AppActionItem.Info.ApkHash.State.Ready(HASH_OLD), isSplitInstall = false),
+        )
+        advanceUntilIdle()
+
+        collected.list shouldBe listOf(AppActionViewModel.Event.CopyToClipboard(HASH_OLD))
+        collected.cancel()
+    }
+
+    @Test
+    fun `tapping a loading or failed hash does nothing`() = runTest2 {
+        val app = appInfo("com.a.app", sourceDir = baseApk)
+        val h = harness(apps = listOf(app))
+        h.vm.setInstallId(app.installId)
+        advanceUntilIdle()
+        val collected = collectEvents(h.vm)
+
+        h.vm.onActionTapped(AppActionItem.Info.ApkHash(AppActionItem.Info.ApkHash.State.Loading, isSplitInstall = false))
+        h.vm.onActionTapped(AppActionItem.Info.ApkHash(AppActionItem.Info.ApkHash.State.Failed, isSplitInstall = false))
+        advanceUntilIdle()
+
+        collected.list shouldBe emptyList()
+        collected.cancel()
+    }
+
     private fun <T> Collection<T>?.shouldNotBeEmpty() {
         if (this == null || this.isEmpty()) {
             throw AssertionError("Expected non-empty collection but got: $this")
         }
+    }
+
+    companion object {
+        private const val HASH_OLD = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        private const val HASH_NEW = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
 }

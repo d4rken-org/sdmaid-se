@@ -17,6 +17,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.unmockkAll
@@ -38,6 +39,7 @@ import testhelpers.saf.FakeDocumentsProvider
 import testhelpers.saf.LegacyQueryShimProvider
 import testhelpers.saf.SafTestHarness
 import java.io.File
+import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
 @RunWith(RobolectricTestRunner::class)
@@ -77,9 +79,13 @@ class AppExporterTest : BaseTest() {
         return LocalPath.build(File(sourceDir, name).apply { writeText(content) })
     }
 
-    private fun splitSource(id: String, fileName: String) = SourceAvailable.SplitSource(
+    private fun splitSource(
+        id: String,
+        fileName: String,
+        content: String = SPLIT_PAYLOAD,
+    ) = SourceAvailable.SplitSource(
         id = id,
-        path = localFile(fileName, content = SPLIT_PAYLOAD),
+        path = localFile(fileName, content = content),
     )
 
     private fun SafTestHarness.entryNames(uri: Uri): List<String> = buildList {
@@ -397,18 +403,77 @@ class AppExporterTest : BaseTest() {
     }
 
     @Test
-    fun `a failed write removes the incomplete document and raises`() = runTest2 {
-        // The source vanishing after the document exists is what leaves a zero byte file behind.
+    fun `a missing base APK fails before a document is created`() = runTest2 {
+        // The name needs the base APK's hash, so an unreadable base APK ends the export up front.
         val harness = harness()
         val vanished = localFile("vanishing.apk")
         vanished.file.delete()
 
         shouldThrow<Exception> { harness.exporter().save(appInfo(baseApk = vanished), harness.treeUri) }
 
+        harness.provider.createdDocuments.shouldBeEmpty()
+    }
+
+    @Test
+    fun `a failed write removes the incomplete document and raises`() = runTest2 {
+        // The source vanishing after the document exists is what leaves a zero byte file behind.
+        // It goes while the export picks a name, i.e. after it was hashed and before it is copied.
+        val harness = harness()
+        val vanishing = localFile("vanishing.apk")
+        harness.provider.onChildQuery = {
+            harness.provider.onChildQuery = null
+            vanishing.file.delete()
+        }
+
+        shouldThrow<Exception> { harness.exporter().save(appInfo(baseApk = vanishing), harness.treeUri) }
+
         harness.provider.deletedDocuments shouldContainExactly listOf(
             FakeDocumentsProvider.docIdOf(listOf("$BASE_NAME.apk"))
         )
         harness.provider.hasNode("$BASE_NAME.apk") shouldBe false
+    }
+
+    @Test
+    fun `an APK export name carries the short hash of the base APK`() = runTest2 {
+        val harness = harness()
+
+        harness.exporter().save(appInfo(), harness.treeUri)
+
+        harness.provider.createdName() shouldBe
+            "$APP_LABEL ($PKG_NAME) - $VERSION_NAME[$VERSION_CODE] [${shortHash(BASE_PAYLOAD)}].apk"
+    }
+
+    @Test
+    fun `an XAPK export name carries the short hash of the base APK, not of the bundle`() = runTest2 {
+        val harness = harness()
+        val target = appInfo(splits = listOf(splitSource(SPLIT_ID, SPLIT_FILE)))
+
+        harness.exporter().save(target, harness.treeUri)
+
+        harness.provider.createdName() shouldBe
+            "$APP_LABEL ($PKG_NAME) - $VERSION_NAME[$VERSION_CODE] [${shortHash(BASE_PAYLOAD)}].xapk"
+    }
+
+    @Test
+    fun `other base APK content gives another short hash`() = runTest2 {
+        val harness = harness()
+        val target = appInfo(baseApk = localFile("base.apk", content = OTHER_PAYLOAD))
+
+        harness.exporter().save(target, harness.treeUri)
+
+        shortHash(OTHER_PAYLOAD) shouldNotBe shortHash(BASE_PAYLOAD)
+        harness.provider.createdName() shouldBe
+            "$APP_LABEL ($PKG_NAME) - $VERSION_NAME[$VERSION_CODE] [${shortHash(OTHER_PAYLOAD)}].apk"
+    }
+
+    @Test
+    fun `other split content alone keeps the short hash`() = runTest2 {
+        val harness = harness()
+        val target = appInfo(splits = listOf(splitSource(SPLIT_ID, SPLIT_FILE, content = OTHER_PAYLOAD)))
+
+        harness.exporter().save(target, harness.treeUri)
+
+        harness.provider.createdName() shouldBe "$BASE_NAME.xapk"
     }
 
     companion object {
@@ -418,10 +483,18 @@ class AppExporterTest : BaseTest() {
         private const val VERSION_CODE = 42L
         private const val MIN_SDK = 26
         private const val TARGET_SDK = 34
-        private const val BASE_NAME = "$APP_LABEL ($PKG_NAME) - $VERSION_NAME[$VERSION_CODE]"
         private const val BASE_PAYLOAD = "apk-payload"
         private const val SPLIT_PAYLOAD = "split-payload"
+        private const val OTHER_PAYLOAD = "other-payload"
         private const val SPLIT_ID = "config.xxhdpi"
         private const val SPLIT_FILE = "split_config.xxhdpi.apk"
+
+        private fun shortHash(content: String): String = MessageDigest
+            .getInstance("SHA-256")
+            .digest(content.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+            .take(8)
+
+        private val BASE_NAME = "$APP_LABEL ($PKG_NAME) - $VERSION_NAME[$VERSION_CODE] [${shortHash(BASE_PAYLOAD)}]"
     }
 }

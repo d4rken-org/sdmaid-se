@@ -13,6 +13,17 @@ sealed interface AppActionItem {
             val updatedAt: java.time.Instant?,
             val usage: UsageInfo?,
         ) : Info
+
+        data class ApkHash(
+            val state: State,
+            val isSplitInstall: Boolean,
+        ) : Info {
+            sealed interface State {
+                data object Loading : State
+                data class Ready(val sha256: String) : State
+                data object Failed : State
+            }
+        }
     }
 
     sealed interface Action : AppActionItem {
