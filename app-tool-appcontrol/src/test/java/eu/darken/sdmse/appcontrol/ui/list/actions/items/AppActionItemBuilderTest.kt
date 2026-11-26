@@ -258,4 +258,28 @@ class AppActionItemBuilderTest : BaseTest() {
         val items = buildAppActionItems(info, ctxAllAvailable.copy(appStoreAvailable = false))
         items.any { it is AppActionItem.Action.AppStore } shouldBe false
     }
+
+    @Test
+    fun `ApkHash info row sits right after Usage when given`() {
+        val apkHash = AppActionItem.Info.ApkHash(
+            state = AppActionItem.Info.ApkHash.State.Ready("ab".repeat(32)),
+            isSplitInstall = false,
+        )
+
+        val items = buildAppActionItems(appInfo(sizes = sizes), ctxAllAvailable, apkHash)
+
+        items.take(3).map { it::class }.shouldContainExactly(
+            AppActionItem.Info.Size::class,
+            AppActionItem.Info.Usage::class,
+            AppActionItem.Info.ApkHash::class,
+        )
+        items.filterIsInstance<AppActionItem.Info.ApkHash>().single() shouldBe apkHash
+    }
+
+    @Test
+    fun `ApkHash info row is absent without one`() {
+        val items = buildAppActionItems(appInfo(sizes = sizes), ctxAllAvailable)
+
+        items.any { it is AppActionItem.Info.ApkHash } shouldBe false
+    }
 }
