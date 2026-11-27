@@ -125,6 +125,7 @@ class AppActionViewModel @Inject constructor(
             if (id == null) return@flatMapLatest flowOf<ApkHashKey?>(null)
             appControl.state
                 .mapNotNull { it.data }
+                .distinctUntilChanged()
                 .map { data -> data.apps.firstOrNull { it.installId == id }?.apkHashKey() }
         }
         .distinctUntilChanged()

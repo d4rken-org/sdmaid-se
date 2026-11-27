@@ -118,6 +118,7 @@ class AppExporter @Inject constructor(
             is ExportPlan.Apk -> plan.source
             is ExportPlan.Bundle -> plan.entries.first { it.id == XapkManifest.ID_BASE }.path
         }
+        updateProgressPrimary(baseHashSource.userReadablePath)
         val baseHash = baseHashSource.asFile().source().buffer().use { sha256Chunked(it, callerContext) }.format()
         log(TAG) { "Base APK SHA-256 is $baseHash" }
 

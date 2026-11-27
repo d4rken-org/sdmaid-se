@@ -39,11 +39,13 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -788,28 +790,39 @@ class AppActionViewModelTest : BaseTest() {
     @Test
     fun `an update cancels the hashing of the old version`() = runTest2 {
         val appV1 = appInfo("com.a.app", sourceDir = baseApk, versionCode = 1L)
-        val appV2 = appInfo("com.a.app", sourceDir = baseApk, versionCode = 2L)
-        val gateV1 = CompletableDeferred<Hasher.Result>()
+        val appV2 = appInfo("com.a.app", sourceDir = updatedBaseApk, versionCode = 2L)
+        var v1Started = false
+        var v1Cancelled = false
         val gateV2 = CompletableDeferred<Hasher.Result>()
-        val gates = ArrayDeque(listOf(gateV1, gateV2))
-        val hasher = mockk<ApkHasher>().apply { coEvery { sha256(baseApk) } coAnswers { gates.removeFirst().await() } }
+        val hasher = mockk<ApkHasher>().apply {
+            coEvery { sha256(baseApk) } coAnswers {
+                v1Started = true
+                try {
+                    awaitCancellation()
+                } catch (e: CancellationException) {
+                    v1Cancelled = true
+                    throw e
+                }
+            }
+            coEvery { sha256(updatedBaseApk) } coAnswers { gateV2.await() }
+        }
         val h = harness(apps = listOf(appV1), apkHasher = hasher)
         keepStateAlive(h.vm)
         h.vm.setInstallId(appV1.installId)
         advanceUntilIdle()
+        v1Started shouldBe true
+        v1Cancelled shouldBe false
 
         h.stateFlow.value = appControlState(apps = listOf(appV2))
         advanceUntilIdle()
-        gateV1.complete(hashResult(HASH_OLD))
-        advanceUntilIdle()
 
+        v1Cancelled shouldBe true
         h.vm.state.value.apkHash!!.state shouldBe AppActionItem.Info.ApkHash.State.Loading
 
         gateV2.complete(hashResult(HASH_NEW))
         advanceUntilIdle()
 
         h.vm.state.value.apkHash!!.state shouldBe AppActionItem.Info.ApkHash.State.Ready(HASH_NEW)
-        coVerify(exactly = 2) { hasher.sha256(baseApk) }
     }
 
     @Test
