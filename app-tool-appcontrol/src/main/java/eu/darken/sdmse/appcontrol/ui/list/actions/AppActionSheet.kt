@@ -101,6 +101,9 @@ fun AppActionSheetHost(
 
     var pendingConfirm by remember { mutableStateOf<AppActionViewModel.Event?>(null) }
 
+    val apkHashClipLabel = stringResource(R.string.appcontrol_apk_hash_label)
+    val apkHashCopiedMessage = stringResource(R.string.appcontrol_apk_hash_copied_message)
+
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode != android.app.Activity.RESULT_OK) return@rememberLauncherForActivityResult
         vm.onExportPathPicked(result.data?.data)
@@ -128,14 +131,13 @@ fun AppActionSheetHost(
                 is AppActionViewModel.Event.CopyToClipboard -> {
                     val copied = runCatching {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        val label = context.getString(R.string.appcontrol_apk_hash_label)
-                        clipboard.setPrimaryClip(ClipData.newPlainText(label, event.text))
+                        clipboard.setPrimaryClip(ClipData.newPlainText(apkHashClipLabel, event.text))
                     }.onFailure { log(TAG, WARN) { "Copy to clipboard failed: ${it.asLog()}" } }.isSuccess
 
                     if (copied) {
                         snackScope.launch {
                             snackbarHostState.showSnackbar(
-                                message = context.getString(R.string.appcontrol_apk_hash_copied_message),
+                                message = apkHashCopiedMessage,
                                 duration = SnackbarDuration.Short,
                             )
                         }
