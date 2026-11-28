@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -64,6 +65,10 @@ import eu.darken.sdmse.stats.ui.SpaceHistoryRoute
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.absoluteValue
+
+internal object SpaceHistoryScreenTags {
+    const val CURRENT_FREE_ROW = "space_history_current_free_row"
+}
 
 @Composable
 fun SpaceHistoryScreenHost(
@@ -276,24 +281,40 @@ private fun SpaceHistoryChart(
             activePopup.value = null
         }
     }
+    // The replaced popup's dismiss listener would clear the selection the new popup was opened for.
+    fun replacePopup(next: PopupWindow) {
+        activePopup.value?.apply {
+            setOnDismissListener(null)
+            dismiss()
+        }
+        activePopup.value = next
+    }
     AndroidView(
         modifier = modifier,
         factory = { context ->
             SpaceHistoryChartView(context).apply {
                 setLabelColor(labelColorArgb)
                 setOnMarkerTapListener { report, screenX, screenY ->
-                    activePopup.value?.dismiss()
-                    activePopup.value = SpaceHistoryMarkerTooltip.show(this, report, screenX, screenY)
+                    replacePopup(SpaceHistoryMarkerTooltip.show(this, report, screenX, screenY))
+                }
+                setOnReadingTapListener { snapshot, screenX, screenY ->
+                    replacePopup(SpaceHistoryMarkerTooltip.showReading(this, snapshot, screenX, screenY))
                 }
             }
         },
         update = { chart ->
             chart.setLabelColor(labelColorArgb)
             // Data-identity guard: only push when the underlying list reference changes so
-            // selectedMarkerIndex isn't reset on unrelated recompositions.
+            // the selection isn't reset on unrelated recompositions.
             val tag = chart.tag as? ChartDataTag
-            if (tag?.snapshots !== snapshots) chart.setData(snapshots)
-            if (tag?.reports !== reports) chart.setReports(reports)
+            val snapshotsChanged = tag?.snapshots !== snapshots
+            val reportsChanged = tag?.reports !== reports
+            if (snapshotsChanged || reportsChanged) {
+                activePopup.value?.dismiss()
+                activePopup.value = null
+            }
+            if (snapshotsChanged) chart.setData(snapshots)
+            if (reportsChanged) chart.setReports(reports)
             chart.tag = ChartDataTag(snapshots, reports)
         },
     )
@@ -312,6 +333,12 @@ private fun StatsCard(state: SpaceHistoryViewModel.State) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            StatsRow(
+                modifier = Modifier.testTag(SpaceHistoryScreenTags.CURRENT_FREE_ROW),
+                label = stringResource(R.string.stats_space_history_current_free_label),
+                value = state.currentFree?.let { Formatter.formatShortFileSize(context, it) } ?: "-",
+            )
+            Spacer(Modifier.height(8.dp))
             StatsRow(
                 label = stringResource(R.string.stats_space_history_current_used_label),
                 value = state.currentUsed?.let { Formatter.formatShortFileSize(context, it) } ?: "-",
@@ -357,11 +384,12 @@ private fun StatsCard(state: SpaceHistoryViewModel.State) {
 
 @Composable
 private fun StatsRow(
+    modifier: Modifier = Modifier,
     label: String,
     value: String,
     valueColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
 ) {
-    Column {
+    Column(modifier = modifier) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
@@ -434,6 +462,7 @@ private fun SpaceHistoryScreenProPreview() {
                     showUpgradePrompt = false,
                     selectedRange = SpaceHistoryViewModel.Range.DAYS_30,
                     currentUsed = 44_000_000_000L,
+                    currentFree = 20_000_000_000L,
                     minUsed = 40_000_000_000L,
                     maxUsed = 45_000_000_000L,
                     deltaUsed = 1_200_000_000L,

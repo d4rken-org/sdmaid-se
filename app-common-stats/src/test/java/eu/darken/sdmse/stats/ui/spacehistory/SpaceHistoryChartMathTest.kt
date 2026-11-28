@@ -214,4 +214,43 @@ class SpaceHistoryChartMathTest : BaseTest() {
             LocalDate.parse("2026-10-03"),
         ) shouldBe true
     }
+
+    private fun nearest(xs: List<Float>, x: Float): Int = SpaceHistoryChartMath.nearestIndex(xs.toFloatArray(), x)
+
+    @Test
+    fun `nearestIndex picks the closest x`() {
+        val xs = listOf(10f, 20f, 40f)
+
+        nearest(xs, 0f) shouldBe 0
+        nearest(xs, 10f) shouldBe 0
+        nearest(xs, 14f) shouldBe 0
+        nearest(xs, 16f) shouldBe 1
+        nearest(xs, 31f) shouldBe 2
+        nearest(xs, 40f) shouldBe 2
+        nearest(xs, 500f) shouldBe 2
+    }
+
+    @Test
+    fun `nearestIndex prefers the earlier point on a tie`() {
+        nearest(listOf(10f, 20f, 40f), 15f) shouldBe 0
+        nearest(listOf(10f, 20f, 40f), 30f) shouldBe 1
+        nearest(listOf(10f, 10f, 10f), 10f) shouldBe 0
+    }
+
+    @Test
+    fun `nearestIndex on single and empty inputs`() {
+        nearest(listOf(25f), -100f) shouldBe 0
+        nearest(listOf(25f), 100f) shouldBe 0
+        nearest(emptyList(), 5f) shouldBe -1
+    }
+
+    @Test
+    fun `readingSkeleton shows the year only outside the current year`() {
+        val today = LocalDate.parse("2026-11-28")
+
+        SpaceHistoryChartMath.readingSkeleton(LocalDate.parse("2026-11-27"), today, is24Hour = false) shouldBe "MMMdhm"
+        SpaceHistoryChartMath.readingSkeleton(LocalDate.parse("2026-11-27"), today, is24Hour = true) shouldBe "MMMdHm"
+        SpaceHistoryChartMath.readingSkeleton(LocalDate.parse("2025-12-31"), today, is24Hour = false) shouldBe "yMMMdhm"
+        SpaceHistoryChartMath.readingSkeleton(LocalDate.parse("2025-12-31"), today, is24Hour = true) shouldBe "yMMMdHm"
+    }
 }
