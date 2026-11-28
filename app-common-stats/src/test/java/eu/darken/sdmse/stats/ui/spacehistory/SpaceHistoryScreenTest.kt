@@ -1,11 +1,17 @@
 package eu.darken.sdmse.stats.ui.spacehistory
 
+import android.text.format.Formatter
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.test.core.app.ApplicationProvider
 import eu.darken.sdmse.common.ca.toCaString
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -103,5 +109,32 @@ class SpaceHistoryScreenTest : BaseComposeRobolectricTest() {
         composeRule.onNodeWithText("90 days").performScrollTo().assertExists()
         composeRule.onNodeWithText("180 days").assertDoesNotExist()
         composeRule.onNodeWithText("1 year").assertDoesNotExist()
+    }
+
+    private fun ComposeContentTestRule.freeRowValue(text: String) =
+        onNode(hasText(text) and hasAnyAncestor(hasTestTag(SpaceHistoryScreenTags.CURRENT_FREE_ROW)))
+
+    @Test
+    fun `the free row shows the current free space`() {
+        val expected = Formatter.formatShortFileSize(ApplicationProvider.getApplicationContext(), 20_000_000_000L)
+        composeRule.setScreen(
+            state = SpaceHistoryViewModel.State(
+                currentFree = 20_000_000_000L,
+                currentUsed = 44_000_000_000L,
+            ),
+        )
+
+        composeRule.onNodeWithTag(SpaceHistoryScreenTags.CURRENT_FREE_ROW).performScrollTo()
+        composeRule.onNodeWithText("Currently free").assertExists()
+        composeRule.freeRowValue(expected).assertExists()
+        composeRule.freeRowValue("-").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the free row shows a dash without readings`() {
+        composeRule.setScreen(state = SpaceHistoryViewModel.State())
+
+        composeRule.onNodeWithTag(SpaceHistoryScreenTags.CURRENT_FREE_ROW).performScrollTo()
+        composeRule.freeRowValue("-").assertExists()
     }
 }

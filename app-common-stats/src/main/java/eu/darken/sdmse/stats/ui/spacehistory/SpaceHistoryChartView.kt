@@ -10,6 +10,7 @@ import android.text.format.DateFormat
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import eu.darken.sdmse.common.ByteFormatter
 import eu.darken.sdmse.common.dpToPx
 import eu.darken.sdmse.common.getColorForAttr
@@ -22,6 +23,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.sqrt
 
@@ -33,6 +35,10 @@ class SpaceHistoryChartView @JvmOverloads constructor(
 
     fun interface OnMarkerTapListener {
         fun onMarkerTapped(report: ReportEntity, screenX: Int, screenY: Int)
+    }
+
+    fun interface OnReadingTapListener {
+        fun onReadingTapped(snapshot: SpaceSnapshotEntity, screenX: Int, screenY: Int)
     }
 
     private data class MarkerPosition(
@@ -81,6 +87,10 @@ class SpaceHistoryChartView @JvmOverloads constructor(
         style = Paint.Style.FILL
     }
 
+    private val selectedReadingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+
     private val dateFormatter = Locale.getDefault().let {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(it, "MMMd"), it)
     }
@@ -106,6 +116,17 @@ class SpaceHistoryChartView @JvmOverloads constructor(
     private var selectedMarkerIndex: Int = -1
     private var markerTapListener: OnMarkerTapListener? = null
     private val hitRadiusPx = context.dpToPx(16f).toFloat()
+    private val touchSlopPx = ViewConfiguration.get(context).scaledTouchSlop
+
+    // Geometry of the last onDraw: the drawn (retained) points, as indices into snapshots, and the plot bounds.
+    private var drawnIndices: IntArray = IntArray(0)
+    private var drawnXs: FloatArray = FloatArray(0)
+    private var plotLeft = 0f
+    private var plotTop = 0f
+    private var plotRight = 0f
+    private var plotBottom = 0f
+    private var selectedReadingIndex: Int = -1
+    private var readingTapListener: OnReadingTapListener? = null
 
     init {
         context.obtainStyledAttributes(attrs, R.styleable.SpaceHistoryChartView).apply {
@@ -123,6 +144,10 @@ class SpaceHistoryChartView @JvmOverloads constructor(
         markerTapListener = listener
     }
 
+    fun setOnReadingTapListener(listener: OnReadingTapListener?) {
+        readingTapListener = listener
+    }
+
     fun setData(snapshots: List<SpaceSnapshotEntity>) {
         val sorted = snapshots.sortedBy { it.recordedAt }
         this.snapshots = sorted
@@ -131,12 +156,16 @@ class SpaceHistoryChartView @JvmOverloads constructor(
         minUsed = used.minOrNull() ?: 0L
         maxUsed = used.maxOrNull() ?: 0L
         selectedMarkerIndex = -1
+        selectedReadingIndex = -1
+        clearDrawnGeometry()
+        resetPendingTaps()
         invalidate()
     }
 
     fun setReports(reports: List<ReportEntity>) {
         this.reports = reports
         selectedMarkerIndex = -1
+        resetPendingTaps()
         invalidate()
     }
 
@@ -147,23 +176,77 @@ class SpaceHistoryChartView @JvmOverloads constructor(
         }
     }
 
+    fun clearReadingSelection() {
+        if (selectedReadingIndex != -1) {
+            selectedReadingIndex = -1
+            invalidate()
+        }
+    }
+
     private var pendingTapMarkerIndex: Int = -1
+    private var pendingReadingTap = false
+    private var pendingDownX = 0f
+    private var pendingDownY = 0f
+
+    private fun resetPendingTaps() {
+        pendingTapMarkerIndex = -1
+        pendingReadingTap = false
+    }
+
+    private fun clearDrawnGeometry() {
+        drawnIndices = IntArray(0)
+        drawnXs = FloatArray(0)
+        plotLeft = 0f
+        plotTop = 0f
+        plotRight = 0f
+        plotBottom = 0f
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        clearDrawnGeometry()
+        resetPendingTaps()
+    }
+
+    private fun isInPlot(x: Float, y: Float): Boolean =
+        plotRight > plotLeft && x in plotLeft..plotRight && y in plotTop..plotBottom
 
     @Suppress("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (isCompact || markerTapListener == null) return false
+        if (isCompact || (markerTapListener == null && readingTapListener == null)) return false
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                val hitIndex = findHitMarker(event.x, event.y)
+                resetPendingTaps()
+                val hitIndex = if (markerTapListener != null) findHitMarker(event.x, event.y) else -1
                 if (hitIndex >= 0) {
                     pendingTapMarkerIndex = hitIndex
                     parent?.requestDisallowInterceptTouchEvent(true)
                     return true
                 }
+                // Claims the gesture without disallowing intercept, so a vertical drag still scrolls the screen.
+                if (readingTapListener != null && drawnIndices.isNotEmpty() && isInPlot(event.x, event.y)) {
+                    pendingReadingTap = true
+                    pendingDownX = event.x
+                    pendingDownY = event.y
+                    return true
+                }
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                if (pendingReadingTap) {
+                    if (abs(event.x - pendingDownX) > touchSlopPx || abs(event.y - pendingDownY) > touchSlopPx) {
+                        pendingReadingTap = false
+                    }
+                    return true
+                }
             }
 
             MotionEvent.ACTION_UP -> {
+                if (pendingReadingTap) {
+                    pendingReadingTap = false
+                    return onReadingTap(event.x)
+                }
                 val downIndex = pendingTapMarkerIndex
                 pendingTapMarkerIndex = -1
                 parent?.requestDisallowInterceptTouchEvent(false)
@@ -171,6 +254,7 @@ class SpaceHistoryChartView @JvmOverloads constructor(
                     val hitIndex = findHitMarker(event.x, event.y)
                     if (hitIndex == downIndex) {
                         selectedMarkerIndex = hitIndex
+                        selectedReadingIndex = -1
                         invalidate()
                         val marker = markerPositions[hitIndex]
                         val location = IntArray(2)
@@ -186,11 +270,32 @@ class SpaceHistoryChartView @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_CANCEL -> {
-                pendingTapMarkerIndex = -1
+                resetPendingTaps()
                 parent?.requestDisallowInterceptTouchEvent(false)
             }
         }
         return false
+    }
+
+    private fun onReadingTap(touchX: Float): Boolean {
+        val listener = readingTapListener ?: return false
+        val drawnIndex = SpaceHistoryChartMath.nearestIndex(drawnXs, touchX)
+        if (drawnIndex < 0) return false
+        val index = drawnIndices[drawnIndex]
+        val snapshot = snapshots.getOrNull(index) ?: return false
+
+        selectedReadingIndex = index
+        selectedMarkerIndex = -1
+        invalidate()
+
+        val location = IntArray(2)
+        getLocationOnScreen(location)
+        listener.onReadingTapped(
+            snapshot,
+            location[0] + drawnXs[drawnIndex].toInt(),
+            location[1] + pointY(used[index].toDouble(), plotTop, plotBottom).toInt(),
+        )
+        return true
     }
 
     private fun findHitMarker(touchX: Float, touchY: Float): Int {
@@ -221,7 +326,10 @@ class SpaceHistoryChartView @JvmOverloads constructor(
         val chartRight = width - paddingRight.toFloat()
         val chartBottom = height - paddingBottom.toFloat() - xLabelHeight
 
-        if (chartRight <= chartLeft || chartBottom <= chartTop) return
+        if (chartRight <= chartLeft || chartBottom <= chartTop) {
+            clearDrawnGeometry()
+            return
+        }
 
         val minTime = times.first()
         val maxTime = max(times.last(), minTime + 1L)
@@ -232,6 +340,12 @@ class SpaceHistoryChartView @JvmOverloads constructor(
 
         val xs = FloatArray(times.size) { pointX(times[it], it, minTime, maxTime, chartLeft, chartRight) }
         val kept = SpaceHistoryChartMath.downsampleIndices(xs, used)
+        drawnIndices = kept
+        drawnXs = FloatArray(kept.size) { xs[kept[it]] }
+        plotLeft = chartLeft
+        plotTop = chartTop
+        plotRight = chartRight
+        plotBottom = chartBottom
 
         val linePath = Path()
         val fillPath = Path()
@@ -256,6 +370,7 @@ class SpaceHistoryChartView @JvmOverloads constructor(
         canvas.drawPath(linePath, linePaint)
 
         drawMarkers(canvas, chartLeft, chartTop, chartRight, chartBottom, minTime, maxTime)
+        drawSelectedReading(canvas, xs, chartTop, chartBottom)
 
         if (isCompact) {
             drawCompactLabels(canvas, chartLeft, chartTop, chartRight, chartBottom)
@@ -406,6 +521,16 @@ class SpaceHistoryChartView @JvmOverloads constructor(
         }
     }
 
+    private fun drawSelectedReading(canvas: Canvas, xs: FloatArray, chartTop: Float, chartBottom: Float) {
+        val index = selectedReadingIndex
+        if (index !in xs.indices) return
+        val x = xs[index]
+        val y = pointY(used[index].toDouble(), chartTop, chartBottom)
+        val radius = context.dpToPx(6f).toFloat()
+        canvas.drawCircle(x, y, radius, selectedReadingPaint)
+        canvas.drawCircle(x, y, radius, markerStrokePaint)
+    }
+
     private fun formatBytes(value: Long): String = ByteFormatter.formatSize(context, value).first
 
     private fun updateTextSizes() {
@@ -435,5 +560,6 @@ class SpaceHistoryChartView @JvmOverloads constructor(
         markerPaint.color = tertiary
         markerStrokePaint.color = surface
         selectedMarkerPaint.color = (tertiary and 0x00FFFFFF) or 0xCC000000.toInt()
+        selectedReadingPaint.color = primary
     }
 }
