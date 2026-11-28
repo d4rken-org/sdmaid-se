@@ -1,14 +1,20 @@
 package eu.darken.sdmse.appcontrol.core
 
 import eu.darken.sdmse.common.compression.Zipper
+import eu.darken.sdmse.common.files.APath
+import eu.darken.sdmse.common.files.GatewaySwitch
 import eu.darken.sdmse.common.files.RawPath
 import eu.darken.sdmse.common.files.local.LocalPath
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
+import io.mockk.coEvery
+import io.mockk.mockk
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import okio.Buffer
+import okio.FileSystem
 import okio.ForwardingSource
+import okio.Path.Companion.toOkioPath
 import okio.buffer
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
@@ -16,12 +22,24 @@ import testhelpers.BaseTest
 import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.coroutine.runTest2
 import java.io.File
+import java.io.IOException
 import java.security.MessageDigest
 
 class ApkHasherTest : BaseTest() {
 
     private val chunk = Zipper.BUFFER
     private val testDir = File(IO_TEST_BASEDIR, "apk-hasher")
+    private val unreadable = mutableSetOf<String>()
+
+    private val gatewaySwitch: GatewaySwitch = mockk<GatewaySwitch>().apply {
+        coEvery { file(any(), any()) } answers {
+            val path = firstArg<APath>().path
+            if (path in unreadable) throw IOException("Permission denied: $path")
+            FileSystem.SYSTEM.openReadOnly(File(path).toOkioPath())
+        }
+    }
+
+    private val hasher = ApkHasher(TestDispatcherProvider(), gatewaySwitch)
 
     @AfterEach
     fun tearDown() {
@@ -69,13 +87,24 @@ class ApkHasherTest : BaseTest() {
         testDir.mkdirs()
         val file = File(testDir, "base.apk").apply { writeText("abc") }
 
-        ApkHasher(TestDispatcherProvider()).sha256(LocalPath.build(file)).format() shouldBe SHA256_ABC
+        hasher.sha256(LocalPath.build(file)).format() shouldBe SHA256_ABC
     }
 
     @Test
-    fun `a path that is not local is refused`() = runTest2 {
-        shouldThrow<IllegalArgumentException> {
-            ApkHasher(TestDispatcherProvider()).sha256(RawPath.build("/data/app/base.apk"))
+    fun `a path that is not local is hashed through the gateway`() = runTest2 {
+        testDir.mkdirs()
+        val file = File(testDir, "base.apk").apply { writeText("abc") }
+
+        hasher.sha256(RawPath.build(file.path)).format() shouldBe SHA256_ABC
+    }
+
+    @Test
+    fun `a file the gateway cannot open fails the hash`() = runTest2 {
+        val path = File(testDir, "base.apk").path
+        unreadable.add(path)
+
+        shouldThrow<IOException> {
+            hasher.sha256(RawPath.build(path))
         }
     }
 
