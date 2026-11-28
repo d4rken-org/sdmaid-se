@@ -3,11 +3,11 @@ package eu.darken.sdmse.appcontrol.core
 import eu.darken.sdmse.common.compression.Zipper
 import eu.darken.sdmse.common.files.APath
 import eu.darken.sdmse.common.files.GatewaySwitch
-import eu.darken.sdmse.common.files.RawPath
 import eu.darken.sdmse.common.files.local.LocalPath
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -88,14 +88,8 @@ class ApkHasherTest : BaseTest() {
         val file = File(testDir, "base.apk").apply { writeText("abc") }
 
         hasher.sha256(LocalPath.build(file)).format() shouldBe SHA256_ABC
-    }
 
-    @Test
-    fun `a path that is not local is hashed through the gateway`() = runTest2 {
-        testDir.mkdirs()
-        val file = File(testDir, "base.apk").apply { writeText("abc") }
-
-        hasher.sha256(RawPath.build(file.path)).format() shouldBe SHA256_ABC
+        coVerify { gatewaySwitch.file(LocalPath.build(file), false) }
     }
 
     @Test
@@ -104,7 +98,7 @@ class ApkHasherTest : BaseTest() {
         unreadable.add(path)
 
         shouldThrow<IOException> {
-            hasher.sha256(RawPath.build(path))
+            hasher.sha256(LocalPath.build(path))
         }
     }
 
