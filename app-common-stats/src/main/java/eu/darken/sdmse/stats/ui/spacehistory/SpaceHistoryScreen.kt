@@ -300,6 +300,13 @@ private fun SpaceHistoryChart(
                 setOnReadingTapListener { snapshot, screenX, screenY ->
                     replacePopup(SpaceHistoryMarkerTooltip.showReading(this, snapshot, screenX, screenY))
                 }
+                // The popup sits at screen coordinates of the old layout, so a resize dismisses it.
+                addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+                    if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                        activePopup.value?.dismiss()
+                        activePopup.value = null
+                    }
+                }
             }
         },
         update = { chart ->

@@ -118,9 +118,10 @@ class SpaceHistoryChartView @JvmOverloads constructor(
     private val hitRadiusPx = context.dpToPx(16f).toFloat()
     private val touchSlopPx = ViewConfiguration.get(context).scaledTouchSlop
 
-    // Geometry of the last onDraw: the drawn (retained) points, as indices into snapshots, and the plot bounds.
+    // Geometry of the last onDraw: the x of every snapshot, the drawn (retained) points as indices into snapshots,
+    // and the plot bounds.
+    private var pointXs: FloatArray = FloatArray(0)
     private var drawnIndices: IntArray = IntArray(0)
-    private var drawnXs: FloatArray = FloatArray(0)
     private var plotLeft = 0f
     private var plotTop = 0f
     private var plotRight = 0f
@@ -194,8 +195,8 @@ class SpaceHistoryChartView @JvmOverloads constructor(
     }
 
     private fun clearDrawnGeometry() {
+        pointXs = FloatArray(0)
         drawnIndices = IntArray(0)
-        drawnXs = FloatArray(0)
         plotLeft = 0f
         plotTop = 0f
         plotRight = 0f
@@ -205,11 +206,15 @@ class SpaceHistoryChartView @JvmOverloads constructor(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         clearDrawnGeometry()
+        selectedReadingIndex = -1
         resetPendingTaps()
     }
 
     private fun isInPlot(x: Float, y: Float): Boolean =
         plotRight > plotLeft && x in plotLeft..plotRight && y in plotTop..plotBottom
+
+    private fun isBeyondSlop(x: Float, y: Float): Boolean =
+        abs(x - pendingDownX) > touchSlopPx || abs(y - pendingDownY) > touchSlopPx
 
     @Suppress("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -235,9 +240,7 @@ class SpaceHistoryChartView @JvmOverloads constructor(
 
             MotionEvent.ACTION_MOVE -> {
                 if (pendingReadingTap) {
-                    if (abs(event.x - pendingDownX) > touchSlopPx || abs(event.y - pendingDownY) > touchSlopPx) {
-                        pendingReadingTap = false
-                    }
+                    if (isBeyondSlop(event.x, event.y)) pendingReadingTap = false
                     return true
                 }
             }
@@ -245,6 +248,7 @@ class SpaceHistoryChartView @JvmOverloads constructor(
             MotionEvent.ACTION_UP -> {
                 if (pendingReadingTap) {
                     pendingReadingTap = false
+                    if (isBeyondSlop(event.x, event.y)) return true
                     return onReadingTap(event.x)
                 }
                 val downIndex = pendingTapMarkerIndex
@@ -279,6 +283,7 @@ class SpaceHistoryChartView @JvmOverloads constructor(
 
     private fun onReadingTap(touchX: Float): Boolean {
         val listener = readingTapListener ?: return false
+        val drawnXs = FloatArray(drawnIndices.size) { pointXs[drawnIndices[it]] }
         val drawnIndex = SpaceHistoryChartMath.nearestIndex(drawnXs, touchX)
         if (drawnIndex < 0) return false
         val index = drawnIndices[drawnIndex]
@@ -340,8 +345,8 @@ class SpaceHistoryChartView @JvmOverloads constructor(
 
         val xs = FloatArray(times.size) { pointX(times[it], it, minTime, maxTime, chartLeft, chartRight) }
         val kept = SpaceHistoryChartMath.downsampleIndices(xs, used)
+        pointXs = xs
         drawnIndices = kept
-        drawnXs = FloatArray(kept.size) { xs[kept[it]] }
         plotLeft = chartLeft
         plotTop = chartTop
         plotRight = chartRight
