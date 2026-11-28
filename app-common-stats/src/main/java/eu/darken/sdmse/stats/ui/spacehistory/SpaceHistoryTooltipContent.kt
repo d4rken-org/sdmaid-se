@@ -99,8 +99,8 @@ private fun SpaceHistoryReadingTooltipContentPreview() {
     PreviewWrapper {
         SpaceHistoryReadingTooltipContent(
             dateText = "Nov 28, 8:15 AM",
-            usedText = "Used 44 GB",
-            freeText = "Free 20 GB",
+            usedText = "44 GB used",
+            freeText = "20 GB free",
         )
     }
 }
