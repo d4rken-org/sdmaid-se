@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -338,29 +337,34 @@ private fun StatsCard(state: SpaceHistoryViewModel.State) {
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            StatsRow(
-                modifier = Modifier.testTag(SpaceHistoryScreenTags.CURRENT_FREE_ROW),
-                label = stringResource(R.string.stats_space_history_current_free_label),
-                value = state.currentFree?.let { Formatter.formatShortFileSize(context, it) } ?: "-",
-            )
-            Spacer(Modifier.height(8.dp))
-            StatsRow(
-                label = stringResource(R.string.stats_space_history_current_used_label),
-                value = state.currentUsed?.let { Formatter.formatShortFileSize(context, it) } ?: "-",
-            )
-            Spacer(Modifier.height(8.dp))
-            StatsRow(
-                label = stringResource(R.string.stats_space_history_min_label),
-                value = state.minUsed?.let { Formatter.formatShortFileSize(context, it) } ?: "-",
-            )
-            Spacer(Modifier.height(8.dp))
-            StatsRow(
-                label = stringResource(R.string.stats_space_history_max_label),
-                value = state.maxUsed?.let { Formatter.formatShortFileSize(context, it) } ?: "-",
-            )
-            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                StatsRow(
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag(SpaceHistoryScreenTags.CURRENT_FREE_ROW),
+                    label = stringResource(R.string.stats_space_history_current_free_label),
+                    value = state.currentFree?.let { Formatter.formatShortFileSize(context, it) } ?: "-",
+                )
+                StatsRow(
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(R.string.stats_space_history_current_used_label),
+                    value = state.currentUsed?.let { Formatter.formatShortFileSize(context, it) } ?: "-",
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                StatsRow(
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(R.string.stats_space_history_min_label),
+                    value = state.minUsed?.let { Formatter.formatShortFileSize(context, it) } ?: "-",
+                )
+                StatsRow(
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(R.string.stats_space_history_max_label),
+                    value = state.maxUsed?.let { Formatter.formatShortFileSize(context, it) } ?: "-",
+                )
+            }
             val deltaText = state.deltaUsed?.let { delta ->
                 val absDelta = Formatter.formatShortFileSize(context, delta.absoluteValue)
                 val signed = when {
