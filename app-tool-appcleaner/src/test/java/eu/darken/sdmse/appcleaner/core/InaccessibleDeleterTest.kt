@@ -5,6 +5,7 @@ import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCache
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
 import eu.darken.sdmse.automation.core.AutomationSubmitter
 import eu.darken.sdmse.automation.core.ForceStopAutomationTask
+import eu.darken.sdmse.automation.core.ForceStopGuard
 import eu.darken.sdmse.automation.core.errors.AutomationCompatibilityException
 import eu.darken.sdmse.automation.core.errors.AutomationNoConsentException
 import eu.darken.sdmse.automation.core.errors.AutomationNotRunningException
@@ -73,6 +74,7 @@ class InaccessibleDeleterTest : BaseTest() {
     @MockK lateinit var generalSettings: GeneralSettings
     @MockK(name = "automation") lateinit var automationSetupModule: SetupModule
     @MockK lateinit var noSettingsDetector: NoSettingsDetector
+    @MockK lateinit var forceStopGuard: ForceStopGuard
 
     private lateinit var deleter: InaccessibleDeleter
 
@@ -93,6 +95,8 @@ class InaccessibleDeleterTest : BaseTest() {
         every { adbManager.useAdb } returns flowOf(false)
         // Default: no package is flagged as having no settings. Individual tests override as needed.
         coEvery { noSettingsDetector.getUnreachableReason(any()) } returns null
+        // Default: no package owns an accessibility service, shortcut or the current keyboard.
+        coEvery { forceStopGuard.protectedPkgs() } returns emptySet()
         // Default: consent granted, so useAutomation=true actually reaches the ACS stage.
         setAcsConsent(true)
 
@@ -108,6 +112,7 @@ class InaccessibleDeleterTest : BaseTest() {
             generalSettings = generalSettings,
             automationSetupModule = automationSetupModule,
             noSettingsDetector = noSettingsDetector,
+            forceStopGuard = forceStopGuard,
         )
     }
 
@@ -835,6 +840,128 @@ class InaccessibleDeleterTest : BaseTest() {
 
         coVerify(exactly = 1) { automationManager.submit(match { it is ClearCacheTask }) }
         result.succesful shouldContain junk.identifier
+    }
+
+    @Test
+    fun `a protected app is not force-stopped by automation but its cache is still cleared`() = runTest {
+        val keyboard = createAppJunk("com.example.keyboard", cacheSize = 100000)
+        val other = createAppJunk("com.example.other", cacheSize = 80000)
+        val snapshot = createSnapshot(keyboard, other)
+
+        enableAutomationForceStop()
+        coEvery { forceStopGuard.protectedPkgs() } returns setOf(keyboard.identifier.pkgId)
+        coEvery { inaccessibleCacheProvider.determineCache(keyboard.pkg) } returns nonZeroCache(keyboard)
+        coEvery { inaccessibleCacheProvider.determineCache(other.pkg) } returns nonZeroCache(other)
+
+        val forceStopTasks = mutableListOf<ForceStopAutomationTask>()
+        coEvery { automationManager.submit(match { it is ForceStopAutomationTask }) } answers {
+            forceStopTasks.add(firstArg())
+            ForceStopAutomationTask.Result(successful = listOf(other.identifier), failed = emptyList())
+        }
+        val clearTasks = mutableListOf<ClearCacheTask>()
+        coEvery { automationManager.submit(match { it is ClearCacheTask }) } answers {
+            clearTasks.add(firstArg())
+            ClearCacheTask.Result(successful = setOf(keyboard.identifier, other.identifier), failed = emptyMap())
+        }
+
+        deleter.deleteInaccessible(
+            snapshot = snapshot,
+            targetPkgs = null,
+            useAutomation = true,
+            isBackground = false,
+        )
+
+        forceStopTasks.single().targets shouldBe listOf(other.identifier)
+        clearTasks.single().targets shouldContain keyboard.identifier
+        clearTasks.single().targets shouldContain other.identifier
+    }
+
+    @Test
+    fun `a protected app is not force-stopped via root but its cache is still cleared`() = runTest {
+        val keyboard = createAppJunk("com.example.keyboard", cacheSize = 100000)
+        val other = createAppJunk("com.example.other", cacheSize = 80000)
+        val snapshot = createSnapshot(keyboard, other)
+
+        every { rootManager.useRoot } returns flowOf(true)
+        every { settings.forceStopBeforeClearing } returns mockDataStoreValue(true)
+        coEvery { forceStopGuard.protectedPkgs() } returns setOf(keyboard.identifier.pkgId)
+        coEvery { inaccessibleCacheProvider.determineCache(keyboard.pkg) } returns nonZeroCache(keyboard)
+        coEvery { inaccessibleCacheProvider.determineCache(other.pkg) } returns nonZeroCache(other)
+        coEvery { pkgOps.forceStop(any(), any()) } returns true
+
+        val clearTasks = mutableListOf<ClearCacheTask>()
+        coEvery { automationManager.submit(match { it is ClearCacheTask }) } answers {
+            clearTasks.add(firstArg())
+            ClearCacheTask.Result(successful = setOf(keyboard.identifier, other.identifier), failed = emptyMap())
+        }
+
+        deleter.deleteInaccessible(
+            snapshot = snapshot,
+            targetPkgs = null,
+            useAutomation = true,
+            isBackground = false,
+        )
+
+        val otherId = other.identifier
+        val keyboardId = keyboard.identifier
+        coVerify(exactly = 1) { pkgOps.forceStop(otherId, any()) }
+        coVerify(exactly = 0) { pkgOps.forceStop(keyboardId, any()) }
+        coVerify(exactly = 0) { automationManager.submit(match { it is ForceStopAutomationTask }) }
+        clearTasks.single().targets shouldContain keyboard.identifier
+        clearTasks.single().targets shouldContain other.identifier
+    }
+
+    @Test
+    fun `unknown protected apps skip the force-stop but still clear caches`() = runTest {
+        val junk = createAppJunk("com.example.main", cacheSize = 100000)
+        val snapshot = createSnapshot(junk)
+
+        enableAutomationForceStop()
+        coEvery { forceStopGuard.protectedPkgs() } returns null
+        coEvery { inaccessibleCacheProvider.determineCache(junk.pkg) } returns nonZeroCache(junk)
+        coEvery { automationManager.submit(match { it is ClearCacheTask }) } returns ClearCacheTask.Result(
+            successful = setOf(junk.identifier),
+            failed = emptyMap(),
+        )
+
+        val result = deleter.deleteInaccessible(
+            snapshot = snapshot,
+            targetPkgs = null,
+            useAutomation = true,
+            isBackground = false,
+        )
+
+        coVerify(exactly = 0) { automationManager.submit(match { it is ForceStopAutomationTask }) }
+        coVerify(exactly = 1) { automationManager.submit(match { it is ClearCacheTask }) }
+        result.succesful shouldContain junk.identifier
+    }
+
+    @Test
+    fun `no force-stop is submitted when every target is protected`() = runTest {
+        val keyboard = createAppJunk("com.example.keyboard", cacheSize = 100000)
+        val reader = createAppJunk("com.example.reader", cacheSize = 80000)
+        val snapshot = createSnapshot(keyboard, reader)
+
+        enableAutomationForceStop()
+        coEvery { forceStopGuard.protectedPkgs() } returns setOf(keyboard.identifier.pkgId, reader.identifier.pkgId)
+        coEvery { inaccessibleCacheProvider.determineCache(keyboard.pkg) } returns nonZeroCache(keyboard)
+        coEvery { inaccessibleCacheProvider.determineCache(reader.pkg) } returns nonZeroCache(reader)
+        coEvery { automationManager.submit(match { it is ClearCacheTask }) } returns ClearCacheTask.Result(
+            successful = setOf(keyboard.identifier, reader.identifier),
+            failed = emptyMap(),
+        )
+
+        val result = deleter.deleteInaccessible(
+            snapshot = snapshot,
+            targetPkgs = null,
+            useAutomation = true,
+            isBackground = false,
+        )
+
+        coVerify(exactly = 0) { automationManager.submit(match { it is ForceStopAutomationTask }) }
+        coVerify(exactly = 1) { automationManager.submit(match { it is ClearCacheTask }) }
+        result.succesful shouldContain keyboard.identifier
+        result.succesful shouldContain reader.identifier
     }
 
     // ─────────────────────────── freed-byte measurement ───────────────────────────
