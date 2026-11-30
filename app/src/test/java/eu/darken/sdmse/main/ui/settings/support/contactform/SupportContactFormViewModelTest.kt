@@ -107,6 +107,57 @@ class SupportContactFormViewModelTest : BaseTest() {
     }
 
     @Test
+    fun `canSend counts unspaced Chinese per character`() = runTest2 {
+        val chinese = "我的手机存储空间不足请问怎么清理缓存文件"
+        SupportContactFormViewModel.State(description = chinese.dropLast(1)).canSend shouldBe false
+        SupportContactFormViewModel.State(description = chinese).canSend shouldBe true
+    }
+
+    @Test
+    fun `canSend counts unspaced expected behavior per character when Bug`() = runTest2 {
+        val bug = SupportContactFormViewModel.State(
+            category = SupportContactFormViewModel.Category.BUG,
+            description = List(SupportContactFormViewModel.DESCRIPTION_MIN_WORDS) { "word" }.joinToString(" "),
+            expectedBehavior = "应该删除所有缓存文件",
+        )
+        bug.canSend shouldBe true
+        bug.copy(expectedBehavior = "应该删除所有缓存文").canSend shouldBe false
+    }
+
+    @Test
+    fun `countWords ignores punctuation inside unspaced tokens`() {
+        SupportContactFormViewModel.countWords("你好，世界。") shouldBe 4
+        SupportContactFormViewModel.countWords("你好 ， 世界") shouldBe 5
+    }
+
+    @Test
+    fun `countWords counts each letter of unspaced scripts`() {
+        SupportContactFormViewModel.countWords("キャッシュを削除できません") shouldBe 13
+        SupportContactFormViewModel.countWords("สวัสดีครับ") shouldBe 7
+        SupportContactFormViewModel.countWords("ສະບາຍດີ") shouldBe 6
+        SupportContactFormViewModel.countWords("សួស្តី") shouldBe 3
+        SupportContactFormViewModel.countWords("မင်္ဂလာပါ") shouldBe 5
+    }
+
+    @Test
+    fun `countWords counts a supplementary Han character once`() {
+        SupportContactFormViewModel.countWords("\uD840\uDC00") shouldBe 1
+    }
+
+    @Test
+    fun `countWords counts runs of other letters and digits inside unspaced tokens once`() {
+        SupportContactFormViewModel.countWords("版本123有问题") shouldBe 6
+        SupportContactFormViewModel.countWords("SD Maid的AppCleaner很好用") shouldBe 7
+    }
+
+    @Test
+    fun `countWords keeps spaced scripts per token`() {
+        SupportContactFormViewModel.countWords("  \n\t ") shouldBe 0
+        SupportContactFormViewModel.countWords("앱 캐시를 삭제할 수 없습니다") shouldBe 5
+        SupportContactFormViewModel.countWords("too short") shouldBe 2
+    }
+
+    @Test
     fun `send emits OpenEmail`() = runTest2 {
         val vm = buildVM(
             SupportContactFormViewModel.State(
