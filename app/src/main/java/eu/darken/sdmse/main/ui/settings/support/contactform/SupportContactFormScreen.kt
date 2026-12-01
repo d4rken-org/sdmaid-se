@@ -2,6 +2,7 @@ package eu.darken.sdmse.main.ui.settings.support.contactform
 
 import android.content.ActivityNotFoundException
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -220,7 +221,11 @@ internal fun SupportContactFormScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
-        Box(modifier = Modifier.padding(paddingValues)) {
+        Box(
+            modifier = Modifier
+                .padding(paddingValues)
+                .consumeWindowInsets(paddingValues),
+        ) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()

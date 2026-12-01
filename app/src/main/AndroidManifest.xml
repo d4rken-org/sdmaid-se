@@ -82,7 +82,8 @@
             android:name="eu.darken.sdmse.main.ui.MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:theme="@style/AppTheme">
+            android:theme="@style/AppTheme"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
