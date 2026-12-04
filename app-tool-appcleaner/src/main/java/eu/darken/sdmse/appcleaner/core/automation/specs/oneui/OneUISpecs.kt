@@ -8,12 +8,17 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import eu.darken.sdmse.appcleaner.R
 import eu.darken.sdmse.appcleaner.core.automation.specs.AppCleanerSpecGenerator
+import eu.darken.sdmse.appcleaner.core.automation.specs.CacheStatsReader
 import eu.darken.sdmse.appcleaner.core.automation.specs.StorageEntryFinder
 import eu.darken.sdmse.appcleaner.core.automation.specs.clickClearCache
+import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
 import eu.darken.sdmse.automation.core.common.stepper.AutomationStep
 import eu.darken.sdmse.automation.core.common.stepper.Stepper
 import eu.darken.sdmse.automation.core.common.stepper.findClickableParent
 import eu.darken.sdmse.automation.core.common.stepper.findNodeByLabel
+import eu.darken.sdmse.automation.core.common.stepper.withShellFallbackHit
+import eu.darken.sdmse.automation.core.common.tree.ShellMissBudget
+import eu.darken.sdmse.automation.core.debug.AcsSimulation
 import eu.darken.sdmse.automation.core.specs.AutomationExplorer
 import eu.darken.sdmse.automation.core.specs.AutomationSpec
 import eu.darken.sdmse.automation.core.specs.defaultFindAndClick
@@ -43,6 +48,7 @@ class OneUISpecs @Inject constructor(
     private val storageEntryFinder: StorageEntryFinder,
     private val romTypeProvider: RomTypeProvider,
     private val stepper: Stepper,
+    private val inaccessibleCacheProvider: InaccessibleCacheProvider,
 ) : AppCleanerSpecGenerator {
 
     override val tag: String = TAG
@@ -55,14 +61,18 @@ class OneUISpecs @Inject constructor(
         return deviceDetective.getROMType() == RomType.ONEUI
     }
 
-    override suspend fun getClearCache(pkg: Installed): AutomationSpec = object : AutomationSpec.Explorer {
-        override val tag: String = TAG
-        override suspend fun createPlan(): suspend AutomationExplorer.Context.() -> Unit = {
-            mainPlan(pkg)
+    override suspend fun getClearCache(pkg: Installed): AutomationSpec {
+        // Outlives plan replays.
+        val shellBudget = ShellMissBudget()
+        return object : AutomationSpec.Explorer {
+            override val tag: String = TAG
+            override suspend fun createPlan(): suspend AutomationExplorer.Context.() -> Unit = {
+                mainPlan(pkg, shellBudget)
+            }
         }
     }
 
-    private val mainPlan: suspend AutomationExplorer.Context.(Installed) -> Unit = plan@{ pkg ->
+    private val mainPlan: suspend AutomationExplorer.Context.(Installed, ShellMissBudget) -> Unit = plan@{ pkg, shellBudget ->
         log(TAG, INFO) { "Executing plan for ${pkg.installId} with context $this" }
 
         run {
@@ -93,13 +103,20 @@ class OneUISpecs @Inject constructor(
                 oneUILabels.getClearCacheDynamic(this) + oneUILabels.getClearCacheLabels(this)
             log(TAG) { "clearCacheButtonLabels=${clearCacheButtonLabels.toVisualStrings()}" }
 
+            val cacheStats = CacheStatsReader(host.scope, TAG) {
+                AcsSimulation.cacheStats(pkg.id.name, inaccessibleCacheProvider.determineCache(pkg)?.totalSize)
+            }
+
             val step = AutomationStep(
                 source = TAG,
                 descriptionInternal = "Clear cache for $pkg",
                 label = R.string.appcleaner_automation_progress_find_clear_cache.toCaString(clearCacheButtonLabels),
                 windowCheck = windowCheckDefaultSettings(SETTINGS_PKG, ipcFunnel, pkg),
                 nodeAction = action@{
-                    var target = findNodeByLabel(clearCacheButtonLabels) ?: return@action false
+                    val hit = withShellFallbackHit(shellBudget) { tree -> findNodeByLabel(clearCacheButtonLabels, tree) }
+                        ?: return@action false
+                    if (hit.fromShell) return@action clickClearCacheViaShell(hit.value, pkg, cacheStats, shellBudget)
+                    var target = hit.value
 
                     // On older One UI: text is on the button itself (clickable)
                     // On One UI 8.5+: text is nested, need to find clickable parent
