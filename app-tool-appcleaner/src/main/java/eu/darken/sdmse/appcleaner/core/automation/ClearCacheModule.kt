@@ -32,6 +32,7 @@ import eu.darken.sdmse.automation.core.AutomationHost
 import eu.darken.sdmse.automation.core.AutomationModule
 import eu.darken.sdmse.automation.core.AutomationReturnHelper
 import eu.darken.sdmse.automation.core.AutomationTask
+import eu.darken.sdmse.automation.core.common.tree.ShellTree
 import eu.darken.sdmse.automation.core.errors.AUTOMATION_FAILURE_LIMIT
 import eu.darken.sdmse.automation.core.errors.AutomationCompatibilityException
 import eu.darken.sdmse.automation.core.errors.isAutomationUnusable
@@ -82,6 +83,7 @@ class ClearCacheModule @AssistedInject constructor(
     private val automationReturnHelper: AutomationReturnHelper,
     private val rootManager: RootManager,
     private val adbManager: AdbManager,
+    private val shellTreeFactory: ShellTree.Factory,
 ) : AutomationModule(automationHost) {
 
     private fun getPriotizedSpecGenerators(): List<AppCleanerSpecGenerator> = specGenerators
@@ -135,9 +137,11 @@ class ClearCacheModule @AssistedInject constructor(
         labelDebugger.logAllLabels()
 
         var result: ProcessedTask? = null
+        val shellTree = shellTreeFactory.create(host)
         try {
-            result = processTask(task)
+            result = processTask(task, shellTree)
         } finally {
+            shellTree.close()
             finishAutomation(
                 userCancelled = result?.cancelledByUser ?: false,
                 returnToAppIntent = if (task.returnToApp) automationReturnHelper.createReturnToAppIntent(context) else null,
@@ -170,7 +174,7 @@ class ClearCacheModule @AssistedInject constructor(
         val cancelledByUser: Boolean,
     )
 
-    private suspend fun processTask(task: ClearCacheTask): ProcessedTask {
+    private suspend fun processTask(task: ClearCacheTask, shellTree: ShellTree): ProcessedTask {
         updateProgressCount(Progress.Count.Percent(task.targets.size))
 
         val currentUserHandle = userManager2.currentUser().handle
@@ -192,11 +196,11 @@ class ClearCacheModule @AssistedInject constructor(
                 pkgRepo.get(target.pkgId, target.userHandle)
             },
             onTick = { opsCounter.tick() },
-            clearOne = { processSpecForPkg(it) },
+            clearOne = { processSpecForPkg(it, shellTree) },
         )
     }
 
-    private suspend fun processSpecForPkg(pkg: Installed) {
+    private suspend fun processSpecForPkg(pkg: Installed, shellTree: ShellTree) {
         log(TAG) { "Clearing default primary caches for $pkg" }
         val start = System.currentTimeMillis()
         val romTypeDetection = romTypeProvider.getRomType()
@@ -210,14 +214,14 @@ class ClearCacheModule @AssistedInject constructor(
         log(TAG) { "Generated spec for ${pkg.id} is ${spec.tag}" }
 
         when (spec) {
-            is AutomationSpec.Explorer -> processExplorerSpec(pkg, spec)
+            is AutomationSpec.Explorer -> processExplorerSpec(pkg, spec, shellTree)
         }
 
         val stop = System.currentTimeMillis()
         log(TAG) { "Cleared default primary cache in ${(stop - start)}ms for $pkg " }
     }
 
-    private suspend fun processExplorerSpec(pkg: Installed, spec: AutomationSpec.Explorer) {
+    private suspend fun processExplorerSpec(pkg: Installed, spec: AutomationSpec.Explorer, shellTree: ShellTree) {
         log(TAG) { "processExplorerSpec($pkg, $spec)" }
 
         val explorer = automationExplorerFactory.create(host)
@@ -227,7 +231,7 @@ class ClearCacheModule @AssistedInject constructor(
             onUpdate = { existing, new -> existing?.copy(secondary = new?.primary ?: CaString.EMPTY) },
             onCompletion = { current -> current }
         ) {
-            process(spec)
+            process(spec, shellTree)
         }
     }
 
