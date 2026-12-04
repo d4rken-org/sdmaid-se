@@ -14,8 +14,16 @@ import dagger.multibindings.IntoSet
 import eu.darken.sdmse.appcleaner.R
 import eu.darken.sdmse.appcleaner.core.automation.errors.LockedAppCacheException
 import eu.darken.sdmse.appcleaner.core.automation.specs.AppCleanerSpecGenerator
+import eu.darken.sdmse.appcleaner.core.automation.specs.BASELINE_READ_TIMEOUT_MS
+import eu.darken.sdmse.appcleaner.core.automation.specs.CacheStats
+import eu.darken.sdmse.appcleaner.core.automation.specs.CacheStatsReader
+import eu.darken.sdmse.appcleaner.core.automation.specs.STATS_LONG_POLLS
+import eu.darken.sdmse.appcleaner.core.automation.specs.STATS_POLL_DELAY_MS
+import eu.darken.sdmse.appcleaner.core.automation.specs.STATS_POLL_READ_TIMEOUT_MS
 import eu.darken.sdmse.appcleaner.core.automation.specs.StorageEntryFinder
+import eu.darken.sdmse.appcleaner.core.automation.specs.awaitCacheDrop
 import eu.darken.sdmse.appcleaner.core.automation.specs.clickClearCache
+import eu.darken.sdmse.appcleaner.core.automation.specs.isBelow
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
 import eu.darken.sdmse.automation.core.common.ACSNodeInfo
 import eu.darken.sdmse.automation.core.common.contentDescMatches
@@ -343,32 +351,32 @@ class AOSPSpecs @Inject constructor(
     ): Boolean = coroutineScope {
         val eventLog = launch { validateClickEffect(source, eventTimeoutMs) }
         try {
-            val windowMs = polls * STATS_POLL_DELAY_MS + STATS_POLL_READ_TIMEOUT_MS
-            val dropped = withTimeoutOrNull(windowMs) {
-                for (poll in 1..polls) {
-                    delay(STATS_POLL_DELAY_MS)
-                    val now = stats.reader.read(STATS_POLL_READ_TIMEOUT_MS)
-                    log(tag, INFO) { "CacheStats[$source]: baseline=${stats.baseline.bytes}, now=$now (poll $poll/$polls)" }
-                    val root = host.windowRoot()
-                    if (root?.hasEntityHeader() != true) {
-                        log(tag, WARN) { "CacheStats[$source]: anchor gone (poll $poll/$polls)" }
-                        return@withTimeoutOrNull false
-                    }
-                    if (now.isBelow(stats.baseline)) return@withTimeoutOrNull true
+            var root: ACSNodeInfo? = null
+            awaitCacheDrop(
+                source = source,
+                reader = stats.reader,
+                baseline = stats.baseline,
+                polls = polls,
+                pageCheck = { poll ->
+                    root = host.windowRoot()
+                    val anchored = root?.hasEntityHeader() == true
+                    if (!anchored) log(tag, WARN) { "CacheStats[$source]: anchor gone (poll $poll/$polls)" }
+                    anchored
+                },
+                extraDrop = drop@{ poll ->
+                    val page = root ?: return@drop false
                     val row = stats.cacheRow
-                    if (row != null && cacheRowDropped(row, root)) {
+                    if (row != null && cacheRowDropped(row, page)) {
                         log(tag, INFO) { "CacheRow[$source]: below ${row.bytes} (poll $poll/$polls)" }
-                        return@withTimeoutOrNull true
+                        return@drop true
                     }
                     if (preSnapshot.values.isNotEmpty()) {
-                        val ui = compareSnapshots(preSnapshot, takeStorageSnapshot(sizeParser, root))
+                        val ui = compareSnapshots(preSnapshot, takeStorageSnapshot(sizeParser, page))
                         log(tag, INFO) { "Delta[$source]: $ui, not used in stats mode (poll $poll/$polls)" }
                     }
-                }
-                false
-            }
-            if (dropped == null) log(tag, WARN) { "CacheStats[$source]: no drop within ${windowMs}ms" }
-            dropped == true
+                    false
+                },
+            )
         } finally {
             eventLog.cancel()
         }
@@ -1341,14 +1349,8 @@ class AOSPSpecs @Inject constructor(
         private const val LAYOUT_REST_CHECKS = 15
         private const val LAYOUT_REST_DELAY_MS = 200L
 
-        private const val BASELINE_READ_TIMEOUT_MS = 2_000L
         private const val FINAL_RECHECK_READ_TIMEOUT_MS = 1_000L
 
-        // StorageStats lag a clear: two reads 500ms apart can both still show the old size. The long
-        // window is for the presses most likely to hit "Clear cache".
-        private const val STATS_POLL_DELAY_MS = 250L
-        private const val STATS_POLL_READ_TIMEOUT_MS = 250L
-        private const val STATS_LONG_POLLS = 16
         private const val STATS_SHORT_POLLS = 3
         private const val EARLY_PEEK_POLLS = 2
 

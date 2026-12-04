@@ -1,4 +1,4 @@
-package eu.darken.sdmse.appcleaner.core.automation.specs.aosp
+package eu.darken.sdmse.appcleaner.core.automation.specs
 
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.INFO
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.WARN
