@@ -52,6 +52,10 @@ service cannot reach: clear-cache buttons that are marked `NAF="true"`, or that 
 `content-desc` and are clickable in the dump, while `findClearCacheCandidate` still returns null. The
 DPAD fallback exists because the service gets a different tree.
 
+With ADB (Shizuku) available, the AOSP and One UI Clear cache steps look for a button the service
+doesn't get in a shell UiAutomation snapshot (`ShellTree`) and count a shell click only once the target's
+cache bytes drop, before falling back to the existing paths (DPAD on AOSP).
+
 To learn what the service sees, capture the app's own ACS-DEBUG dump with debug recording enabled
 during a run. Use uiautomator only for questions about platform behaviour, such as where DPAD focus
 lands.
