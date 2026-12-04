@@ -142,7 +142,9 @@ class ShellTreeTest : BaseTest() {
         node.isAccessibilityFocused shouldBe true
         node.childCount shouldBe 2
         node.getScreenBounds() shouldBe ACSNodeInfo.ScreenBounds(10, 20, 30, 40)
-        Rect().apply { node.getBoundsInScreen(this) } shouldBe Rect(10, 20, 30, 40)
+        val rect = mockk<Rect>(relaxed = true)
+        node.getBoundsInScreen(rect)
+        verify { rect.set(10, 20, 30, 40) }
         node.refresh() shouldBe false
         node.findFocus(ACSNodeInfo.FOCUS_INPUT).shouldBeNull()
         node.findFocus(ACSNodeInfo.FOCUS_ACCESSIBILITY).shouldBeNull()
