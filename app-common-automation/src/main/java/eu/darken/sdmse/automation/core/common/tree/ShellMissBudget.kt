@@ -12,8 +12,10 @@ class ShellMissBudget(
         private set
     var chargedMs: Long = 0
         private set
+    var exhausted: Boolean = false
+        private set
 
-    fun canTry(): Boolean = failures < maxFailures && chargedMs < maxTotalMs
+    fun canTry(): Boolean = !exhausted && failures < maxFailures && chargedMs < maxTotalMs
 
     fun recordFailure() {
         failures++
@@ -23,6 +25,11 @@ class ShellMissBudget(
         chargedMs += elapsedMs
     }
 
+    /** No further tries for the rest of this budget's life, whatever is left of it. */
+    fun exhaust() {
+        exhausted = true
+    }
+
     override fun toString(): String =
-        "ShellMissBudget(failures=$failures/$maxFailures, charged=${chargedMs}ms/${maxTotalMs}ms)"
+        "ShellMissBudget(failures=$failures/$maxFailures, charged=${chargedMs}ms/${maxTotalMs}ms, exhausted=$exhausted)"
 }

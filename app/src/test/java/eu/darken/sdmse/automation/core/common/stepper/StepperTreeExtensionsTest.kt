@@ -11,6 +11,7 @@ import eu.darken.sdmse.automation.core.specs.AutomationExplorer
 import eu.darken.sdmse.common.progress.Progress
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -329,5 +330,27 @@ class StepperTreeExtensionsTest : BaseTest() {
             canTry() shouldBe false
         }
         ShellMissBudget(maxFailures = 0).canTry() shouldBe false
+    }
+
+    @Test
+    fun `an exhausted budget allows no further tries`() {
+        val budget = ShellMissBudget()
+        budget.exhaust()
+
+        budget.canTry() shouldBe false
+        budget.failures shouldBe 0
+        budget.chargedMs shouldBe 0
+        budget.toString() shouldContain "exhausted=true"
+    }
+
+    @Test
+    fun `an exhausted budget stops shell lookups`() = runTest {
+        val budget = ShellMissBudget().apply { exhaust() }
+        val shell = FakeTree(rootWith(TestACSNodeInfo(text = "Clear cache")))
+        val context = stepContext(mockHost(rootWith(TestACSNodeInfo(text = "Storage"))), shell = shell)
+
+        context.withShellFallback(budget) { tree -> findNodeByLabel(listOf("Clear cache"), tree) } shouldBe null
+
+        shell.calls shouldBe 0
     }
 }
