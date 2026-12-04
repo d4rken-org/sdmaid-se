@@ -4,6 +4,9 @@ import eu.darken.sdmse.automation.core.common.ACSNodeInfo
 import eu.darken.sdmse.automation.core.common.stepper.AutomationStep
 import eu.darken.sdmse.automation.core.common.stepper.StepContext
 import eu.darken.sdmse.automation.core.common.stepper.Stepper
+import eu.darken.sdmse.automation.core.common.tree.AcsTree
+import eu.darken.sdmse.automation.core.common.tree.NodeTree
+import eu.darken.sdmse.automation.core.common.tree.Trees
 import eu.darken.sdmse.automation.core.errors.StepAbortException
 import eu.darken.sdmse.automation.core.specs.AutomationExplorer
 import eu.darken.sdmse.automation.core.specs.AutomationSpec
@@ -69,6 +72,9 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
         get() = testHost.getCurrentRoot() ?: TestACSNodeInfo()
         set(value) = testHost.setWindowRoot(value)
 
+    // The context's shell tree, none by default
+    protected var shellTree: NodeTree? = null
+
     // Spec-specific labels mock
     protected lateinit var labels: L
 
@@ -99,6 +105,7 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
 
         testContext = object : AutomationExplorer.Context {
             override val host get() = testHost
+            override val trees get() = Trees(acs = AcsTree(testHost), shell = shellTree)
             override val progress: Flow<Progress.Data?> = emptyFlow()
             override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {
                 testHost.updateProgress(update)
@@ -122,6 +129,7 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
         // Re-create testContext with the new host
         testContext = object : AutomationExplorer.Context {
             override val host get() = testHost
+            override val trees get() = Trees(acs = AcsTree(testHost), shell = shellTree)
             override val progress: Flow<Progress.Data?> = emptyFlow()
             override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {
                 testHost.updateProgress(update)

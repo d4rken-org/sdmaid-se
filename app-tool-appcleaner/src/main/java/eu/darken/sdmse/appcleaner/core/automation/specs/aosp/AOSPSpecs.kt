@@ -39,7 +39,10 @@ import eu.darken.sdmse.automation.core.common.stepper.findFocusedNode
 import eu.darken.sdmse.automation.core.common.stepper.findNodeByContentDesc
 import eu.darken.sdmse.automation.core.common.stepper.findNodeByLabel
 import eu.darken.sdmse.automation.core.common.stepper.waitForLayoutStability
+import eu.darken.sdmse.automation.core.common.stepper.withShellFallbackHit
 import eu.darken.sdmse.automation.core.common.textMatches
+import eu.darken.sdmse.automation.core.common.tree.NodeTree
+import eu.darken.sdmse.automation.core.common.tree.ShellMissBudget
 import eu.darken.sdmse.automation.core.debug.AcsSimulation
 import eu.darken.sdmse.automation.core.errors.StepAbortException
 import eu.darken.sdmse.automation.core.input.InputInjector
@@ -79,6 +82,7 @@ import javax.inject.Inject
 import kotlin.math.ceil
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 
 @Reusable
 class AOSPSpecs @Inject constructor(
@@ -102,23 +106,28 @@ class AOSPSpecs @Inject constructor(
         return deviceDetective.getROMType() == RomType.AOSP
     }
 
-    override suspend fun getClearCache(pkg: Installed): AutomationSpec = object : AutomationSpec.Explorer {
-        override val tag: String = TAG
-        override suspend fun createPlan(): suspend AutomationExplorer.Context.() -> Unit = {
-            mainPlan(pkg)
+    override suspend fun getClearCache(pkg: Installed): AutomationSpec {
+        // Outlives plan replays.
+        val shellBudget = ShellMissBudget()
+        return object : AutomationSpec.Explorer {
+            override val tag: String = TAG
+            override suspend fun createPlan(): suspend AutomationExplorer.Context.() -> Unit = {
+                mainPlan(pkg, shellBudget)
+            }
         }
     }
 
     private suspend fun StepContext.findClearCacheCandidate(
         labels: Collection<String>,
+        tree: NodeTree,
     ): ACSNodeInfo? {
-        findNodeByLabel(labels)?.let {
+        findNodeByLabel(labels, tree)?.let {
             log(tag) { "Found candidate by text: $it" }
             return it
         }
 
         if (hasApiLevel(36)) {
-            findNodeByContentDesc(labels) { it.isClickable }?.let {
+            findNodeByContentDesc(labels, tree) { it.isClickable }?.let {
                 log(tag, INFO) { "Found candidate by content-desc: $it" }
                 return it
             }
@@ -384,6 +393,75 @@ class AOSPSpecs @Inject constructor(
 
     private fun ACSNodeInfo.hasEntityHeader(): Boolean =
         crawl().map { it.node }.any { it.viewIdResourceName == ENTITY_HEADER_CONTENT_ID }
+
+    /**
+     * Clicks a [candidate] from the shell tree and counts the click only once the cache dropped.
+     * Returns null when the caller should go on as if there was no candidate.
+     */
+    private suspend fun StepContext.clickClearCacheViaShell(
+        candidate: ACSNodeInfo,
+        pkg: Installed,
+        cacheStats: CacheStatsReader,
+        cacheSizeLabels: Collection<String>,
+        budget: ShellMissBudget,
+    ): Boolean? {
+        log(tag, INFO) { "Shell: Clear cache candidate $candidate" }
+        val baseline = cacheStats.read(BASELINE_READ_TIMEOUT_MS)
+        if (baseline !is CacheStats.Positive) {
+            budget.recordFailure()
+            log(tag, INFO) { "Shell: no positive baseline ($baseline), skipping shell click, budget=$budget" }
+            return null
+        }
+        log(tag, INFO) { "Shell: baseline=${baseline.bytes}" }
+
+        val start = TimeSource.Monotonic.markNow()
+        try {
+            val target = resolveClickTarget(candidate)
+            if (target == null) {
+                budget.recordFailure()
+                log(tag, WARN) { "Shell: no clickable target for $candidate, budget=$budget" }
+                return null
+            }
+            if (Bugs.isDryRun) return clickClearCache(isDryRun = true, pkg = pkg, node = target)
+
+            val sizeParser = runCatching { SizeParser(host.service) }.getOrNull()
+            val root = host.windowRoot()
+            val cacheRow = if (sizeParser != null && root != null) {
+                readCacheRowSize(cacheSizeLabels, sizeParser, root)
+                    ?.takeIf { it > 0 }
+                    ?.let { CacheRowBaseline(cacheSizeLabels, sizeParser, it) }
+            } else {
+                null
+            }
+            val preSnapshot = takeStorageSnapshot(sizeParser, root)
+
+            val clicked = clickClearCache(isDryRun = false, pkg = pkg, node = target)
+            log(tag, INFO) { "Shell: click result=$clicked on $target" }
+            if (!clicked) {
+                budget.recordFailure()
+                log(tag, WARN) { "Shell: click not delivered, budget=$budget" }
+                return null
+            }
+
+            val dropped = validateWithStats(
+                source = SHELL_SOURCE,
+                stats = StatsMode(cacheStats, baseline, cacheRow),
+                preSnapshot = preSnapshot,
+                sizeParser = sizeParser,
+                eventTimeoutMs = 3000,
+                polls = STATS_LONG_POLLS,
+            )
+            if (dropped) {
+                log(tag, INFO) { "Shell click verified, cache dropped below ${baseline.bytes}" }
+                return true
+            }
+            budget.exhaust()
+            log(tag, WARN) { "Shell click not verified, no cache drop, budget=$budget" }
+            return null
+        } finally {
+            budget.charge(start.elapsedNow().inWholeMilliseconds)
+        }
+    }
 
     // A DPAD_CENTER that didn't clear the cache may have opened something else, e.g. Settings'
     // "Delete app data?" dialog or the app's own manage-space screen. Never sends a DPAD key.
@@ -1073,7 +1151,7 @@ class AOSPSpecs @Inject constructor(
         return false
     }
 
-    private val mainPlan: suspend AutomationExplorer.Context.(Installed) -> Unit = plan@{ pkg ->
+    private val mainPlan: suspend AutomationExplorer.Context.(Installed, ShellMissBudget) -> Unit = plan@{ pkg, shellBudget ->
         log(TAG, INFO) { "Executing plan for ${pkg.installId} with context $this" }
 
         run {
@@ -1189,7 +1267,15 @@ class AOSPSpecs @Inject constructor(
             )
             val nodeAction: suspend StepContext.() -> Boolean = action@{
                 val attempt = nodeActionAttempts++
-                val candidate = findClearCacheCandidate(clearCacheButtonLabels)
+                val hit = withShellFallbackHit(shellBudget) { tree ->
+                    findClearCacheCandidate(clearCacheButtonLabels, tree)
+                }
+                val candidate = hit?.takeUnless { it.fromShell }?.value
+
+                if (hit != null && hit.fromShell) {
+                    clickClearCacheViaShell(hit.value, pkg, cacheStats, cacheSizeLabels, shellBudget)
+                        ?.let { return@action it }
+                }
 
                 if (candidate != null) {
                     val target = resolveClickTarget(candidate)
@@ -1352,6 +1438,7 @@ class AOSPSpecs @Inject constructor(
         private const val FINAL_RECHECK_READ_TIMEOUT_MS = 1_000L
 
         private const val STATS_SHORT_POLLS = 3
+        private const val SHELL_SOURCE = "shell"
         private const val EARLY_PEEK_POLLS = 2
 
         private val TAG: String = logTag("AppCleaner", "Automation", "AOSP", "Specs")
