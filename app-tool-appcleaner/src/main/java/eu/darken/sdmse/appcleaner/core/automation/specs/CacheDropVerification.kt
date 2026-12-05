@@ -16,7 +16,8 @@ internal const val STATS_POLL_READ_TIMEOUT_MS = 250L
 internal const val STATS_LONG_POLLS = 16
 
 /**
- * Polls [reader] up to [polls] times, true once the cache reads below [baseline] or [extraDrop] reports a drop.
+ * Polls [reader] up to [polls] times, true once a read passes [isDrop] (by default: below [baseline])
+ * or [extraDrop] reports a drop.
  * [pageCheck] runs first on every poll and ends the wait with false when it rejects the window.
  */
 internal suspend fun StepContext.awaitCacheDrop(
@@ -26,6 +27,7 @@ internal suspend fun StepContext.awaitCacheDrop(
     polls: Int = STATS_LONG_POLLS,
     pageCheck: (suspend (poll: Int) -> Boolean)? = null,
     extraDrop: (suspend (poll: Int) -> Boolean)? = null,
+    isDrop: (CacheStats) -> Boolean = { it.isBelow(baseline) },
 ): Boolean {
     val windowMs = polls * STATS_POLL_DELAY_MS + STATS_POLL_READ_TIMEOUT_MS
     val dropped = withTimeoutOrNull(windowMs) {
@@ -34,7 +36,7 @@ internal suspend fun StepContext.awaitCacheDrop(
             val now = reader.read(STATS_POLL_READ_TIMEOUT_MS)
             log(tag, INFO) { "CacheStats[$source]: baseline=${baseline.bytes}, now=$now (poll $poll/$polls)" }
             if (pageCheck != null && !pageCheck(poll)) return@withTimeoutOrNull false
-            if (now.isBelow(baseline)) return@withTimeoutOrNull true
+            if (isDrop(now)) return@withTimeoutOrNull true
             if (extraDrop != null && extraDrop(poll)) return@withTimeoutOrNull true
         }
         false

@@ -5,6 +5,7 @@ import eu.darken.sdmse.appcleaner.core.automation.specs.CacheStats
 import eu.darken.sdmse.appcleaner.core.automation.specs.CacheStatsReader
 import eu.darken.sdmse.appcleaner.core.automation.specs.awaitCacheDrop
 import eu.darken.sdmse.appcleaner.core.automation.specs.clickClearCache
+import eu.darken.sdmse.appcleaner.core.automation.specs.isClearedFrom
 import eu.darken.sdmse.automation.core.common.ACSNodeInfo
 import eu.darken.sdmse.automation.core.common.stepper.StepContext
 import eu.darken.sdmse.automation.core.common.stepper.findClickableParent
@@ -56,8 +57,14 @@ internal suspend fun StepContext.clickClearCacheViaShell(
             return false
         }
 
-        if (awaitCacheDrop(source = "shell", reader = cacheStats, baseline = baseline)) {
-            log(tag, INFO) { "Shell click verified, cache dropped below ${baseline.bytes}" }
+        val cleared = awaitCacheDrop(
+            source = "shell",
+            reader = cacheStats,
+            baseline = baseline,
+            isDrop = { it.isClearedFrom(baseline) },
+        )
+        if (cleared) {
+            log(tag, INFO) { "Shell click verified, cache cleared from ${baseline.bytes}" }
             return true
         }
         budget.exhaust()
