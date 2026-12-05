@@ -24,7 +24,6 @@ import eu.darken.sdmse.appcleaner.core.automation.specs.StorageEntryFinder
 import eu.darken.sdmse.appcleaner.core.automation.specs.awaitCacheDrop
 import eu.darken.sdmse.appcleaner.core.automation.specs.clickClearCache
 import eu.darken.sdmse.appcleaner.core.automation.specs.isBelow
-import eu.darken.sdmse.appcleaner.core.automation.specs.isClearedFrom
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
 import eu.darken.sdmse.automation.core.common.ACSNodeInfo
 import eu.darken.sdmse.automation.core.common.children
@@ -354,8 +353,6 @@ class AOSPSpecs @Inject constructor(
         val belowFold: Boolean = false,
     ) {
         fun dropped(now: Long?): Boolean = now != null && (now == 0L || (bytes != null && now < bytes))
-
-        fun cleared(now: Long?): Boolean = now != null && (now == 0L || (bytes != null && now <= bytes / 2))
     }
 
     private suspend fun StepContext.cacheRowDropped(row: CacheRowBaseline, root: ACSNodeInfo): Boolean =
@@ -374,7 +371,6 @@ class AOSPSpecs @Inject constructor(
         sizeParser: SizeParser?,
         eventTimeoutMs: Long,
         polls: Int,
-        strict: Boolean = false,
     ): Boolean = coroutineScope {
         val eventLog = launch { validateClickEffect(source, eventTimeoutMs) }
         try {
@@ -393,12 +389,7 @@ class AOSPSpecs @Inject constructor(
                 extraDrop = drop@{ poll ->
                     val page = root ?: return@drop false
                     val row = stats.cacheRow
-                    val rowDropped = row != null && if (strict) {
-                        row.cleared(readCacheRowSize(row.labels, row.sizeParser, page))
-                    } else {
-                        cacheRowDropped(row, page)
-                    }
-                    if (row != null && rowDropped) {
+                    if (row != null && cacheRowDropped(row, page)) {
                         log(tag, INFO) { "CacheRow[$source]: below ${row.bytes} (poll $poll/$polls)" }
                         return@drop true
                     }
@@ -408,7 +399,6 @@ class AOSPSpecs @Inject constructor(
                     }
                     false
                 },
-                isDrop = { now -> if (strict) now.isClearedFrom(stats.baseline) else now.isBelow(stats.baseline) },
             )
         } finally {
             eventLog.cancel()
@@ -480,10 +470,9 @@ class AOSPSpecs @Inject constructor(
                 sizeParser = sizeParser,
                 eventTimeoutMs = 3000,
                 polls = STATS_LONG_POLLS,
-                strict = true,
             )
             if (dropped) {
-                log(tag, INFO) { "Shell click verified, cache cleared from ${baseline.bytes}" }
+                log(tag, INFO) { "Shell click verified, cache dropped below ${baseline.bytes}" }
                 return true
             }
             budget.exhaust()

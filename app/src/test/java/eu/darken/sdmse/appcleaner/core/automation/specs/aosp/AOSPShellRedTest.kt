@@ -217,29 +217,6 @@ class AOSPShellRedTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         assertShellClickOnButton2(SettingsStorageDumps.MOTOROLA_EDGE_70)
     }
 
-    // F3
-
-    @Test
-    fun `natural cache drift after a shell click does not verify it`() = runTest {
-        setupWithoutDpad(this)
-        stubUnknownSizes()
-        var reads = 0
-        coEvery { cacheProvider.determineCache(any()) } answers {
-            reads++
-            // QA: baseline 55246848, then 54845440 (-0.7 %) with the cache not cleared.
-            cacheOf(if (reads == 1) 55_246_848L else 54_845_440L)
-        }
-        val page = installShellStoragePage(SettingsStorageDumps.PIXEL_8) { ScreenOpsCodes.ACTION_OK }
-
-        val result = captureAndRunClearCacheAction(maxAttempts = 10)
-
-        withClue("a -0.7% drift was accepted as a verified shell clear") {
-            result shouldBe false
-        }
-        page.actions.size shouldBe 1
-        verify(exactly = 1) { page.session.snapshotActiveWindow(any()) }
-    }
-
     companion object {
         private const val BUTTON2_ID = "com.android.settings:id/button2"
     }

@@ -36,9 +36,6 @@ internal fun CacheStats.isBelow(baseline: CacheStats.Positive): Boolean = when (
     is CacheStats.Positive -> bytes < baseline.bytes
 }
 
-internal fun CacheStats.isClearedFrom(baseline: CacheStats.Positive): Boolean =
-    this == CacheStats.Zero || (this is CacheStats.Positive && bytes <= baseline.bytes / 2)
-
 /**
  * Reads [query] on a job in [scope] and awaits that job with a timeout.
  *

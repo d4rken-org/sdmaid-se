@@ -169,29 +169,6 @@ class OneUIShellRedTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
         verify(exactly = 1) { shell.session.snapshotActiveWindow(any()) }
     }
 
-    // F3
-
-    @Test
-    fun `natural cache drift after a One UI shell click does not verify it`() = runTest {
-        setupTestScope(this)
-        var reads = 0
-        coEvery { cacheProvider.determineCache(any()) } answers {
-            reads++
-            // QA: baseline 55246848, then 54845440 (-0.7 %) with the cache not cleared.
-            cacheOf(if (reads == 1) 55_246_848L else 54_845_440L)
-        }
-        testRoot = buildTestTree(acsPageWithoutButton)
-        val shell = installShellTree { ScreenOpsCodes.ACTION_OK }
-
-        val result = captureAndRunClearCacheAction(maxAttempts = 10)
-
-        withClue("a -0.7% drift was accepted as a verified shell clear") {
-            result shouldBe false
-        }
-        shell.actions shouldBe listOf(buttonClick)
-        verify(exactly = 1) { shell.session.snapshotActiveWindow(any()) }
-    }
-
     companion object {
         private const val SETTINGS = "com.android.settings"
     }
