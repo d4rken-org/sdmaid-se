@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import eu.darken.sdmse.analyzer.core.content.ContentDeleteException
 import eu.darken.sdmse.analyzer.core.content.ContentDeleteTask
 import eu.darken.sdmse.analyzer.core.content.ContentGroup
 import eu.darken.sdmse.analyzer.core.device.DeviceStorage
@@ -35,6 +36,7 @@ import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.files.APath
 import eu.darken.sdmse.common.files.GatewaySwitch
 import eu.darken.sdmse.common.files.MediaStoreTool
+import eu.darken.sdmse.common.files.WriteException
 import eu.darken.sdmse.common.files.delete
 import eu.darken.sdmse.common.files.filterDistinctRoots
 import eu.darken.sdmse.common.files.isAncestorOf
@@ -49,6 +51,7 @@ import eu.darken.sdmse.common.progress.withProgress
 import eu.darken.sdmse.common.sharedresource.SharedResource
 import eu.darken.sdmse.common.sharedresource.keepResourceHoldersAlive
 import eu.darken.sdmse.common.storage.StorageId
+import eu.darken.sdmse.main.core.PartialResultException
 import eu.darken.sdmse.main.core.SDMTool
 import eu.darken.sdmse.setup.IncompleteSetupException
 import eu.darken.sdmse.setup.SetupModule
@@ -277,6 +280,7 @@ class Analyzer @Inject constructor(
         // still publish the removals that already happened, otherwise the UI keeps listing deleted files
         // with stale sizes until the next manual refresh.
         val deletedTargets = mutableSetOf<APath>()
+        val failures = LinkedHashMap<APath, WriteException>()
         var freedSpace = 0L
         try {
             task.targets
@@ -284,9 +288,14 @@ class Analyzer @Inject constructor(
                 .forEach { target ->
                     log(TAG) { "Deleting $target" }
                     updateProgressSecondary(target.userReadablePath)
-                    target.delete(gatewaySwitch, recursive = true)
-                    deletedTargets.add(target)
-                    (target as? LocalPath)?.let { mediaStoreTool.notifyDeleted(it) }
+                    try {
+                        target.delete(gatewaySwitch, recursive = true)
+                        deletedTargets.add(target)
+                        (target as? LocalPath)?.let { mediaStoreTool.notifyDeleted(it) }
+                    } catch (e: WriteException) {
+                        log(TAG, WARN) { "Failed to delete $target: ${e.asLog()}" }
+                        failures[target] = e
+                    }
                 }
         } finally {
             // NonCancellable: applyDeletion() suspends on the authoritative free-space re-read, which
@@ -296,6 +305,23 @@ class Analyzer @Inject constructor(
                 freedSpace = applyDeletion(task, oldCategory, oldGroup, oldPkg, deletedTargets)
                 mediaStoreTool.flush()
             }
+        }
+
+        if (failures.isNotEmpty()) {
+            val error = ContentDeleteException(
+                failedPaths = failures.keys.toSet(),
+                deletedCount = deletedTargets.size,
+                cause = failures.values.first(),
+            )
+            if (deletedTargets.isEmpty()) throw error
+            throw PartialResultException(
+                error,
+                ContentDeleteTask.Result(
+                    affectedSpace = freedSpace,
+                    affectedPaths = deletedTargets.toSet(),
+                    failedCount = failures.size,
+                ),
+            )
         }
 
         return ContentDeleteTask.Result(
