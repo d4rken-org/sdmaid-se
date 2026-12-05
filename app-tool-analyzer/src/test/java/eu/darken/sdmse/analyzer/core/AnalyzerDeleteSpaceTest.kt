@@ -1,5 +1,6 @@
 package eu.darken.sdmse.analyzer.core
 
+import eu.darken.sdmse.analyzer.core.content.ContentDeleteException
 import eu.darken.sdmse.analyzer.core.content.ContentDeleteTask
 import eu.darken.sdmse.analyzer.core.content.ContentGroup
 import eu.darken.sdmse.analyzer.core.content.ContentItem
@@ -9,20 +10,25 @@ import eu.darken.sdmse.analyzer.core.storage.categories.AppCategory
 import eu.darken.sdmse.analyzer.core.storage.categories.ContentCategory
 import eu.darken.sdmse.analyzer.core.storage.categories.MediaCategory
 import eu.darken.sdmse.analyzer.core.storage.categories.SystemCategory
+import eu.darken.sdmse.analyzer.core.storage.toFlatContent
 import eu.darken.sdmse.common.ca.toCaString
 import eu.darken.sdmse.common.files.APath
 import eu.darken.sdmse.common.files.FileType
 import eu.darken.sdmse.common.files.GatewaySwitch
 import eu.darken.sdmse.common.files.MediaStoreTool
+import eu.darken.sdmse.common.files.WriteException
 import eu.darken.sdmse.common.files.local.LocalPath
 import eu.darken.sdmse.common.pkgs.Pkg
 import eu.darken.sdmse.common.pkgs.features.InstallId
 import eu.darken.sdmse.common.pkgs.features.Installed
 import eu.darken.sdmse.common.storage.StorageId
 import eu.darken.sdmse.common.user.UserHandle2
+import eu.darken.sdmse.main.core.PartialResultException
 import eu.darken.sdmse.setup.SetupModule
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -389,5 +395,104 @@ class AnalyzerDeleteSpaceTest : BaseTest() {
 
         analyzer.currentCategory<MediaCategory>().spaceUsed shouldBe 4_296L
         analyzer.currentStorage().spaceFree shouldBe 40_100L
+    }
+
+    @Test
+    fun `a failed target does not stop the remaining targets`() = runTest2 {
+        val photo = path("storage", "emulated", "0", "DCIM", "img.jpg")
+        val sub = path("storage", "emulated", "0", "DCIM", "sub")
+        val nested = path("storage", "emulated", "0", "DCIM", "sub", "clip.mp4")
+        val group = ContentGroup(
+            label = "Media".toCaString(),
+            // filterDistinctRoots() sorts by segment count, so the failing photo is attempted first.
+            contents = setOf(file(photo, 100L), dir(sub, size = 4_096L, children = setOf(file(nested, 200L)))),
+        )
+        val analyzer = buildAnalyzer(
+            storages = setOf(storage(free = 40_000L)),
+            categories = mapOf(storageId to setOf(MediaCategory(storageId, setOf(group)))),
+        )
+        coEvery { deviceScanner.scan() } returns setOf(storage(free = 40_200L))
+        coEvery { gatewaySwitch.delete(photo, any()) } throws WriteException(path = photo)
+
+        val error = shouldThrow<PartialResultException> {
+            analyzer.submit(deleteTask(group, setOf(photo, nested)))
+        }
+
+        val cause = error.cause.shouldBeInstanceOf<ContentDeleteException>()
+        cause.failedPaths shouldBe setOf(photo)
+        cause.deletedCount shouldBe 1
+        val partial = error.partialResult.shouldBeInstanceOf<ContentDeleteTask.Result>()
+        partial.affectedPaths shouldBe setOf(nested)
+        partial.affectedSpace shouldBe 200L
+        partial.failedCount shouldBe 1
+
+        val remaining = analyzer.currentCategory<MediaCategory>().groups.single().contents.toFlatContent()
+        remaining.map { it.path }.toSet() shouldBe setOf(photo, sub)
+        analyzer.currentStorage().spaceFree shouldBe 40_200L
+    }
+
+    @Test
+    fun `a single failed target throws the content delete error unwrapped`() = runTest2 {
+        val photo = path("storage", "emulated", "0", "DCIM", "img.jpg")
+        val group = ContentGroup(label = "Media".toCaString(), contents = setOf(file(photo, 100L)))
+        val seeded = storage(free = 40_000L)
+        val analyzer = buildAnalyzer(
+            storages = setOf(seeded),
+            categories = mapOf(storageId to setOf(MediaCategory(storageId, setOf(group)))),
+        )
+        coEvery { gatewaySwitch.delete(photo, any()) } throws WriteException(path = photo)
+
+        val error = shouldThrow<ContentDeleteException> { analyzer.submit(deleteTask(group, setOf(photo))) }
+
+        error.failedPaths shouldBe setOf(photo)
+        error.deletedCount shouldBe 0
+        analyzer.currentCategory<MediaCategory>().groups.single() shouldBe group
+        analyzer.currentStorage() shouldBe seeded
+    }
+
+    @Test
+    fun `several failures keep their order and the first one is the cause`() = runTest2 {
+        val photo = path("storage", "emulated", "0", "DCIM", "img.jpg")
+        val nested = path("storage", "emulated", "0", "DCIM", "sub", "clip.mp4")
+        val group = ContentGroup(
+            label = "Media".toCaString(),
+            contents = setOf(file(photo, 100L), file(nested, 200L)),
+        )
+        val analyzer = buildAnalyzer(
+            storages = setOf(storage(free = 40_000L)),
+            categories = mapOf(storageId to setOf(MediaCategory(storageId, setOf(group)))),
+        )
+        val firstError = WriteException(path = photo, cause = IOException("reason A"))
+        coEvery { gatewaySwitch.delete(photo, any()) } throws firstError
+        coEvery { gatewaySwitch.delete(nested, any()) } throws WriteException(
+            path = nested,
+            cause = IOException("reason B"),
+        )
+
+        val error = shouldThrow<ContentDeleteException> { analyzer.submit(deleteTask(group, setOf(nested, photo))) }
+
+        error.failedPaths.toList() shouldBe listOf(photo, nested)
+        error.cause shouldBeSameInstanceAs firstError
+    }
+
+    @Test
+    fun `a cancellation after a failed target still ends as a cancellation`() = runTest2 {
+        val photo = path("storage", "emulated", "0", "DCIM", "img.jpg")
+        val sub = path("storage", "emulated", "0", "DCIM", "sub")
+        val nested = path("storage", "emulated", "0", "DCIM", "sub", "clip.mp4")
+        val group = ContentGroup(
+            label = "Media".toCaString(),
+            contents = setOf(file(photo, 100L), dir(sub, size = 4_096L, children = setOf(file(nested, 200L)))),
+        )
+        val analyzer = buildAnalyzer(
+            storages = setOf(storage(free = 40_000L)),
+            categories = mapOf(storageId to setOf(MediaCategory(storageId, setOf(group)))),
+        )
+        coEvery { gatewaySwitch.delete(photo, any()) } throws WriteException(path = photo)
+        coEvery { gatewaySwitch.delete(nested, any()) } throws CancellationException("Cancelled")
+
+        shouldThrow<CancellationException> { analyzer.submit(deleteTask(group, setOf(photo, nested))) }
+
+        coVerify { gatewaySwitch.delete(nested, any()) }
     }
 }

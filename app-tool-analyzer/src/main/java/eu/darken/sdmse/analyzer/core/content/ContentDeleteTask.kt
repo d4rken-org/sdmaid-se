@@ -1,5 +1,6 @@
 package eu.darken.sdmse.analyzer.core.content
 
+import eu.darken.sdmse.analyzer.R
 import eu.darken.sdmse.analyzer.core.AnalyzerTask
 import eu.darken.sdmse.common.ByteFormatter
 import eu.darken.sdmse.common.ca.CaString
@@ -24,6 +25,7 @@ data class ContentDeleteTask(
     data class Result(
         override val affectedSpace: Long,
         override val affectedPaths: Set<APath>,
+        val failedCount: Int = 0,
     ) : AnalyzerTask.Result, ReportDetails.AffectedSpace, ReportDetails.AffectedPaths {
 
         override val primaryInfo: CaString
@@ -40,7 +42,12 @@ data class ContentDeleteTask(
                         spaceFormatted,
                     )
                 }
-                "$itemText $spaceText"
+                if (failedCount > 0) {
+                    val failedText = getQuantityString2(R.plurals.analyzer_content_delete_failed_x_items, failedCount)
+                    "$itemText $spaceText $failedText"
+                } else {
+                    "$itemText $spaceText"
+                }
             }
     }
 }

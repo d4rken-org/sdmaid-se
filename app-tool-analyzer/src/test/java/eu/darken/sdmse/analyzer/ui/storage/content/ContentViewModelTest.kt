@@ -5,6 +5,7 @@ import android.content.Intent
 import eu.darken.sdmse.analyzer.R
 import eu.darken.sdmse.analyzer.core.Analyzer
 import eu.darken.sdmse.analyzer.core.AnalyzerSettings
+import eu.darken.sdmse.analyzer.core.content.ContentDeleteException
 import eu.darken.sdmse.analyzer.core.content.ContentDeleteTask
 import eu.darken.sdmse.analyzer.core.content.ContentGroup
 import eu.darken.sdmse.analyzer.core.content.ContentItem
@@ -19,6 +20,7 @@ import eu.darken.sdmse.common.ca.toCaString
 import eu.darken.sdmse.common.files.APath
 import eu.darken.sdmse.common.files.FileType
 import eu.darken.sdmse.common.files.SwiperSessionCreator
+import eu.darken.sdmse.common.files.WriteException
 import eu.darken.sdmse.common.files.local.LocalPath
 import eu.darken.sdmse.common.navigation.NavEvent
 import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
@@ -35,6 +37,7 @@ import eu.darken.sdmse.main.core.SDMTool
 import eu.darken.sdmse.main.core.taskmanager.TaskSubmitter
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -273,6 +276,29 @@ class ContentViewModelTest : BaseTest() {
         event.shouldBeInstanceOf<ContentViewModel.Event.ContentDeleted>()
         event.count shouldBe 1
         event.freedSpace shouldBe 1024L
+    }
+
+    @Test
+    fun `a failed delete reaches the error events and reports no deletion`() = runTest2 {
+        val child = dirItem("DCIM")
+        val group = ContentGroup(label = "Media".toCaString(), contents = setOf(child))
+        val h = harness(MediaCategory(storageId, setOf(group), isReadOnly = false), group)
+        val error = ContentDeleteException(
+            failedPaths = setOf(child.path),
+            deletedCount = 0,
+            cause = WriteException(path = child.path),
+        )
+        coEvery { h.taskSubmitter.submit(any(), any()) } throws error
+        val events = mutableListOf<ContentViewModel.Event>()
+        backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) { h.vm.events.collect { events.add(it) } }
+        advanceUntilIdle()
+
+        h.vm.onDeleteSelected(setOf(child))
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { h.taskSubmitter.submit(any(), any()) }
+        h.vm.errorEvents.first() shouldBeSameInstanceAs error
+        events.filterIsInstance<ContentViewModel.Event.ContentDeleted>() shouldBe emptyList()
     }
 
     @Test
