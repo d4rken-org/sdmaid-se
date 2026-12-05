@@ -411,6 +411,7 @@ class AOSPSpecs @Inject constructor(
     /**
      * Clicks a [candidate] from the shell tree and counts the click only once the cache dropped.
      * Returns null when the caller should go on as if there was no candidate.
+     * Throws [ShellClickUnverifiedException] when the click was delivered but the cache didn't drop.
      */
     private suspend fun StepContext.clickClearCacheViaShell(
         candidate: ACSNodeInfo,
@@ -477,7 +478,9 @@ class AOSPSpecs @Inject constructor(
             }
             budget.exhaust()
             log(tag, WARN) { "Shell click not verified, no cache drop, budget=$budget" }
-            return null
+            throw ShellClickUnverifiedException(
+                "Shell click not verified for ${pkg.installId}, retrying the step without the shell tree",
+            )
         } finally {
             budget.charge(start.elapsedNow().inWholeMilliseconds)
         }
