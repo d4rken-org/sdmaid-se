@@ -3075,17 +3075,17 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         val result = captureAndRunClearCacheAction()
 
         result shouldBe true
-        page.actions shouldBe listOf(page.clickOn(ACTION2_ID))
+        page.actions shouldBe listOf(page.clickOn(BUTTON2_ID))
         verify(exactly = 0) { testHost.service.performGlobalAction(any()) }
     }
 
     @Test
-    fun `a shell click on the hidden Clear cache row counts once the cache drops - Pixel 8`() = runTest {
+    fun `a shell click on the hidden Clear cache button counts once the cache drops - Pixel 8`() = runTest {
         assertVerifiedShellClick(SettingsStorageDumps.PIXEL_8)
     }
 
     @Test
-    fun `a shell click on the hidden Clear cache row counts once the cache drops - Motorola edge 70`() = runTest {
+    fun `a shell click on the hidden Clear cache button counts once the cache drops - Motorola edge 70`() = runTest {
         assertVerifiedShellClick(SettingsStorageDumps.MOTOROLA_EDGE_70)
     }
 
@@ -3101,7 +3101,7 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         val result = captureAndRunClearCacheAction()
 
         result shouldBe true
-        page.actions shouldBe listOf(page.clickOn(ACTION2_ID))
+        page.actions shouldBe listOf(page.clickOn(BUTTON2_ID))
         verify(exactly = 1) { page.session.snapshotActiveWindow(any()) }
         verify(exactly = 1) { testHost.service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DPAD_CENTER) }
     }
@@ -3116,7 +3116,7 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         val result = captureAndRunClearCacheAction(maxAttempts = 10)
 
         result shouldBe false
-        page.actions shouldBe List(3) { page.clickOn(ACTION2_ID) }
+        page.actions shouldBe List(3) { page.clickOn(BUTTON2_ID) }
         verify(exactly = 3) { page.session.snapshotActiveWindow(any()) }
     }
 
@@ -3191,6 +3191,6 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
     }
 
     companion object {
-        private const val ACTION2_ID = "com.android.settings:id/action2"
+        private const val BUTTON2_ID = "com.android.settings:id/button2"
     }
 }

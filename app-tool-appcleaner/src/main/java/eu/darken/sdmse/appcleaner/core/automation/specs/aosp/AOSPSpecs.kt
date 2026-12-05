@@ -26,6 +26,7 @@ import eu.darken.sdmse.appcleaner.core.automation.specs.clickClearCache
 import eu.darken.sdmse.appcleaner.core.automation.specs.isBelow
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
 import eu.darken.sdmse.automation.core.common.ACSNodeInfo
+import eu.darken.sdmse.automation.core.common.children
 import eu.darken.sdmse.automation.core.common.contentDescMatches
 import eu.darken.sdmse.automation.core.common.crawl
 import eu.darken.sdmse.automation.core.common.isClickyButton
@@ -161,6 +162,19 @@ class AOSPSpecs @Inject constructor(
         }
 
         return null
+    }
+
+    // Android 17 (Pixel 8): the text2 label's clickable parent action2 takes a click without clearing anything,
+    // its button2 child (content-desc "Clear cache") does clear the cache.
+    private suspend fun StepContext.preferLabeledButton(
+        candidate: ACSNodeInfo,
+        labels: Collection<String>,
+    ): ACSNodeInfo? {
+        if (candidate.isClickable && labels.any { candidate.contentDescMatches(it) }) return candidate
+        val parent = findClickableParent(node = candidate) ?: return null
+        return parent.children().firstOrNull { child ->
+            child.isClickable && labels.any { child.contentDescMatches(it) }
+        }
     }
 
     /**
@@ -402,6 +416,7 @@ class AOSPSpecs @Inject constructor(
         candidate: ACSNodeInfo,
         pkg: Installed,
         cacheStats: CacheStatsReader,
+        labels: Collection<String>,
         cacheSizeLabels: Collection<String>,
         budget: ShellMissBudget,
     ): Boolean? {
@@ -420,12 +435,13 @@ class AOSPSpecs @Inject constructor(
 
         val start = TimeSource.Monotonic.markNow()
         try {
-            val target = resolveClickTarget(candidate)
+            val target = preferLabeledButton(candidate, labels) ?: resolveClickTarget(candidate)
             if (target == null) {
                 budget.recordFailure()
                 log(tag, WARN) { "Shell: no clickable target for $candidate, budget=$budget" }
                 return null
             }
+            log(tag, INFO) { "Shell: click target $target" }
             if (Bugs.isDryRun) return clickClearCache(isDryRun = true, pkg = pkg, node = target)
 
             val sizeParser = runCatching { SizeParser(host.service) }.getOrNull()
@@ -1277,7 +1293,7 @@ class AOSPSpecs @Inject constructor(
                 val candidate = hit?.takeUnless { it.fromShell }?.value
 
                 if (hit != null && hit.fromShell) {
-                    clickClearCacheViaShell(hit.value, pkg, cacheStats, cacheSizeLabels, shellBudget)
+                    clickClearCacheViaShell(hit.value, pkg, cacheStats, clearCacheButtonLabels, cacheSizeLabels, shellBudget)
                         ?.let { return@action it }
                 }
 
