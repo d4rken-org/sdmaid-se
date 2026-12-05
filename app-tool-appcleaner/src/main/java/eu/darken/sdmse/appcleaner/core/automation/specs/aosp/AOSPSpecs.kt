@@ -405,6 +405,10 @@ class AOSPSpecs @Inject constructor(
         cacheSizeLabels: Collection<String>,
         budget: ShellMissBudget,
     ): Boolean? {
+        if (!budget.canTry()) {
+            log(tag, INFO) { "Shell: budget exhausted after lookup, skipping shell click, budget=$budget" }
+            return null
+        }
         log(tag, INFO) { "Shell: Clear cache candidate $candidate" }
         val baseline = cacheStats.read(BASELINE_READ_TIMEOUT_MS)
         if (baseline !is CacheStats.Positive) {
