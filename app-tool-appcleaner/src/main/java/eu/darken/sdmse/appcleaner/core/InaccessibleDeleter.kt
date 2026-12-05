@@ -6,6 +6,7 @@ import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCache
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
 import eu.darken.sdmse.automation.core.AutomationSubmitter
 import eu.darken.sdmse.automation.core.ForceStopAutomationTask
+import eu.darken.sdmse.automation.core.ForceStopGuard
 import eu.darken.sdmse.automation.core.errors.AutomationNoConsentException
 import eu.darken.sdmse.automation.core.errors.AutomationUnavailableException
 import eu.darken.sdmse.automation.core.errors.DisabledAppException
@@ -70,6 +71,7 @@ class InaccessibleDeleter @Inject constructor(
     private val generalSettings: GeneralSettings,
     @SetupBinding(SetupModule.Type.AUTOMATION) private val automationSetupModule: SetupModule,
     private val noSettingsDetector: NoSettingsDetector,
+    private val forceStopGuard: ForceStopGuard,
 ) : Progress.Host, Progress.Client {
 
     private val progressPub = MutableStateFlow<Progress.Data?>(
@@ -466,10 +468,24 @@ class InaccessibleDeleter @Inject constructor(
     }
 
     private suspend fun forceStopApps(rawTargets: List<InstallId>) {
-        val targets = rawTargets.filter { target ->
+        val offLimitFiltered = rawTargets.filter { target ->
             val offLimits = ForceStopAutomationTask.OFF_LIMIT_PKGS.contains(target.pkgId)
             if (offLimits) log(TAG, WARN) { "Skipping $target: force-stopping it would break accessibility automation" }
             !offLimits
+        }
+        val protectedPkgs = forceStopGuard.protectedPkgs()
+        if (protectedPkgs == null) {
+            log(TAG, WARN) { "Can't determine accessibility services and keyboard, skipping force-stop" }
+            return
+        }
+        val targets = offLimitFiltered.filter { target ->
+            val isProtected = protectedPkgs.contains(target.pkgId)
+            if (isProtected) {
+                log(TAG, WARN) {
+                    "Skipping $target: owns an active accessibility service, accessibility shortcut or the current keyboard"
+                }
+            }
+            !isProtected
         }
         if (targets.isEmpty()) {
             log(TAG) { "No force-stoppable apps in ${rawTargets.size} targets" }

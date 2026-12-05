@@ -5,8 +5,10 @@ import eu.darken.sdmse.common.storage.StorageManager2
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.stats.core.SpaceHistoryRepo
 import eu.darken.sdmse.stats.core.StatsSettings
+import eu.darken.sdmse.stats.core.db.SpaceSnapshotEntity
 import eu.darken.sdmse.stats.ui.spacehistory.SpaceHistoryViewModel.Range
 import io.kotest.matchers.comparables.shouldBeLessThan
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
@@ -95,6 +97,7 @@ class SpaceHistoryViewModelTest : BaseTest() {
     private fun TestScope.harness(
         isPro: Boolean,
         retention: Duration,
+        history: List<SpaceSnapshotEntity> = emptyList(),
     ): Harness {
         val retentionFlow = MutableStateFlow(retention)
         val upgradeInfo = MutableStateFlow(info(isPro))
@@ -105,7 +108,7 @@ class SpaceHistoryViewModelTest : BaseTest() {
             every { getAvailableStorageIds() } returns flowOf(listOf(STORAGE_ID))
             every { getHistory(any(), any()) } answers {
                 historySince += secondArg<Instant>()
-                flowOf(emptyList())
+                flowOf(history)
             }
             every { getReports(any()) } answers {
                 reportSince += firstArg<Instant>()
@@ -228,6 +231,63 @@ class SpaceHistoryViewModelTest : BaseTest() {
                 visibleRanges shouldBe Range.entries
             }
             h.sinceShouldMatch(expected)
+        }
+    }
+
+    private fun snapshot(recordedAt: Instant, free: Long, capacity: Long = 100_000L) = SpaceSnapshotEntity(
+        storageId = STORAGE_ID,
+        recordedAt = recordedAt,
+        spaceFree = free,
+        spaceCapacity = capacity,
+    )
+
+    @Test
+    fun `currently free is the newest reading's free space`() = runTest2 {
+        val now = Instant.now()
+        val h = harness(
+            isPro = true,
+            retention = Duration.ofDays(365),
+            history = listOf(
+                snapshot(now - Duration.ofHours(12), free = 40_000L),
+                snapshot(now - Duration.ofHours(1), free = 25_000L),
+            ),
+        )
+        advanceUntilIdle()
+
+        h.vm.state.first().apply {
+            currentFree shouldBe 25_000L
+            currentUsed shouldBe 75_000L
+        }
+    }
+
+    @Test
+    fun `currently free is null without readings`() = runTest2 {
+        val h = harness(isPro = true, retention = Duration.ofDays(365))
+        advanceUntilIdle()
+
+        h.vm.state.first().apply {
+            selectedStorageId shouldBe STORAGE_ID
+            currentFree.shouldBeNull()
+            currentUsed.shouldBeNull()
+        }
+    }
+
+    @Test
+    fun `currently free keeps zero free bytes`() = runTest2 {
+        val now = Instant.now()
+        val h = harness(
+            isPro = true,
+            retention = Duration.ofDays(365),
+            history = listOf(
+                snapshot(now - Duration.ofHours(2), free = 10_000L),
+                snapshot(now - Duration.ofHours(1), free = 0L),
+            ),
+        )
+        advanceUntilIdle()
+
+        h.vm.state.first().apply {
+            currentFree shouldBe 0L
+            currentUsed shouldBe 100_000L
         }
     }
 

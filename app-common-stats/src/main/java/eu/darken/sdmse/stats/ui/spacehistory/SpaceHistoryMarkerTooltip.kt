@@ -1,9 +1,11 @@
 package eu.darken.sdmse.stats.ui.spacehistory
 
+import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.PopupWindow
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.platform.findViewTreeCompositionContext
@@ -17,6 +19,8 @@ import eu.darken.sdmse.common.ByteFormatter
 import eu.darken.sdmse.common.stats.R
 import eu.darken.sdmse.common.theming.SdmSeTheme
 import eu.darken.sdmse.stats.core.db.ReportEntity
+import eu.darken.sdmse.stats.core.db.SpaceSnapshotEntity
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -37,6 +41,52 @@ internal object SpaceHistoryMarkerTooltip {
             time
         }
 
+        return showPopup(chart, screenX, screenY, onDismiss = { chart.clearSelection() }) {
+            SpaceHistoryTooltipContent(tool = report.tool, detailText = detailText)
+        }
+    }
+
+    fun showReading(
+        chart: SpaceHistoryChartView,
+        snapshot: SpaceSnapshotEntity,
+        screenX: Int,
+        screenY: Int,
+    ): PopupWindow {
+        val context = chart.context
+        val zone = ZoneId.systemDefault()
+        val recordedAt = snapshot.recordedAt.atZone(zone)
+        val skeleton = SpaceHistoryChartMath.readingSkeleton(
+            date = recordedAt.toLocalDate(),
+            today = LocalDate.now(zone),
+            is24Hour = DateFormat.is24HourFormat(context),
+        )
+        val locale = Locale.getDefault()
+        val formatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+
+        val dateText = recordedAt.format(formatter)
+        val usedText = context.getString(
+            R.string.stats_space_history_reading_used,
+            ByteFormatter.formatSize(context, snapshot.spaceCapacity - snapshot.spaceFree).first,
+        )
+        val freeText = context.getString(
+            R.string.stats_space_history_reading_free,
+            ByteFormatter.formatSize(context, snapshot.spaceFree).first,
+        )
+
+        return showPopup(chart, screenX, screenY, onDismiss = { chart.clearReadingSelection() }) {
+            SpaceHistoryReadingTooltipContent(dateText = dateText, usedText = usedText, freeText = freeText)
+        }
+    }
+
+    private fun showPopup(
+        chart: SpaceHistoryChartView,
+        screenX: Int,
+        screenY: Int,
+        onDismiss: () -> Unit,
+        content: @Composable () -> Unit,
+    ): PopupWindow {
+        val context = chart.context
+
         val composeView = ComposeView(context).apply {
             chart.findViewTreeLifecycleOwner()?.let(::setViewTreeLifecycleOwner)
             chart.findViewTreeViewModelStoreOwner()?.let(::setViewTreeViewModelStoreOwner)
@@ -45,7 +95,7 @@ internal object SpaceHistoryMarkerTooltip {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent {
                 SdmSeTheme {
-                    SpaceHistoryTooltipContent(tool = report.tool, detailText = detailText)
+                    content()
                 }
             }
         }
@@ -58,7 +108,7 @@ internal object SpaceHistoryMarkerTooltip {
         ).apply {
             isOutsideTouchable = true
             elevation = 8f
-            setOnDismissListener { chart.clearSelection() }
+            setOnDismissListener { onDismiss() }
         }
 
         val margin = (12 * context.resources.displayMetrics.density).toInt()

@@ -51,6 +51,7 @@
     <string name="stats_space_history_range_180d">180 days</string>
     <string name="stats_space_history_range_365d">1 year</string>
     <string name="stats_space_history_storage_title">Storage</string>
+    <string name="stats_space_history_current_free_label">Currently free</string>
     <string name="stats_space_history_current_used_label">Current used</string>
     <string name="stats_space_history_min_label">Minimum used</string>
     <string name="stats_space_history_max_label">Maximum used</string>
@@ -59,6 +60,8 @@
     <string name="stats_space_history_upgrade_title">Full history is a Pro feature</string>
     <string name="stats_space_history_upgrade_body_v3">Upgrade to see 90 days of history for each storage device, or up to a year if you keep it longer, and get a warning before you run out of space.</string>
     <string name="stats_space_history_marker_freed">Freed %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s used</string>
+    <string name="stats_space_history_reading_free">%1$s free</string>
     <string name="stats_storage_type_primary">Primary storage</string>
     <string name="stats_storage_type_secondary">Secondary storage</string>
     <string name="stats_storage_type_portable">Portable storage</string>

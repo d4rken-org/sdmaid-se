@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.Settings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import eu.darken.sdmse.appcontrol.core.ApkHasher
 import eu.darken.sdmse.appcontrol.core.AppControl
 import eu.darken.sdmse.appcontrol.core.AppInfo
 import eu.darken.sdmse.appcontrol.core.archive.ArchiveException
@@ -33,10 +34,13 @@ import eu.darken.sdmse.common.debug.logging.Logging.Priority.WARN
 import eu.darken.sdmse.common.debug.logging.asLog
 import eu.darken.sdmse.common.debug.logging.log
 import eu.darken.sdmse.common.debug.logging.logTag
+import eu.darken.sdmse.common.files.APath
 import eu.darken.sdmse.common.flow.SingleEventFlow
 import eu.darken.sdmse.common.hasApiLevel
+import eu.darken.sdmse.common.isNotNullOrEmpty
 import eu.darken.sdmse.common.pkgs.features.InstallDetails
 import eu.darken.sdmse.common.pkgs.features.InstallId
+import eu.darken.sdmse.common.pkgs.features.SourceAvailable
 import eu.darken.sdmse.common.pkgs.getLaunchIntent
 import eu.darken.sdmse.common.progress.Progress
 import eu.darken.sdmse.common.uix.ViewModel4
@@ -48,7 +52,9 @@ import eu.darken.sdmse.exclusion.core.types.Exclusion
 import eu.darken.sdmse.exclusion.core.types.PkgExclusion
 import eu.darken.sdmse.exclusion.ui.PkgExclusionEditorRoute
 import eu.darken.sdmse.main.core.taskmanager.TaskSubmitter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -57,11 +63,15 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
+import java.time.Instant
 import javax.inject.Inject
 
 @SuppressLint("StaticFieldLeak")
@@ -73,6 +83,7 @@ class AppActionViewModel @Inject constructor(
     private val taskManager: TaskSubmitter,
     private val exclusionManager: ExclusionManager,
     private val userManager2: UserManager2,
+    private val apkHasher: ApkHasher,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
 
     // Bound by the host via [setInstallId] (Picker-style entry-arg binding).
@@ -106,6 +117,35 @@ class AppActionViewModel @Inject constructor(
 
     val events = SingleEventFlow<Event>()
 
+    // Hot in vmScope so a restart of the render state's WhileSubscribed doesn't read the APK again.
+    // Keyed on what identifies the file's content, so refreshes, progress and exclusion changes
+    // don't rehash, while an update cancels the old computation.
+    private val apkHashResult: StateFlow<ApkHashResult?> = installIdFlow
+        .flatMapLatest { id ->
+            if (id == null) return@flatMapLatest flowOf<ApkHashKey?>(null)
+            appControl.state
+                .mapNotNull { it.data }
+                .distinctUntilChanged()
+                .map { data -> data.apps.firstOrNull { it.installId == id }?.apkHashKey() }
+        }
+        .distinctUntilChanged()
+        .flatMapLatest { key ->
+            if (key == null) return@flatMapLatest flowOf<ApkHashResult?>(null)
+            flow<ApkHashResult?> {
+                emit(ApkHashResult(key, AppActionItem.Info.ApkHash.State.Loading))
+                val state = try {
+                    AppActionItem.Info.ApkHash.State.Ready(apkHasher.sha256(key.sourceDir).format())
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    log(TAG, WARN) { "Hashing ${key.sourceDir} failed: ${e.asLog()}" }
+                    AppActionItem.Info.ApkHash.State.Failed
+                }
+                emit(ApkHashResult(key, state))
+            }
+        }
+        .stateIn(vmScope, SharingStarted.Lazily, null)
+
     // Item production excludes progress so high-frequency progress ticks (which re-emit the tool
     // state with the same data instance) don't re-scan the app list and rebuild the action items
     // while the sheet is open. Progress is merged in last (below) as a cheap field swap.
@@ -113,7 +153,8 @@ class AppActionViewModel @Inject constructor(
         installIdFlow,
         appControl.state.distinctUntilChangedBy { it.copy(progress = null) },
         exclusionManager.exclusions,
-    ) { installId, acState, _ ->
+        apkHashResult,
+    ) { installId, acState, _, hashResult ->
         if (installId == null) return@combine State()
         val appInfo = acState.data?.apps?.firstOrNull { it.installId == installId }
             ?: return@combine State()
@@ -136,7 +177,14 @@ class AppActionViewModel @Inject constructor(
             canToggle = acState.canToggle,
             existingExclusionId = existingExclusion?.id,
         )
-        val items = buildAppActionItems(appInfo, ctx)
+        val apkHash = appInfo.apkHashKey()?.let { key ->
+            AppActionItem.Info.ApkHash(
+                // A result for another app or version is never shown, that one is still loading.
+                state = hashResult?.takeIf { it.key == key }?.state ?: AppActionItem.Info.ApkHash.State.Loading,
+                isSplitInstall = (appInfo.pkg as SourceAvailable).splitSources.isNotNullOrEmpty(),
+            )
+        }
+        val items = buildAppActionItems(appInfo, ctx, apkHash)
         State(appInfo = appInfo, items = items)
     }
 
@@ -161,6 +209,10 @@ class AppActionViewModel @Inject constructor(
         when (item) {
             is AppActionItem.Info.Size -> openStorageSettings()
             is AppActionItem.Info.Usage -> openUsageScreen()
+            is AppActionItem.Info.ApkHash -> {
+                val ready = item.state as? AppActionItem.Info.ApkHash.State.Ready ?: return@launch
+                events.emit(Event.CopyToClipboard(ready.sha256))
+            }
             is AppActionItem.Action.Launch -> launchApp()
             is AppActionItem.Action.SystemSettings -> openSystemSettings()
             is AppActionItem.Action.AppStore -> openAppStore()
@@ -319,6 +371,29 @@ class AppActionViewModel @Inject constructor(
         data class ConfirmUninstall(val installId: InstallId) : Event
         data class ConfirmArchive(val installId: InstallId) : Event
         data class ConfirmRestore(val installId: InstallId) : Event
+        data class CopyToClipboard(val text: String) : Event
+    }
+
+    private data class ApkHashKey(
+        val installId: InstallId,
+        val sourceDir: APath,
+        val versionCode: Long,
+        val updatedAt: Instant?,
+    )
+
+    private data class ApkHashResult(
+        val key: ApkHashKey,
+        val state: AppActionItem.Info.ApkHash.State,
+    )
+
+    private fun AppInfo.apkHashKey(): ApkHashKey? {
+        val sourceDir = (pkg as? SourceAvailable)?.sourceDir ?: return null
+        return ApkHashKey(
+            installId = installId,
+            sourceDir = sourceDir,
+            versionCode = pkg.versionCode,
+            updatedAt = updatedAt,
+        )
     }
 
     companion object {

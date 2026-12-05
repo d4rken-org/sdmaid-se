@@ -113,9 +113,9 @@ class SupportContactFormViewModel @Inject constructor(
     ) : Parcelable {
         val isBug: Boolean get() = category == Category.BUG
         val descriptionWords: Int
-            get() = description.trim().split("\\s+".toRegex()).filter { it.isNotEmpty() }.size
+            get() = countWords(description)
         val expectedWords: Int
-            get() = expectedBehavior.trim().split("\\s+".toRegex()).filter { it.isNotEmpty() }.size
+            get() = countWords(expectedBehavior)
         val canSend: Boolean
             get() = !isSending && descriptionWords >= DESCRIPTION_MIN_WORDS &&
                 (!isBug || expectedWords >= EXPECTED_MIN_WORDS)
@@ -257,5 +257,39 @@ class SupportContactFormViewModel @Inject constructor(
         private const val KEY_STATE = "form_state"
         private const val SUPPORT_EMAIL = "support@darken.eu"
         private val TAG = logTag("Support", "ContactForm", "ViewModel")
+
+        private val UNSPACED_SCRIPTS = setOf(
+            Character.UnicodeScript.HAN,
+            Character.UnicodeScript.HIRAGANA,
+            Character.UnicodeScript.KATAKANA,
+            Character.UnicodeScript.THAI,
+            Character.UnicodeScript.LAO,
+            Character.UnicodeScript.KHMER,
+            Character.UnicodeScript.MYANMAR,
+        )
+
+        internal fun countWords(text: String): Int = text.trim()
+            .split("\\s+".toRegex())
+            .filter { it.isNotEmpty() }
+            .sumOf { token ->
+                var words = 0
+                var inRun = false
+                var unspaced = false
+                token.codePoints().forEach { cp ->
+                    when {
+                        !Character.isLetterOrDigit(cp) -> inRun = false
+                        Character.UnicodeScript.of(cp) in UNSPACED_SCRIPTS -> {
+                            words++
+                            inRun = false
+                            unspaced = true
+                        }
+                        !inRun -> {
+                            words++
+                            inRun = true
+                        }
+                    }
+                }
+                if (unspaced) words else 1
+            }
     }
 }

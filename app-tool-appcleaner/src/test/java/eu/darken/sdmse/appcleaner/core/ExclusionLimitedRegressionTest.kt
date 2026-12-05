@@ -10,6 +10,7 @@ import eu.darken.sdmse.appcleaner.core.tasks.AppCleanerScanTask
 import eu.darken.sdmse.appcleaner.ui.preview.previewAppJunk
 import eu.darken.sdmse.appcleaner.ui.preview.previewInstalled
 import eu.darken.sdmse.automation.core.AutomationSubmitter
+import eu.darken.sdmse.automation.core.ForceStopGuard
 import eu.darken.sdmse.common.adb.AdbManager
 import eu.darken.sdmse.common.coroutine.DispatcherProvider
 import eu.darken.sdmse.common.files.APath
@@ -249,6 +250,9 @@ class ExclusionLimitedRegressionTest : BaseTest() {
             },
             automationSetupModule = mockk<SetupModule>(relaxed = true),
             noSettingsDetector = noSettingsDetector,
+            forceStopGuard = mockk<ForceStopGuard>().apply {
+                coEvery { protectedPkgs() } returns emptySet()
+            },
         )
     }
 

@@ -36,10 +36,10 @@ data class AppActionItemContext(
 /**
  * Build the per-app action sheet contents.
  *
- * Order mirrors the legacy `AppActionViewModel` (lines 109–327): info rows first (Size, Usage),
- * then actions in fixed order (Launch, ForceStop, SystemSettings, AppStore, Exclude, Toggle,
- * Uninstall, Archive, Restore, Export). Inclusion rules mirror the legacy conditional bindings
- * exactly.
+ * Order mirrors the legacy `AppActionViewModel` (lines 109–327): info rows first (Size, Usage,
+ * then [apkHash] when given), then actions in fixed order (Launch, ForceStop, SystemSettings,
+ * AppStore, Exclude, Toggle, Uninstall, Archive, Restore, Export). Inclusion rules mirror the
+ * legacy conditional bindings exactly.
  *
  * The [AppActionItem.Action.Toggle] item carries `isEnabled` so the screen can pick the right
  * label/icon without re-reading [AppInfo]. Same idea for [AppActionItem.Action.Exclude] which
@@ -49,6 +49,7 @@ data class AppActionItemContext(
 fun buildAppActionItems(
     appInfo: AppInfo,
     ctx: AppActionItemContext,
+    apkHash: AppActionItem.Info.ApkHash? = null,
 ): List<AppActionItem> = buildList {
     appInfo.sizes?.let { add(AppActionItem.Info.Size(it)) }
     add(
@@ -58,6 +59,7 @@ fun buildAppActionItems(
             usage = appInfo.usage,
         ),
     )
+    apkHash?.let { add(it) }
 
     if (ctx.isCurrentUser && ctx.launchAvailable) {
         add(AppActionItem.Action.Launch(appInfo.installId))

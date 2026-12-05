@@ -8,6 +8,7 @@ import android.os.Parcelable
 import dagger.Reusable
 import dagger.hilt.android.qualifiers.ApplicationContext
 import eu.darken.sdmse.appcontrol.core.AppInfo
+import eu.darken.sdmse.appcontrol.core.sha256Chunked
 import eu.darken.sdmse.common.MimeTypeTool
 import eu.darken.sdmse.common.MimeTypes
 import eu.darken.sdmse.common.R
@@ -112,8 +113,17 @@ class AppExporter @Inject constructor(
         }
         log(TAG) { "Export plan is $plan" }
 
+        // The short hash is part of the name, so it has to be known before the document exists.
+        val baseHashSource = when (plan) {
+            is ExportPlan.Apk -> plan.source
+            is ExportPlan.Bundle -> plan.entries.first { it.id == XapkManifest.ID_BASE }.path
+        }
+        updateProgressPrimary(baseHashSource.userReadablePath)
+        val baseHash = baseHashSource.asFile().source().buffer().use { sha256Chunked(it, callerContext) }.format()
+        log(TAG) { "Base APK SHA-256 is $baseHash" }
+
         val baseName = "${target.label.get(context)} (${target.installId.pkgId.name}) - " +
-                "${target.pkg.versionName}[${target.pkg.versionCode}]"
+                "${target.pkg.versionName}[${target.pkg.versionCode}] [${baseHash.take(SHORT_HASH_LENGTH)}]"
 
         val saveDir = SAFDocFile.fromTreeUri(context, contentResolver, directoryUri)
 
@@ -294,6 +304,7 @@ class AppExporter @Inject constructor(
         private const val MANIFEST_NAME = "manifest.json"
         private const val CREATE_ATTEMPTS = 3
         private const val MAX_NAME_COUNTER = 999
+        private const val SHORT_HASH_LENGTH = 8
     }
 
 }

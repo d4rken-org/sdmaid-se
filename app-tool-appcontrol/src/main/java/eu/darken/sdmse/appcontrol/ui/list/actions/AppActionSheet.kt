@@ -1,5 +1,8 @@
 package eu.darken.sdmse.appcontrol.ui.list.actions
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.combinedClickable
@@ -50,6 +53,7 @@ import coil.request.ImageRequest
 import eu.darken.sdmse.appcontrol.R
 import eu.darken.sdmse.appcontrol.core.AppInfo
 import eu.darken.sdmse.appcontrol.ui.list.AppInfoTagsRow
+import eu.darken.sdmse.appcontrol.ui.list.actions.items.AppActionInfoApkHashRow
 import eu.darken.sdmse.appcontrol.ui.list.actions.items.AppActionInfoSizeRow
 import eu.darken.sdmse.appcontrol.ui.list.actions.items.AppActionInfoUsageRow
 import eu.darken.sdmse.appcontrol.ui.list.actions.items.AppActionItem
@@ -68,6 +72,7 @@ import eu.darken.sdmse.common.compose.icons.ShieldEdit
 import eu.darken.sdmse.common.compose.icons.SnowflakeOff
 import eu.darken.sdmse.common.compose.progress.ProgressOverlay
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.WARN
+import eu.darken.sdmse.common.debug.logging.asLog
 import eu.darken.sdmse.common.debug.logging.log
 import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.error.ErrorEventHandler
@@ -96,6 +101,9 @@ fun AppActionSheetHost(
 
     var pendingConfirm by remember { mutableStateOf<AppActionViewModel.Event?>(null) }
 
+    val apkHashClipLabel = stringResource(R.string.appcontrol_apk_hash_label)
+    val apkHashCopiedMessage = stringResource(R.string.appcontrol_apk_hash_copied_message)
+
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode != android.app.Activity.RESULT_OK) return@rememberLauncherForActivityResult
         vm.onExportPathPicked(result.data?.data)
@@ -119,6 +127,22 @@ fun AppActionSheetHost(
                 is AppActionViewModel.Event.ConfirmUninstall,
                 is AppActionViewModel.Event.ConfirmArchive,
                 is AppActionViewModel.Event.ConfirmRestore -> pendingConfirm = event
+
+                is AppActionViewModel.Event.CopyToClipboard -> {
+                    val copied = runCatching {
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText(apkHashClipLabel, event.text))
+                    }.onFailure { log(TAG, WARN) { "Copy to clipboard failed: ${it.asLog()}" } }.isSuccess
+
+                    if (copied) {
+                        snackScope.launch {
+                            snackbarHostState.showSnackbar(
+                                message = apkHashCopiedMessage,
+                                duration = SnackbarDuration.Short,
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -302,6 +326,12 @@ private fun ActionItemRow(
             onClick = { onActionTapped(item) },
         )
 
+        is AppActionItem.Info.ApkHash -> AppActionInfoApkHashRow(
+            state = item.state,
+            isSplitInstall = item.isSplitInstall,
+            onClick = { onActionTapped(item) },
+        )
+
         is AppActionItem.Action.Launch -> AppActionRow(
             icon = rememberVectorPainter(Icons.AutoMirrored.TwoTone.OpenInNew),
             title = stringResource(R.string.appcontrol_app_launch_title),
@@ -414,6 +444,12 @@ private fun AppActionSheetPreview() {
             canToggle = true,
             existingExclusionId = null,
         ),
+        apkHash = AppActionItem.Info.ApkHash(
+            state = AppActionItem.Info.ApkHash.State.Ready(
+                sha256 = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            ),
+            isSplitInstall = false,
+        ),
     )
     PreviewWrapper {
         AppActionSheet(
@@ -427,6 +463,7 @@ private fun AppActionSheetPreview() {
 private fun itemKey(item: AppActionItem): String = when (item) {
     is AppActionItem.Info.Size -> "size"
     is AppActionItem.Info.Usage -> "usage"
+    is AppActionItem.Info.ApkHash -> "apkHash"
     is AppActionItem.Action.Launch -> "launch"
     is AppActionItem.Action.ForceStop -> "forceStop"
     is AppActionItem.Action.SystemSettings -> "settings"

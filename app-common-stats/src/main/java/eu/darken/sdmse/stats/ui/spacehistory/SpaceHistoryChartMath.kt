@@ -1,6 +1,7 @@
 package eu.darken.sdmse.stats.ui.spacehistory
 
 import java.time.LocalDate
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -67,10 +68,31 @@ internal object SpaceHistoryChartMath {
         }
     }
 
+    /** Index of the x position closest to [x]; on a tie the earlier one wins, -1 when [xs] is empty. */
+    fun nearestIndex(xs: FloatArray, x: Float): Int {
+        var bestIndex = -1
+        var bestDist = Float.MAX_VALUE
+        for (i in xs.indices) {
+            val dist = abs(xs[i] - x)
+            if (dist < bestDist) {
+                bestDist = dist
+                bestIndex = i
+            }
+        }
+        return bestIndex
+    }
+
     fun yFraction(value: Double, min: Long, spread: Long): Float = if (spread <= 0L) {
         0.5f
     } else {
         ((value - min) / spread).toFloat()
+    }
+
+    /** Date and time skeleton for one reading; the year only shows outside the current year. */
+    fun readingSkeleton(date: LocalDate, today: LocalDate, is24Hour: Boolean): String {
+        val dateSkeleton = if (includeYear(date, date, today)) "yMMMd" else "MMMd"
+        val timeSkeleton = if (is24Hour) "Hm" else "hm"
+        return dateSkeleton + timeSkeleton
     }
 
     fun includeYear(start: LocalDate, end: LocalDate, today: LocalDate): Boolean =

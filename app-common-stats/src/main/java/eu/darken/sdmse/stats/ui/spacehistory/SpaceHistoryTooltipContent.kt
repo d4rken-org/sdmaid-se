@@ -65,3 +65,42 @@ private fun SpaceHistoryTooltipContentPreview() {
         )
     }
 }
+
+@Composable
+internal fun SpaceHistoryReadingTooltipContent(
+    dateText: String,
+    usedText: String,
+    freeText: String,
+) {
+    ElevatedCard(
+        shape = RoundedCornerShape(8.dp),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Text(
+                text = dateText,
+                style = MaterialTheme.typography.labelMedium,
+            )
+            Text(
+                text = usedText,
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
+                text = freeText,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+@Preview2
+@Composable
+private fun SpaceHistoryReadingTooltipContentPreview() {
+    PreviewWrapper {
+        SpaceHistoryReadingTooltipContent(
+            dateText = "Nov 28, 8:15 AM",
+            usedText = "44 GB used",
+            freeText = "20 GB free",
+        )
+    }
+}

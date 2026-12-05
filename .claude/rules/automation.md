@@ -52,6 +52,12 @@ service cannot reach: clear-cache buttons that are marked `NAF="true"`, or that 
 `content-desc` and are clickable in the dump, while `findClearCacheCandidate` still returns null. The
 DPAD fallback exists because the service gets a different tree.
 
+On Android 17 the cause is SettingsLib's expressive action-button row
+(`layout-v36/settingslib_expressive_action_buttons.xml`, AOSP `android17-release`): its root sets
+`filterTouchesWhenObscured`, which makes the row `accessibilityDataSensitive`, and the framework hides such
+views from services without `isAccessibilityTool`. `UiAutomation` declares that flag by default, so the
+dump sees what the service can't. DPAD key focus doesn't go through that filter.
+
 With ADB (Shizuku) available, the AOSP and One UI Clear cache steps look for a button the service
 doesn't get in a shell UiAutomation snapshot (`ShellTree`) and count a shell click only once the target's
 cache bytes drop, before falling back to the existing paths (DPAD on AOSP).

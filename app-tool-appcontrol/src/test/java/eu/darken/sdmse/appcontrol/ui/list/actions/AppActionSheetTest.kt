@@ -185,7 +185,81 @@ class AppActionSheetTest : BaseComposeRobolectricTest() {
         composeRule.onAllNodesWithText("Archive").assertCountEquals(0)
     }
 
+    private fun apkHashState(
+        app: AppInfo,
+        hashState: AppActionItem.Info.ApkHash.State,
+        isSplitInstall: Boolean = false,
+    ) = AppActionViewModel.State(
+        appInfo = app,
+        items = listOf(AppActionItem.Info.ApkHash(hashState, isSplitInstall)),
+    )
+
+    @Test
+    fun `a ready hash row shows the full digest`() {
+        composeRule.setSheet(apkHashState(makeAppInfo(), AppActionItem.Info.ApkHash.State.Ready(HASH)))
+
+        composeRule.onNodeWithText("SHA-256 (base APK)").assertExists()
+        composeRule.onNodeWithText(HASH).assertExists()
+        composeRule.onAllNodesWithText(SPLIT_NOTE).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a loading hash row shows a placeholder`() {
+        composeRule.setSheet(apkHashState(makeAppInfo(), AppActionItem.Info.ApkHash.State.Loading))
+
+        composeRule.onNodeWithText("SHA-256 (base APK)").assertExists()
+        composeRule.onNodeWithText("Calculating…").assertExists()
+    }
+
+    @Test
+    fun `a failed hash row says it is not available`() {
+        composeRule.setSheet(apkHashState(makeAppInfo(), AppActionItem.Info.ApkHash.State.Failed))
+
+        composeRule.onNodeWithText("Not available").assertExists()
+    }
+
+    @Test
+    fun `a split install hash row says only the base APK is hashed`() {
+        composeRule.setSheet(
+            apkHashState(makeAppInfo(), AppActionItem.Info.ApkHash.State.Ready(HASH), isSplitInstall = true),
+        )
+
+        composeRule.onNodeWithText(SPLIT_NOTE).assertExists()
+    }
+
+    @Test
+    fun `tapping a ready hash row invokes onActionTapped with it`() {
+        val item = AppActionItem.Info.ApkHash(AppActionItem.Info.ApkHash.State.Ready(HASH), isSplitInstall = false)
+        val tapped = mutableListOf<AppActionItem>()
+        composeRule.setSheet(
+            state = AppActionViewModel.State(appInfo = makeAppInfo(), items = listOf(item)),
+            onActionTapped = { tapped.add(it) },
+        )
+
+        composeRule.onNodeWithText(HASH).performClick()
+
+        composeRule.runOnIdle { tapped shouldBeEqual listOf<AppActionItem>(item) }
+    }
+
+    @Test
+    fun `tapping a loading hash row does nothing`() {
+        val tapped = mutableListOf<AppActionItem>()
+        composeRule.setSheet(
+            state = apkHashState(makeAppInfo(), AppActionItem.Info.ApkHash.State.Loading),
+            onActionTapped = { tapped.add(it) },
+        )
+
+        composeRule.onNodeWithText("Calculating…").performClick()
+
+        composeRule.runOnIdle { tapped shouldBeEqual emptyList() }
+    }
+
     private infix fun <T> T.shouldBeEqual(other: T) {
         if (this != other) throw AssertionError("Expected <$other> but was <$this>")
+    }
+
+    companion object {
+        private const val HASH = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        private const val SPLIT_NOTE = "This app is installed as several APK files. Only the base APK is hashed."
     }
 }
