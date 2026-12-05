@@ -281,7 +281,7 @@ class StepperTreeExtensionsTest : BaseTest() {
     fun `shell lookup time is charged to the budget, hits included`() = runTest {
         val budget = ShellMissBudget(maxTotalMs = 20)
         val shellNode = TestACSNodeInfo(text = "Clear cache")
-        val shell = FakeTree(rootWith(shellNode)) { Thread.sleep(30) }
+        val shell = FakeTree(rootWith(shellNode), onRoot = { Thread.sleep(30) })
         val context = stepContext(mockHost(rootWith(TestACSNodeInfo(text = "Storage"))), shell = shell)
 
         val hit = context.withShellFallback(budget) { tree -> findNodeByLabel(listOf("Clear cache"), tree) }
