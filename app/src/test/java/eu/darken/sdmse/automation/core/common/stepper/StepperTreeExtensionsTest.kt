@@ -29,6 +29,7 @@ class StepperTreeExtensionsTest : BaseTest() {
     private class FakeTree(
         private val root: ACSNodeInfo?,
         private val onRoot: () -> Unit = {},
+        override val isAvailable: Boolean = true,
     ) : NodeTree {
         var calls = 0
             private set
@@ -211,6 +212,20 @@ class StepperTreeExtensionsTest : BaseTest() {
 
         context.withShellFallback(budget) { tree -> findNodeByLabel(listOf("Clear cache"), tree) } shouldBe null
         budget.failures shouldBe 0
+    }
+
+    @Test
+    fun `an unavailable shell tree is never queried and leaves the budget untouched`() = runTest {
+        val budget = ShellMissBudget()
+        val shell = FakeTree(rootWith(TestACSNodeInfo(text = "Clear cache")), isAvailable = false)
+        val context = stepContext(mockHost(rootWith(TestACSNodeInfo(text = "Storage"))), shell = shell)
+
+        context.withShellFallback(budget) { tree -> findNodeByLabel(listOf("Clear cache"), tree) } shouldBe null
+
+        shell.calls shouldBe 0
+        budget.failures shouldBe 0
+        budget.chargedMs shouldBe 0L
+        budget.canTry() shouldBe true
     }
 
     @Test

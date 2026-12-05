@@ -89,7 +89,7 @@ suspend fun <T : Any> StepContext.withShellFallbackHit(
 ): TreeHit<T>? {
     block(trees.acs)?.let { return TreeHit(it, fromShell = false) }
 
-    val shell = trees.shell ?: return null
+    val shell = trees.shell?.takeIf { it.isAvailable } ?: return null
     if (budget?.canTry() == false) {
         log(tag) { "withShellFallback(): ACS miss, shell budget exhausted: $budget" }
         return null
@@ -110,6 +110,8 @@ suspend fun <T : Any> StepContext.withShellFallbackHit(
 private class SingleSnapshotTree(private val source: NodeTree) : NodeTree {
     private var loaded = false
     private var snapshot: ACSNodeInfo? = null
+
+    override val isAvailable: Boolean get() = source.isAvailable
 
     override suspend fun root(): ACSNodeInfo? {
         if (!loaded) {

@@ -9,6 +9,9 @@ interface NodeTree {
      * A null root means this tree has no snapshot to offer right now; finders treat it as a miss.
      */
     suspend fun root(): ACSNodeInfo?
+
+    /** False once this tree can't offer a snapshot anymore, so lookups can skip it. */
+    val isAvailable: Boolean get() = true
 }
 
 /**

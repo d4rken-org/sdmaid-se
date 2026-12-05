@@ -33,6 +33,8 @@ class ShellTree @AssistedInject constructor(
 
     val isDisabled: Boolean get() = disabledReason.get() != null || closed.get()
 
+    override val isAvailable: Boolean get() = !isDisabled
+
     override suspend fun root(): ACSNodeInfo? {
         if (isDisabled) return null
         return try {
