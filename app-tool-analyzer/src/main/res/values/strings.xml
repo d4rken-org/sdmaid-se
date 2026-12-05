@@ -63,6 +63,18 @@
         <item quantity="other">About %d days of space left at this rate</item>
     </plurals>
 
+    <!-- Content deletion failures -->
+    <string name="analyzer_content_delete_incomplete_title">Deletion incomplete</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d item couldn\'t be deleted. Parts of it may already be gone.</item>
+        <item quantity="other">%d items couldn\'t be deleted. Parts of them may already be gone.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…and %d more.</item>
+        <item quantity="other">…and %d more.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Error for the first item: %s</string>
+
     <!-- Settings -->
     <string name="analyzer_settings_storage_category_label">Storage</string>
     <string name="analyzer_settings_lowstorage_title">Low storage threshold</string>
