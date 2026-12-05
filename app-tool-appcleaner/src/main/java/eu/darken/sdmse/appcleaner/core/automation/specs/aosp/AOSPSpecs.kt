@@ -14,10 +14,19 @@ import dagger.multibindings.IntoSet
 import eu.darken.sdmse.appcleaner.R
 import eu.darken.sdmse.appcleaner.core.automation.errors.LockedAppCacheException
 import eu.darken.sdmse.appcleaner.core.automation.specs.AppCleanerSpecGenerator
+import eu.darken.sdmse.appcleaner.core.automation.specs.BASELINE_READ_TIMEOUT_MS
+import eu.darken.sdmse.appcleaner.core.automation.specs.CacheStats
+import eu.darken.sdmse.appcleaner.core.automation.specs.CacheStatsReader
+import eu.darken.sdmse.appcleaner.core.automation.specs.STATS_LONG_POLLS
+import eu.darken.sdmse.appcleaner.core.automation.specs.STATS_POLL_DELAY_MS
+import eu.darken.sdmse.appcleaner.core.automation.specs.STATS_POLL_READ_TIMEOUT_MS
 import eu.darken.sdmse.appcleaner.core.automation.specs.StorageEntryFinder
+import eu.darken.sdmse.appcleaner.core.automation.specs.awaitCacheDrop
 import eu.darken.sdmse.appcleaner.core.automation.specs.clickClearCache
+import eu.darken.sdmse.appcleaner.core.automation.specs.isBelow
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
 import eu.darken.sdmse.automation.core.common.ACSNodeInfo
+import eu.darken.sdmse.automation.core.common.children
 import eu.darken.sdmse.automation.core.common.contentDescMatches
 import eu.darken.sdmse.automation.core.common.crawl
 import eu.darken.sdmse.automation.core.common.isClickyButton
@@ -31,7 +40,10 @@ import eu.darken.sdmse.automation.core.common.stepper.findFocusedNode
 import eu.darken.sdmse.automation.core.common.stepper.findNodeByContentDesc
 import eu.darken.sdmse.automation.core.common.stepper.findNodeByLabel
 import eu.darken.sdmse.automation.core.common.stepper.waitForLayoutStability
+import eu.darken.sdmse.automation.core.common.stepper.withShellFallbackHit
 import eu.darken.sdmse.automation.core.common.textMatches
+import eu.darken.sdmse.automation.core.common.tree.NodeTree
+import eu.darken.sdmse.automation.core.common.tree.ShellMissBudget
 import eu.darken.sdmse.automation.core.debug.AcsSimulation
 import eu.darken.sdmse.automation.core.errors.StepAbortException
 import eu.darken.sdmse.automation.core.input.InputInjector
@@ -71,6 +83,7 @@ import javax.inject.Inject
 import kotlin.math.ceil
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 
 @Reusable
 class AOSPSpecs @Inject constructor(
@@ -94,23 +107,28 @@ class AOSPSpecs @Inject constructor(
         return deviceDetective.getROMType() == RomType.AOSP
     }
 
-    override suspend fun getClearCache(pkg: Installed): AutomationSpec = object : AutomationSpec.Explorer {
-        override val tag: String = TAG
-        override suspend fun createPlan(): suspend AutomationExplorer.Context.() -> Unit = {
-            mainPlan(pkg)
+    override suspend fun getClearCache(pkg: Installed): AutomationSpec {
+        // Outlives plan replays.
+        val shellBudget = ShellMissBudget()
+        return object : AutomationSpec.Explorer {
+            override val tag: String = TAG
+            override suspend fun createPlan(): suspend AutomationExplorer.Context.() -> Unit = {
+                mainPlan(pkg, shellBudget)
+            }
         }
     }
 
     private suspend fun StepContext.findClearCacheCandidate(
         labels: Collection<String>,
+        tree: NodeTree,
     ): ACSNodeInfo? {
-        findNodeByLabel(labels)?.let {
+        findNodeByLabel(labels, tree)?.let {
             log(tag) { "Found candidate by text: $it" }
             return it
         }
 
         if (hasApiLevel(36)) {
-            findNodeByContentDesc(labels) { it.isClickable }?.let {
+            findNodeByContentDesc(labels, tree) { it.isClickable }?.let {
                 log(tag, INFO) { "Found candidate by content-desc: $it" }
                 return it
             }
@@ -144,6 +162,19 @@ class AOSPSpecs @Inject constructor(
         }
 
         return null
+    }
+
+    // Android 17 (Pixel 8): the text2 label's clickable parent action2 takes a click without clearing anything,
+    // its button2 child (content-desc "Clear cache") does clear the cache.
+    private suspend fun StepContext.preferLabeledButton(
+        candidate: ACSNodeInfo,
+        labels: Collection<String>,
+    ): ACSNodeInfo? {
+        if (candidate.isClickable && labels.any { candidate.contentDescMatches(it) }) return candidate
+        val parent = findClickableParent(node = candidate) ?: return null
+        return parent.children().firstOrNull { child ->
+            child.isClickable && labels.any { child.contentDescMatches(it) }
+        }
     }
 
     /**
@@ -343,32 +374,32 @@ class AOSPSpecs @Inject constructor(
     ): Boolean = coroutineScope {
         val eventLog = launch { validateClickEffect(source, eventTimeoutMs) }
         try {
-            val windowMs = polls * STATS_POLL_DELAY_MS + STATS_POLL_READ_TIMEOUT_MS
-            val dropped = withTimeoutOrNull(windowMs) {
-                for (poll in 1..polls) {
-                    delay(STATS_POLL_DELAY_MS)
-                    val now = stats.reader.read(STATS_POLL_READ_TIMEOUT_MS)
-                    log(tag, INFO) { "CacheStats[$source]: baseline=${stats.baseline.bytes}, now=$now (poll $poll/$polls)" }
-                    val root = host.windowRoot()
-                    if (root?.hasEntityHeader() != true) {
-                        log(tag, WARN) { "CacheStats[$source]: anchor gone (poll $poll/$polls)" }
-                        return@withTimeoutOrNull false
-                    }
-                    if (now.isBelow(stats.baseline)) return@withTimeoutOrNull true
+            var root: ACSNodeInfo? = null
+            awaitCacheDrop(
+                source = source,
+                reader = stats.reader,
+                baseline = stats.baseline,
+                polls = polls,
+                pageCheck = { poll ->
+                    root = host.windowRoot()
+                    val anchored = root?.hasEntityHeader() == true
+                    if (!anchored) log(tag, WARN) { "CacheStats[$source]: anchor gone (poll $poll/$polls)" }
+                    anchored
+                },
+                extraDrop = drop@{ poll ->
+                    val page = root ?: return@drop false
                     val row = stats.cacheRow
-                    if (row != null && cacheRowDropped(row, root)) {
+                    if (row != null && cacheRowDropped(row, page)) {
                         log(tag, INFO) { "CacheRow[$source]: below ${row.bytes} (poll $poll/$polls)" }
-                        return@withTimeoutOrNull true
+                        return@drop true
                     }
                     if (preSnapshot.values.isNotEmpty()) {
-                        val ui = compareSnapshots(preSnapshot, takeStorageSnapshot(sizeParser, root))
+                        val ui = compareSnapshots(preSnapshot, takeStorageSnapshot(sizeParser, page))
                         log(tag, INFO) { "Delta[$source]: $ui, not used in stats mode (poll $poll/$polls)" }
                     }
-                }
-                false
-            }
-            if (dropped == null) log(tag, WARN) { "CacheStats[$source]: no drop within ${windowMs}ms" }
-            dropped == true
+                    false
+                },
+            )
         } finally {
             eventLog.cancel()
         }
@@ -376,6 +407,84 @@ class AOSPSpecs @Inject constructor(
 
     private fun ACSNodeInfo.hasEntityHeader(): Boolean =
         crawl().map { it.node }.any { it.viewIdResourceName == ENTITY_HEADER_CONTENT_ID }
+
+    /**
+     * Clicks a [candidate] from the shell tree and counts the click only once the cache dropped.
+     * Returns null when the caller should go on as if there was no candidate.
+     * Throws [ShellClickUnverifiedException] when the click was delivered but the cache didn't drop.
+     */
+    private suspend fun StepContext.clickClearCacheViaShell(
+        candidate: ACSNodeInfo,
+        pkg: Installed,
+        cacheStats: CacheStatsReader,
+        labels: Collection<String>,
+        cacheSizeLabels: Collection<String>,
+        budget: ShellMissBudget,
+    ): Boolean? {
+        if (!budget.canTry()) {
+            log(tag, INFO) { "Shell: budget exhausted after lookup, skipping shell click, budget=$budget" }
+            return null
+        }
+        log(tag, INFO) { "Shell: Clear cache candidate $candidate" }
+        val baseline = cacheStats.read(BASELINE_READ_TIMEOUT_MS)
+        if (baseline !is CacheStats.Positive) {
+            budget.recordFailure()
+            log(tag, INFO) { "Shell: no positive baseline ($baseline), skipping shell click, budget=$budget" }
+            return null
+        }
+        log(tag, INFO) { "Shell: baseline=${baseline.bytes}" }
+
+        val start = TimeSource.Monotonic.markNow()
+        try {
+            val target = preferLabeledButton(candidate, labels) ?: resolveClickTarget(candidate)
+            if (target == null) {
+                budget.recordFailure()
+                log(tag, WARN) { "Shell: no clickable target for $candidate, budget=$budget" }
+                return null
+            }
+            log(tag, INFO) { "Shell: click target $target" }
+            if (Bugs.isDryRun) return clickClearCache(isDryRun = true, pkg = pkg, node = target)
+
+            val sizeParser = runCatching { SizeParser(host.service) }.getOrNull()
+            val root = host.windowRoot()
+            val cacheRow = if (sizeParser != null && root != null) {
+                readCacheRowSize(cacheSizeLabels, sizeParser, root)
+                    ?.takeIf { it > 0 }
+                    ?.let { CacheRowBaseline(cacheSizeLabels, sizeParser, it) }
+            } else {
+                null
+            }
+            val preSnapshot = takeStorageSnapshot(sizeParser, root)
+
+            val clicked = clickClearCache(isDryRun = false, pkg = pkg, node = target)
+            log(tag, INFO) { "Shell: click result=$clicked on $target" }
+            if (!clicked) {
+                budget.recordFailure()
+                log(tag, WARN) { "Shell: click not delivered, budget=$budget" }
+                return null
+            }
+
+            val dropped = validateWithStats(
+                source = SHELL_SOURCE,
+                stats = StatsMode(cacheStats, baseline, cacheRow),
+                preSnapshot = preSnapshot,
+                sizeParser = sizeParser,
+                eventTimeoutMs = 3000,
+                polls = STATS_LONG_POLLS,
+            )
+            if (dropped) {
+                log(tag, INFO) { "Shell click verified, cache dropped below ${baseline.bytes}" }
+                return true
+            }
+            budget.exhaust()
+            log(tag, WARN) { "Shell click not verified, no cache drop, budget=$budget" }
+            throw ShellClickUnverifiedException(
+                "Shell click not verified for ${pkg.installId}, retrying the step without the shell tree",
+            )
+        } finally {
+            budget.charge(start.elapsedNow().inWholeMilliseconds)
+        }
+    }
 
     // A DPAD_CENTER that didn't clear the cache may have opened something else, e.g. Settings'
     // "Delete app data?" dialog or the app's own manage-space screen. Never sends a DPAD key.
@@ -1065,7 +1174,7 @@ class AOSPSpecs @Inject constructor(
         return false
     }
 
-    private val mainPlan: suspend AutomationExplorer.Context.(Installed) -> Unit = plan@{ pkg ->
+    private val mainPlan: suspend AutomationExplorer.Context.(Installed, ShellMissBudget) -> Unit = plan@{ pkg, shellBudget ->
         log(TAG, INFO) { "Executing plan for ${pkg.installId} with context $this" }
 
         run {
@@ -1181,7 +1290,15 @@ class AOSPSpecs @Inject constructor(
             )
             val nodeAction: suspend StepContext.() -> Boolean = action@{
                 val attempt = nodeActionAttempts++
-                val candidate = findClearCacheCandidate(clearCacheButtonLabels)
+                val hit = withShellFallbackHit(shellBudget) { tree ->
+                    findClearCacheCandidate(clearCacheButtonLabels, tree)
+                }
+                val candidate = hit?.takeUnless { it.fromShell }?.value
+
+                if (hit != null && hit.fromShell) {
+                    clickClearCacheViaShell(hit.value, pkg, cacheStats, clearCacheButtonLabels, cacheSizeLabels, shellBudget)
+                        ?.let { return@action it }
+                }
 
                 if (candidate != null) {
                     val target = resolveClickTarget(candidate)
@@ -1341,15 +1458,10 @@ class AOSPSpecs @Inject constructor(
         private const val LAYOUT_REST_CHECKS = 15
         private const val LAYOUT_REST_DELAY_MS = 200L
 
-        private const val BASELINE_READ_TIMEOUT_MS = 2_000L
         private const val FINAL_RECHECK_READ_TIMEOUT_MS = 1_000L
 
-        // StorageStats lag a clear: two reads 500ms apart can both still show the old size. The long
-        // window is for the presses most likely to hit "Clear cache".
-        private const val STATS_POLL_DELAY_MS = 250L
-        private const val STATS_POLL_READ_TIMEOUT_MS = 250L
-        private const val STATS_LONG_POLLS = 16
         private const val STATS_SHORT_POLLS = 3
+        private const val SHELL_SOURCE = "shell"
         private const val EARLY_PEEK_POLLS = 2
 
         private val TAG: String = logTag("AppCleaner", "Automation", "AOSP", "Specs")

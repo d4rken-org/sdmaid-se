@@ -9,10 +9,14 @@ import android.view.View
 import android.view.WindowManager
 import android.view.WindowMetrics
 import eu.darken.sdmse.appcleaner.core.automation.specs.BaseAppCleanerSpecTest
+import eu.darken.sdmse.appcleaner.core.automation.specs.SettingsStorageDumps
+import eu.darken.sdmse.appcleaner.core.automation.specs.SettingsStorageDumps.findById
+import eu.darken.sdmse.appcleaner.core.automation.specs.SettingsStorageDumps.pathTo
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCache
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
 import eu.darken.sdmse.automation.core.common.ACSNodeInfo
 import eu.darken.sdmse.automation.core.common.crawl
+import eu.darken.sdmse.automation.core.common.tree.ShellTree
 import eu.darken.sdmse.automation.core.errors.StepAbortException
 import eu.darken.sdmse.automation.core.errors.isAutomationUnusable
 import eu.darken.sdmse.automation.core.input.InputInjector
@@ -21,6 +25,11 @@ import eu.darken.sdmse.common.device.RomType
 import eu.darken.sdmse.common.hasApiLevel
 import eu.darken.sdmse.common.pkgs.features.InstallId
 import eu.darken.sdmse.common.pkgs.toPkgId
+import eu.darken.sdmse.common.screen.ScreenOps
+import eu.darken.sdmse.common.screen.ipc.NodeFingerprint
+import eu.darken.sdmse.common.screen.ipc.NodeSnapshot
+import eu.darken.sdmse.common.screen.ipc.ScreenOpsCodes
+import eu.darken.sdmse.common.screen.ipc.ScreenSnapshotResult
 import eu.darken.sdmse.common.ui.SizeParser
 import eu.darken.sdmse.common.user.UserHandle2
 import io.kotest.assertions.throwables.shouldThrow
@@ -30,9 +39,11 @@ import io.kotest.matchers.longs.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.longs.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkConstructor
 import io.mockk.mockkObject
@@ -2995,5 +3006,191 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         abort.message shouldContain "DPAD exhausted"
         page.centerFocus shouldNotContain "clearStorage"
         page.keys.hasDownDirectlyBeforeCenter() shouldBe false
+    }
+
+    // ============================================================
+    // Shell tree: the Clear cache row the service doesn't get (Android 17, DATA_SENSITIVE)
+    // ============================================================
+
+    private data class ShellAction(val path: List<Int>, val action: Int, val fingerprint: NodeFingerprint)
+
+    private class ShellPage(
+        val snapshot: NodeSnapshot,
+        val session: ScreenOps.Session,
+        val actions: List<ShellAction>,
+    ) {
+        fun clickOn(viewId: String) = ShellAction(
+            path = snapshot.pathTo(viewId)!!,
+            action = ACSNodeInfo.ACTION_CLICK,
+            fingerprint = NodeFingerprint.from(snapshot.findById(viewId)!!),
+        )
+    }
+
+    // The service gets [dump] without its DATA_SENSITIVE row, the shell tree gets all of it.
+    private fun installShellStoragePage(dump: String, onAction: () -> Int): ShellPage {
+        val snapshot = SettingsStorageDumps.shellSnapshot(dump)
+        val actions = mutableListOf<ShellAction>()
+        val session = mockk<ScreenOps.Session>().apply {
+            every { snapshotActiveWindow(SettingsStorageDumps.SETTINGS_PKG) } returns ScreenSnapshotResult(
+                status = ScreenOpsCodes.SNAPSHOT_OK,
+                root = snapshot,
+                nodeCount = 1,
+            )
+            every { performAction(any(), any(), any()) } answers {
+                actions += ShellAction(firstArg<IntArray>().toList(), secondArg(), thirdArg())
+                onAction()
+            }
+            every { close() } just Runs
+        }
+        val screenOps = mockk<ScreenOps>().apply { coEvery { openSession() } returns session }
+        shellTree = ShellTree(testHost, screenOps)
+        testRoot = SettingsStorageDumps.acsTree(dump)
+        return ShellPage(snapshot, session, actions)
+    }
+
+    private fun stubUnknownSizes() {
+        mockkConstructor(SizeParser::class)
+        every { anyConstructed<SizeParser>().parse(any()) } returns null
+    }
+
+    // Android 17 on a manufacturer without DPAD fallback: no band check can qualify without a display density.
+    private fun setupWithoutDpad(scope: TestScope) {
+        setupTestScope(scope)
+        mockkStatic(::hasApiLevel)
+        every { hasApiLevel(any()) } answers { firstArg<Int>() <= 37 }
+        coEvery { inputInjector.canInject() } returns false
+        every { testHost.service.performGlobalAction(any()) } returns true
+    }
+
+    private suspend fun TestScope.assertVerifiedShellClick(dump: String) {
+        setupAllowlistedDpad(this)
+        stubUnknownSizes()
+        var cleared = false
+        coEvery { cacheProvider.determineCache(any()) } answers { cacheOf(if (cleared) 0L else 50_000L) }
+        val page = installShellStoragePage(dump) {
+            cleared = true
+            ScreenOpsCodes.ACTION_OK
+        }
+
+        val result = captureAndRunClearCacheAction()
+
+        result shouldBe true
+        page.actions shouldBe listOf(page.clickOn(BUTTON2_ID))
+        verify(exactly = 0) { testHost.service.performGlobalAction(any()) }
+    }
+
+    @Test
+    fun `a shell click on the hidden Clear cache button counts once the cache drops - Pixel 8`() = runTest {
+        assertVerifiedShellClick(SettingsStorageDumps.PIXEL_8)
+    }
+
+    @Test
+    fun `a shell click on the hidden Clear cache button counts once the cache drops - Motorola edge 70`() = runTest {
+        assertVerifiedShellClick(SettingsStorageDumps.MOTOROLA_EDGE_70)
+    }
+
+    @Test
+    fun `a delivered shell click without a cache drop ends the shell tries and leaves the step to DPAD`() = runTest {
+        setupAllowlistedDpad(this)
+        stubUnknownSizes()
+        var centerSent = false
+        coEvery { cacheProvider.determineCache(any()) } answers { cacheOf(if (centerSent) 0L else 50_000L) }
+        recordGlobalActions { centerSent = true }
+        val page = installShellStoragePage(SettingsStorageDumps.PIXEL_8) { ScreenOpsCodes.ACTION_OK }
+
+        val result = captureAndRunClearCacheAction()
+
+        result shouldBe true
+        page.actions shouldBe listOf(page.clickOn(BUTTON2_ID))
+        verify(exactly = 1) { page.session.snapshotActiveWindow(any()) }
+        verify(exactly = 1) { testHost.service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DPAD_CENTER) }
+    }
+
+    @Test
+    fun `stale shell clicks stop after three failures`() = runTest {
+        setupWithoutDpad(this)
+        stubUnknownSizes()
+        coEvery { cacheProvider.determineCache(any()) } returns cacheOf(50_000L)
+        val page = installShellStoragePage(SettingsStorageDumps.PIXEL_8) { ScreenOpsCodes.ACTION_STALE }
+
+        val result = captureAndRunClearCacheAction(maxAttempts = 10)
+
+        result shouldBe false
+        page.actions shouldBe List(3) { page.clickOn(BUTTON2_ID) }
+        verify(exactly = 3) { page.session.snapshotActiveWindow(any()) }
+    }
+
+    @Test
+    fun `stale shell clicks leave the step to DPAD`() = runTest {
+        setupAllowlistedDpad(this)
+        stubUnknownSizes()
+        var centerSent = false
+        coEvery { cacheProvider.determineCache(any()) } answers { cacheOf(if (centerSent) 0L else 50_000L) }
+        recordGlobalActions { centerSent = true }
+        val page = installShellStoragePage(SettingsStorageDumps.PIXEL_8) { ScreenOpsCodes.ACTION_STALE }
+
+        val result = captureAndRunClearCacheAction()
+
+        result shouldBe true
+        // The third pass is the first with DPAD, after its shell click failed.
+        page.actions.size shouldBe 3
+        verify(exactly = 1) { testHost.service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DPAD_CENTER) }
+    }
+
+    @Test
+    fun `no shell click without a positive cache baseline`() = runTest {
+        setupWithoutDpad(this)
+        stubUnknownSizes()
+        coEvery { cacheProvider.determineCache(any()) } returns null
+        val page = installShellStoragePage(SettingsStorageDumps.PIXEL_8) { ScreenOpsCodes.ACTION_OK }
+
+        val result = captureAndRunClearCacheAction(maxAttempts = 10)
+
+        result shouldBe false
+        page.actions shouldBe emptyList()
+        verify(exactly = 3) { page.session.snapshotActiveWindow(any()) }
+    }
+
+    @Test
+    fun `a shell tree without ADB leaves the DPAD quick-try as it is`() = runTest {
+        setupAllowlistedDpad(this)
+        val screenOps = mockk<ScreenOps>().apply { coEvery { openSession() } returns null }
+        shellTree = ShellTree(testHost, screenOps)
+        every { testHost.service.performGlobalAction(any()) } answers {
+            if (firstArg<Int>() == AccessibilityService.GLOBAL_ACTION_DPAD_CENTER) emitValidationEventAsync()
+            true
+        }
+        testRoot = storagePage()
+
+        val result = captureAndRunClearCacheAction()
+
+        result shouldBe true
+        verify(exactly = 1) { testHost.service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DPAD_RIGHT) }
+        verify(exactly = 1) { testHost.service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DPAD_CENTER) }
+        coVerify(exactly = 1) { screenOps.openSession() }
+    }
+
+    @Test
+    fun `a Clear cache button the service gets never touches the shell tree`() = runTest {
+        setupTestScope(this)
+        val screenOps = mockk<ScreenOps>()
+        shellTree = ShellTree(testHost, screenOps)
+        testRoot = buildTestTree(
+            """
+            ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=root, bounds=Rect(0, 0 - 1080, 2400)
+            ACS-DEBUG: -1: text='Clear cache', class=android.widget.Button, clickable=true, checkable=false enabled=true, id=com.android.settings:id/button2 pkg=com.android.settings, identity=btn2, bounds=Rect(550, 100 - 1000, 150)
+            """.trimIndent()
+        )
+
+        val result = captureAndRunClearCacheAction()
+
+        result shouldBe true
+        val button = testRoot.crawl().first { it.node.text == "Clear cache" }.node as TestACSNodeInfo
+        button.performedActions shouldBe listOf(ACSNodeInfo.ACTION_CLICK)
+        coVerify(exactly = 0) { screenOps.openSession() }
+    }
+
+    companion object {
+        private const val BUTTON2_ID = "com.android.settings:id/button2"
     }
 }

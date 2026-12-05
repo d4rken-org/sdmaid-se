@@ -11,10 +11,14 @@ import eu.darken.sdmse.automation.core.common.distanceTo
 import eu.darken.sdmse.automation.core.common.findParentOrNull
 import eu.darken.sdmse.automation.core.common.isEmpty
 import eu.darken.sdmse.automation.core.common.textMatches
+import eu.darken.sdmse.automation.core.common.tree.AcsTree
+import eu.darken.sdmse.automation.core.common.tree.NodeTree
+import eu.darken.sdmse.automation.core.common.tree.ShellMissBudget
+import eu.darken.sdmse.automation.core.common.tree.TreeHit
+import eu.darken.sdmse.automation.core.common.tree.Trees
 import eu.darken.sdmse.automation.core.dispatchGesture
 import eu.darken.sdmse.automation.core.errors.DisabledTargetException
 import eu.darken.sdmse.automation.core.errors.UnclickableTargetException
-import eu.darken.sdmse.automation.core.waitForWindowRoot
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.*
 import eu.darken.sdmse.common.debug.logging.log
 import kotlinx.coroutines.NonCancellable
@@ -23,11 +27,16 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.TimeSource
 
 
 suspend fun StepContext.findNode(
-    predicate: suspend (ACSNodeInfo) -> Boolean
-): ACSNodeInfo? = host.waitForWindowRoot().crawl().map { it.node }.firstOrNull { predicate(it) }
+    tree: NodeTree = AcsTree(host),
+    predicate: suspend (ACSNodeInfo) -> Boolean,
+): ACSNodeInfo? {
+    val root = tree.root() ?: return null
+    return root.crawl().map { it.node }.firstOrNull { predicate(it) }
+}
 
 /**
  * Finds a node by iterating through labels in priority order.
@@ -38,11 +47,12 @@ suspend fun StepContext.findNode(
  */
 suspend fun StepContext.findNodeByLabel(
     labels: Collection<String>,
+    tree: NodeTree = AcsTree(host),
     predicate: (ACSNodeInfo) -> Boolean = { true },
 ): ACSNodeInfo? {
-    val tree = host.waitForWindowRoot().crawl().map { it.node }.toList()
+    val nodes = tree.root()?.crawl()?.map { it.node }?.toList() ?: return null
     return labels.firstNotNullOfOrNull { label ->
-        tree.find { it.textMatches(label) && predicate(it) }
+        nodes.find { it.textMatches(label) && predicate(it) }
     }
 }
 
@@ -54,11 +64,61 @@ suspend fun StepContext.findNodeByLabel(
  */
 suspend fun StepContext.findNodeByContentDesc(
     labels: Collection<String>,
+    tree: NodeTree = AcsTree(host),
     predicate: (ACSNodeInfo) -> Boolean = { true },
 ): ACSNodeInfo? {
-    val tree = host.waitForWindowRoot().crawl().map { it.node }.toList()
+    val nodes = tree.root()?.crawl()?.map { it.node }?.toList() ?: return null
     return labels.firstNotNullOfOrNull { label ->
-        tree.find { it.contentDescMatches(label) && predicate(it) }
+        nodes.find { it.contentDescMatches(label) && predicate(it) }
+    }
+}
+
+/**
+ * Runs [block] against [Trees.acs] first and only on a miss against [Trees.shell], if there is one and [budget]
+ * allows it. The shell tree's root is read at most once per call, however often [block] asks for it.
+ * Use [withShellFallbackHit] when the caller needs to know which tree answered.
+ */
+suspend fun <T : Any> StepContext.withShellFallback(
+    budget: ShellMissBudget? = null,
+    block: suspend StepContext.(NodeTree) -> T?,
+): T? = withShellFallbackHit(budget, block)?.value
+
+suspend fun <T : Any> StepContext.withShellFallbackHit(
+    budget: ShellMissBudget? = null,
+    block: suspend StepContext.(NodeTree) -> T?,
+): TreeHit<T>? {
+    block(trees.acs)?.let { return TreeHit(it, fromShell = false) }
+
+    val shell = trees.shell?.takeIf { it.isAvailable } ?: return null
+    if (budget?.canTry() == false) {
+        log(tag) { "withShellFallback(): ACS miss, shell budget exhausted: $budget" }
+        return null
+    }
+
+    log(tag) { "withShellFallback(): ACS miss, trying shell tree" }
+    val start = TimeSource.Monotonic.markNow()
+    val result = try {
+        block(SingleSnapshotTree(shell))
+    } finally {
+        budget?.charge(start.elapsedNow().inWholeMilliseconds)
+    }
+    if (result == null) budget?.recordFailure()
+    log(tag) { "withShellFallback(): shell ${if (result != null) "hit" else "miss"}, budget=$budget" }
+    return result?.let { TreeHit(it, fromShell = true) }
+}
+
+private class SingleSnapshotTree(private val source: NodeTree) : NodeTree {
+    private var loaded = false
+    private var snapshot: ACSNodeInfo? = null
+
+    override val isAvailable: Boolean get() = source.isAvailable
+
+    override suspend fun root(): ACSNodeInfo? {
+        if (!loaded) {
+            snapshot = source.root()
+            loaded = true
+        }
+        return snapshot
     }
 }
 

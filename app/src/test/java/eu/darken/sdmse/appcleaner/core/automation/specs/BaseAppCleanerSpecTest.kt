@@ -4,6 +4,10 @@ import eu.darken.sdmse.automation.core.common.ACSNodeInfo
 import eu.darken.sdmse.automation.core.common.stepper.AutomationStep
 import eu.darken.sdmse.automation.core.common.stepper.StepContext
 import eu.darken.sdmse.automation.core.common.stepper.Stepper
+import eu.darken.sdmse.automation.core.common.tree.AcsTree
+import eu.darken.sdmse.automation.core.common.tree.NodeTree
+import eu.darken.sdmse.automation.core.common.tree.Trees
+import eu.darken.sdmse.automation.core.errors.PlanAbortException
 import eu.darken.sdmse.automation.core.errors.StepAbortException
 import eu.darken.sdmse.automation.core.specs.AutomationExplorer
 import eu.darken.sdmse.automation.core.specs.AutomationSpec
@@ -20,6 +24,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.TestScope
@@ -69,6 +74,9 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
         get() = testHost.getCurrentRoot() ?: TestACSNodeInfo()
         set(value) = testHost.setWindowRoot(value)
 
+    // The context's shell tree, none by default
+    protected var shellTree: NodeTree? = null
+
     // Spec-specific labels mock
     protected lateinit var labels: L
 
@@ -99,6 +107,7 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
 
         testContext = object : AutomationExplorer.Context {
             override val host get() = testHost
+            override val trees get() = Trees(acs = AcsTree(testHost), shell = shellTree)
             override val progress: Flow<Progress.Data?> = emptyFlow()
             override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {
                 testHost.updateProgress(update)
@@ -122,6 +131,7 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
         // Re-create testContext with the new host
         testContext = object : AutomationExplorer.Context {
             override val host get() = testHost
+            override val trees get() = Trees(acs = AcsTree(testHost), shell = shellTree)
             override val progress: Flow<Progress.Data?> = emptyFlow()
             override fun updateProgress(update: (Progress.Data?) -> Progress.Data?) {
                 testHost.updateProgress(update)
@@ -167,7 +177,7 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
             val step = secondArg<AutomationStep>()
             // Run nodeAction for steps that contain "cache" in description (case insensitive)
             if (step.descriptionInternal.contains("cache", ignoreCase = true)) {
-                val stepContext = StepContext(
+                var stepContext = StepContext(
                     hostContext = testContext,
                     tag = "test",
                     stepAttempts = 0,
@@ -177,7 +187,23 @@ abstract class BaseAppCleanerSpecTest<S : AppCleanerSpecGenerator, L : Any> : Ba
                 if (nodeAction != null) {
                     try {
                         for (i in 0 until maxAttempts) {
-                            val result = nodeAction.invoke(stepContext)
+                            val result = try {
+                                nodeAction.invoke(stepContext)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: StepAbortException) {
+                                throw e
+                            } catch (e: PlanAbortException) {
+                                throw e
+                            } catch (_: Exception) {
+                                // Like the Stepper, any other failure ends the attempt and the next one starts fresh.
+                                // The fresh attempt has no deadline here.
+                                stepContext = stepContext.copy(
+                                    stepAttempts = stepContext.stepAttempts + 1,
+                                    attemptDeadline = null,
+                                )
+                                continue
+                            }
                             if (result) {
                                 actionResult = true
                                 break

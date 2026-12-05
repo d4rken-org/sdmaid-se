@@ -5,6 +5,9 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import eu.darken.sdmse.automation.core.AutomationHost
+import eu.darken.sdmse.automation.core.common.tree.AcsTree
+import eu.darken.sdmse.automation.core.common.tree.NodeTree
+import eu.darken.sdmse.automation.core.common.tree.Trees
 import eu.darken.sdmse.automation.core.errors.AutomationOverlayException
 import eu.darken.sdmse.automation.core.errors.AutomationTimeoutException
 import eu.darken.sdmse.automation.core.errors.PlanAbortException
@@ -42,8 +45,9 @@ class AutomationExplorer @AssistedInject constructor(
         progressPub.value = update(progressPub.value)
     }
 
-    suspend fun process(spec: AutomationSpec.Explorer) {
-        log(TAG) { "process(): ${spec.tag}" }
+    suspend fun process(spec: AutomationSpec.Explorer, shellTree: NodeTree? = null) {
+        log(TAG) { "process(): ${spec.tag}, shellTree=$shellTree" }
+        val processTrees = Trees(acs = AcsTree(host), shell = shellTree)
         val context = object : Context {
 
             override val progress: Flow<Progress.Data?> = this@AutomationExplorer.progress
@@ -53,6 +57,8 @@ class AutomationExplorer @AssistedInject constructor(
             }
 
             override val host: AutomationHost = this@AutomationExplorer.host
+
+            override val trees: Trees = processTrees
 
             override fun toString(): String = "AutomationContext(host=$host)"
         }
@@ -122,6 +128,9 @@ class AutomationExplorer @AssistedInject constructor(
     interface Context : Progress.Host, Progress.Client {
 
         val host: AutomationHost
+
+        val trees: Trees
+            get() = Trees(acs = AcsTree(host), shell = null)
 
         val androidContext: android.content.Context
             get() = host.service

@@ -18,6 +18,7 @@ import eu.darken.sdmse.common.files.local.ipc.FileOpsClient
 import eu.darken.sdmse.common.flow.setupCommonEventHandlers
 import eu.darken.sdmse.common.ipc.IpcClientModule
 import eu.darken.sdmse.common.pkgs.pkgops.ipc.PkgOpsClient
+import eu.darken.sdmse.common.screen.ipc.ScreenOpsClient
 import eu.darken.sdmse.common.sharedresource.SharedResource
 import eu.darken.sdmse.common.shell.ipc.ShellOpsClient
 import kotlinx.coroutines.CoroutineScope
@@ -47,6 +48,7 @@ class AdbServiceClient @Inject constructor(
     private val fileOpsClientFactory: FileOpsClient.Factory,
     private val pkgOpsClientFactory: PkgOpsClient.Factory,
     private val shellOpsClientFactory: ShellOpsClient.Factory,
+    private val screenOpsClientFactory: ScreenOpsClient.Factory,
 ) : SharedResource<AdbServiceClient.Connection>(
     tag = TAG,
     // Run source lifecycle + teardown on IO, not the @AppScope Default pool. On low-core devices the
@@ -117,6 +119,7 @@ class AdbServiceClient @Inject constructor(
                     fileOpsClientFactory.create(it.fileOps),
                     pkgOpsClientFactory.create(it.pkgOps),
                     shellOpsClientFactory.create(it.shellOps),
+                    screenOpsClientFactory.create(it.screenOps),
                 )
             )
         }

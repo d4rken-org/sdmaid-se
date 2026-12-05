@@ -58,6 +58,10 @@ On Android 17 the cause is SettingsLib's expressive action-button row
 views from services without `isAccessibilityTool`. `UiAutomation` declares that flag by default, so the
 dump sees what the service can't. DPAD key focus doesn't go through that filter.
 
+With ADB (Shizuku) available, the AOSP and One UI Clear cache steps look for a button the service
+doesn't get in a shell UiAutomation snapshot (`ShellTree`) and count a shell click only once the target's
+cache bytes drop, before falling back to the existing paths (DPAD on AOSP).
+
 To learn what the service sees, capture the app's own ACS-DEBUG dump with debug recording enabled
 during a run. Use uiautomator only for questions about platform behaviour, such as where DPAD focus
 lands.
