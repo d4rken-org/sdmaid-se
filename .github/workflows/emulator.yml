@@ -33,7 +33,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
 
       - name: Enable KVM
         run: |
@@ -96,7 +96,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
 
       # Beta falls back to the debug key without release credentials, but only a debug build makes AGP create it.
       # Pin the Android home to where the key lives; AGP can otherwise switch to $XDG_CONFIG_HOME/.android mid-job.
@@ -163,7 +163,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
 
       # Beta falls back to the debug key without release credentials, but only a debug build makes AGP create it.
       # Pin the Android home to where the key lives; AGP can otherwise switch to $XDG_CONFIG_HOME/.android mid-job.

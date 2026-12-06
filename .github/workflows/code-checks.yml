@@ -28,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
 
       - name: Check for fatal lint issues
         run: ./gradlew lintVital${{ matrix.flavor }}${{ matrix.variant }}
@@ -48,7 +48,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
 
       - name: Build modules
         run: ./gradlew ${{ matrix.module }}:assemble${{ matrix.flavor }}${{ matrix.variant }}
@@ -67,25 +67,21 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
 
-      - name: Restore Robolectric android-all jars
-        uses: ./.github/actions/robolectric-jars
-        with:
-          mode: restore
-          group: app
-          instance: ${{ matrix.flavor }}
+      - name: Snapshot dependency caches
+        run: tools/ci/dependency-report.sh snapshot
 
       - name: Test modules
-        run: ./gradlew ${{ matrix.flavor }}${{ matrix.variant }}UnitTest
+        shell: bash
+        run: ./gradlew ${{ matrix.flavor }}${{ matrix.variant }}UnitTest --info --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle-info.log"
 
-      - name: Save new Robolectric android-all jars
+      - name: Report dependency downloads
         if: always()
-        uses: ./.github/actions/robolectric-jars
-        with:
-          mode: save
-          group: app
-          instance: ${{ matrix.flavor }}
+        continue-on-error: true
+        env:
+          LABEL: ${{ matrix.flavor }}
+        run: tools/ci/dependency-report.sh report "$LABEL" "$RUNNER_TEMP/gradle-info.log"
 
       - name: Upload test results
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f #v7.0.0
@@ -111,25 +107,21 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
 
-      - name: Restore Robolectric android-all jars
-        uses: ./.github/actions/robolectric-jars
-        with:
-          mode: restore
-          group: ${{ matrix.task }}
-          instance: ${{ matrix.task }}
+      - name: Snapshot dependency caches
+        run: tools/ci/dependency-report.sh snapshot
 
       - name: Test library modules
-        run: ./gradlew ${{ matrix.task }}
+        shell: bash
+        run: ./gradlew ${{ matrix.task }} --info --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle-info.log"
 
-      - name: Save new Robolectric android-all jars
+      - name: Report dependency downloads
         if: always()
-        uses: ./.github/actions/robolectric-jars
-        with:
-          mode: save
-          group: ${{ matrix.task }}
-          instance: ${{ matrix.task }}
+        continue-on-error: true
+        env:
+          LABEL: ${{ matrix.task }}
+        run: tools/ci/dependency-report.sh report "$LABEL" "$RUNNER_TEMP/gradle-info.log"
 
       - name: Upload test results
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f #v7.0.0
