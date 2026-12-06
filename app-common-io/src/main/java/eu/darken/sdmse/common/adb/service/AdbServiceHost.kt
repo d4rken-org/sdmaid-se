@@ -14,6 +14,8 @@ import eu.darken.sdmse.common.files.local.ipc.FileOpsConnection
 import eu.darken.sdmse.common.files.local.ipc.FileOpsHost
 import eu.darken.sdmse.common.pkgs.pkgops.ipc.PkgOpsConnection
 import eu.darken.sdmse.common.pkgs.pkgops.ipc.PkgOpsHost
+import eu.darken.sdmse.common.screen.ipc.ScreenOpsConnection
+import eu.darken.sdmse.common.screen.ipc.ScreenOpsHost
 import eu.darken.sdmse.common.shell.ipc.ShellOpsConnection
 import eu.darken.sdmse.common.shell.ipc.ShellOpsHost
 import kotlinx.coroutines.runBlocking
@@ -27,6 +29,7 @@ class AdbServiceHost @Inject constructor(
     private val fileOpsHost: Lazy<FileOpsHost>,
     private val pkgOpsHost: Lazy<PkgOpsHost>,
     private val shellOpsHost: Lazy<ShellOpsHost>,
+    private val screenOpsHost: Lazy<ScreenOpsHost>,
 ) : AdbServiceConnection.Stub() {
 
     init {
@@ -48,6 +51,8 @@ class AdbServiceHost @Inject constructor(
     override fun getPkgOps(): PkgOpsConnection = pkgOpsHost.get()
 
     override fun getShellOps(): ShellOpsConnection = shellOpsHost.get()
+
+    override fun getScreenOps(): ScreenOpsConnection = screenOpsHost.get()
 
     companion object {
         private val TAG = logTag("ADB", "Service", "Host")

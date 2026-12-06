@@ -1,12 +1,28 @@
 package eu.darken.sdmse.appcleaner.core.automation.specs.oneui
 
 import eu.darken.sdmse.appcleaner.core.automation.specs.BaseAppCleanerSpecTest
+import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCache
+import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
 import eu.darken.sdmse.automation.core.common.ACSNodeInfo
 import eu.darken.sdmse.automation.core.common.crawl
+import eu.darken.sdmse.automation.core.common.tree.ShellTree
 import eu.darken.sdmse.common.device.RomType
+import eu.darken.sdmse.common.pkgs.features.InstallId
+import eu.darken.sdmse.common.pkgs.toPkgId
+import eu.darken.sdmse.common.screen.ScreenOps
+import eu.darken.sdmse.common.screen.ipc.NodeFingerprint
+import eu.darken.sdmse.common.screen.ipc.NodeSnapshot
+import eu.darken.sdmse.common.screen.ipc.ScreenOpsCodes
+import eu.darken.sdmse.common.screen.ipc.ScreenSnapshotResult
+import eu.darken.sdmse.common.user.UserHandle2
 import io.kotest.matchers.shouldBe
+import io.mockk.Runs
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import testhelpers.TestACSNodeInfo
@@ -14,6 +30,11 @@ import testhelpers.TestACSNodeInfo
 class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
 
     override val romType = RomType.ONEUI
+
+    // No cache stats by default.
+    private val cacheProvider: InaccessibleCacheProvider = mockk<InaccessibleCacheProvider>().apply {
+        coEvery { determineCache(any()) } returns null
+    }
 
     override fun createLabels(): OneUILabels = mockk()
 
@@ -24,6 +45,7 @@ class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
         storageEntryFinder = storageEntryFinder,
         romTypeProvider = romTypeProvider,
         stepper = stepper,
+        inaccessibleCacheProvider = cacheProvider,
     )
 
     override fun mockLabelDefaults() {
@@ -95,5 +117,197 @@ class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
         // The clickable parent container should have been clicked, not the text itself
         val buttonContainer = testRoot.crawl().first { it.node.viewIdResourceName == "com.android.settings:id/button_container" }.node as TestACSNodeInfo
         buttonContainer.performedActions shouldBe listOf(ACSNodeInfo.ACTION_CLICK)
+    }
+
+    // ============================================================
+    // Shell tree: a Clear cache button the service doesn't get
+    // ============================================================
+
+    private data class ShellAction(val path: List<Int>, val action: Int, val fingerprint: NodeFingerprint)
+
+    private fun snap(
+        index: Int,
+        text: String? = null,
+        className: String,
+        viewId: String? = null,
+        isClickable: Boolean = false,
+        top: Int,
+        bottom: Int,
+        children: List<NodeSnapshot> = emptyList(),
+    ) = NodeSnapshot(
+        index = index,
+        text = text,
+        contentDescription = null,
+        className = className,
+        packageName = SETTINGS,
+        viewIdResourceName = viewId,
+        isClickable = isClickable,
+        isEnabled = true,
+        isCheckable = false,
+        isScrollable = false,
+        isFocused = false,
+        isAccessibilityFocused = false,
+        left = 0,
+        top = top,
+        right = 1080,
+        bottom = bottom,
+        children = children,
+    )
+
+    // One UI 8.5+ style: the label sits in a TextView inside a clickable container.
+    private val buttonContainer = snap(
+        index = 1,
+        className = "android.widget.LinearLayout",
+        viewId = "com.android.settings:id/button_container",
+        isClickable = true,
+        top = 400,
+        bottom = 600,
+        children = listOf(
+            snap(index = 0, text = "Clear cache", className = "android.widget.TextView", top = 450, bottom = 550),
+        ),
+    )
+    private val shellPage = snap(
+        index = 0,
+        className = "android.widget.FrameLayout",
+        top = 0,
+        bottom = 2400,
+        children = listOf(
+            snap(index = 0, text = "Storage", className = "android.widget.TextView", viewId = "android:id/title", top = 100, bottom = 150),
+            buttonContainer,
+        ),
+    )
+    private val buttonClick = ShellAction(listOf(1), ACSNodeInfo.ACTION_CLICK, NodeFingerprint.from(buttonContainer))
+
+    private val acsPageWithoutButton = """
+        ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=root, bounds=Rect(0, 0 - 1080, 2400)
+        ACS-DEBUG: -1: text='Storage', class=android.widget.TextView, clickable=false, checkable=false enabled=true, id=android:id/title pkg=com.android.settings, identity=title, bounds=Rect(0, 100 - 1080, 150)
+    """.trimIndent()
+
+    private fun cacheOf(bytes: Long) = InaccessibleCache(
+        identifier = InstallId("test.pkg".toPkgId(), UserHandle2(0)),
+        isSystemApp = false,
+        itemCount = 2,
+        totalSize = bytes,
+        publicSize = null,
+        theoreticalPaths = emptySet(),
+    )
+
+    private class ShellRecorder(val session: ScreenOps.Session, val actions: List<ShellAction>)
+
+    private fun installShellTree(onAction: () -> Int): ShellRecorder {
+        val actions = mutableListOf<ShellAction>()
+        val session = mockk<ScreenOps.Session>().apply {
+            every { snapshotActiveWindow(SETTINGS) } returns ScreenSnapshotResult(
+                status = ScreenOpsCodes.SNAPSHOT_OK,
+                root = shellPage,
+                nodeCount = 4,
+            )
+            every { performAction(any(), any(), any()) } answers {
+                actions += ShellAction(firstArg<IntArray>().toList(), secondArg(), thirdArg())
+                onAction()
+            }
+            every { close() } just Runs
+        }
+        val screenOps = mockk<ScreenOps>().apply { coEvery { openSession() } returns session }
+        shellTree = ShellTree(testHost, screenOps)
+        return ShellRecorder(session, actions)
+    }
+
+    @Test
+    fun `a shell click on a hidden Clear cache button counts once the cache drops`() = runTest {
+        setupTestScope(this)
+        var cleared = false
+        coEvery { cacheProvider.determineCache(any()) } answers { cacheOf(if (cleared) 0L else 50_000L) }
+        testRoot = buildTestTree(acsPageWithoutButton)
+        val shell = installShellTree {
+            cleared = true
+            ScreenOpsCodes.ACTION_OK
+        }
+
+        val result = captureAndRunClearCacheAction()
+
+        result shouldBe true
+        shell.actions shouldBe listOf(buttonClick)
+    }
+
+    @Test
+    fun `a delivered shell click without a cache drop fails and ends the shell tries`() = runTest {
+        setupTestScope(this)
+        coEvery { cacheProvider.determineCache(any()) } returns cacheOf(50_000L)
+        testRoot = buildTestTree(acsPageWithoutButton)
+        val shell = installShellTree { ScreenOpsCodes.ACTION_OK }
+
+        val result = captureAndRunClearCacheAction(maxAttempts = 10)
+
+        result shouldBe false
+        shell.actions shouldBe listOf(buttonClick)
+        verify(exactly = 1) { shell.session.snapshotActiveWindow(any()) }
+    }
+
+    @Test
+    fun `stale shell clicks fail and stop after three failures`() = runTest {
+        setupTestScope(this)
+        coEvery { cacheProvider.determineCache(any()) } returns cacheOf(50_000L)
+        testRoot = buildTestTree(acsPageWithoutButton)
+        val shell = installShellTree { ScreenOpsCodes.ACTION_STALE }
+
+        val result = captureAndRunClearCacheAction(maxAttempts = 10)
+
+        result shouldBe false
+        shell.actions shouldBe List(3) { buttonClick }
+        verify(exactly = 3) { shell.session.snapshotActiveWindow(any()) }
+    }
+
+    @Test
+    fun `no shell click on One UI without a positive cache baseline`() = runTest {
+        setupTestScope(this)
+        coEvery { cacheProvider.determineCache(any()) } returns cacheOf(0L)
+        testRoot = buildTestTree(acsPageWithoutButton)
+        val shell = installShellTree { ScreenOpsCodes.ACTION_OK }
+
+        val result = captureAndRunClearCacheAction(maxAttempts = 10)
+
+        result shouldBe false
+        shell.actions shouldBe emptyList()
+        verify(exactly = 3) { shell.session.snapshotActiveWindow(any()) }
+    }
+
+    @Test
+    fun `a Clear cache button the service gets is clicked without the shell tree or a cache check`() = runTest {
+        setupTestScope(this)
+        val screenOps = mockk<ScreenOps>()
+        shellTree = ShellTree(testHost, screenOps)
+        testRoot = buildTestTree(
+            """
+            ACS-DEBUG: 0: text='null', class=android.widget.FrameLayout, clickable=false, checkable=false enabled=true, id=null pkg=com.android.settings, identity=root, bounds=Rect(0, 0 - 1080, 2400)
+            ACS-DEBUG: -1: text='Clear cache', class=android.widget.Button, clickable=true, checkable=false enabled=true, id=com.android.settings:id/button pkg=com.android.settings, identity=clear_btn, bounds=Rect(50, 450 - 500, 550)
+            """.trimIndent()
+        )
+
+        val result = captureAndRunClearCacheAction()
+
+        result shouldBe true
+        val button = testRoot.crawl().first { it.node.text == "Clear cache" }.node as TestACSNodeInfo
+        button.performedActions shouldBe listOf(ACSNodeInfo.ACTION_CLICK)
+        coVerify(exactly = 0) { screenOps.openSession() }
+        coVerify(exactly = 0) { cacheProvider.determineCache(any()) }
+    }
+
+    @Test
+    fun `a shell tree without ADB leaves a missing Clear cache button as it is`() = runTest {
+        setupTestScope(this)
+        val screenOps = mockk<ScreenOps>().apply { coEvery { openSession() } returns null }
+        shellTree = ShellTree(testHost, screenOps)
+        testRoot = buildTestTree(acsPageWithoutButton)
+
+        val result = captureAndRunClearCacheAction(maxAttempts = 10)
+
+        result shouldBe false
+        coVerify(exactly = 1) { screenOps.openSession() }
+        coVerify(exactly = 0) { cacheProvider.determineCache(any()) }
+    }
+
+    companion object {
+        private const val SETTINGS = "com.android.settings"
     }
 }

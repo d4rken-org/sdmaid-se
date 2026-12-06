@@ -26,7 +26,7 @@ fun SpecGenerator.defaultFindAndClickClearCache(
     pkg: Installed,
     predicate: suspend (ACSNodeInfo) -> Boolean,
 ): suspend StepContext.() -> Boolean = scope@{
-    val target = findNode(predicate) ?: return@scope false
+    val target = findNode(predicate = predicate) ?: return@scope false
     log(tag, VERBOSE) { "Clicking on $target for $pkg:" }
     clickClearCache(isDryRun = isDryRun, pkg = pkg, node = target)
 }
