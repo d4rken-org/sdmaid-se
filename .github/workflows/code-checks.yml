@@ -69,19 +69,8 @@ jobs:
       - name: Setup project and build environment
         uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
 
-      - name: Snapshot dependency caches
-        run: tools/ci/dependency-report.sh snapshot
-
       - name: Test modules
-        shell: bash
-        run: ./gradlew ${{ matrix.flavor }}${{ matrix.variant }}UnitTest --info --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle-info.log"
-
-      - name: Report dependency downloads
-        if: always()
-        continue-on-error: true
-        env:
-          LABEL: ${{ matrix.flavor }}
-        run: tools/ci/dependency-report.sh report "$LABEL" "$RUNNER_TEMP/gradle-info.log"
+        run: ./gradlew ${{ matrix.flavor }}${{ matrix.variant }}UnitTest
 
       - name: Upload test results
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f #v7.0.0
@@ -109,19 +98,8 @@ jobs:
       - name: Setup project and build environment
         uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
 
-      - name: Snapshot dependency caches
-        run: tools/ci/dependency-report.sh snapshot
-
       - name: Test library modules
-        shell: bash
-        run: ./gradlew ${{ matrix.task }} --info --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle-info.log"
-
-      - name: Report dependency downloads
-        if: always()
-        continue-on-error: true
-        env:
-          LABEL: ${{ matrix.task }}
-        run: tools/ci/dependency-report.sh report "$LABEL" "$RUNNER_TEMP/gradle-info.log"
+        run: ./gradlew ${{ matrix.task }}
 
       - name: Upload test results
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f #v7.0.0
