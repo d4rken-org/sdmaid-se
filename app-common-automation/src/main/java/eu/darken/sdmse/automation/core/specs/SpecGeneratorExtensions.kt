@@ -144,13 +144,18 @@ suspend fun SpecGenerator.checkIdentifiers(
     pkgInfo: Installed,
 ): suspend StepContext.(ACSNodeInfo) -> Boolean = { root ->
     val candidates = mutableSetOf(pkgInfo.packageName)
+    val labelCandidates = mutableSetOf<String>()
+    fun addLabels(labels: Collection<String>) {
+        candidates.addAll(labels)
+        labelCandidates.addAll(labels)
+    }
 
     // Use pkgInfo.label which handles archived packages correctly via ArchivedPackageInfo
-    pkgInfo.label?.get(androidContext)?.let { candidates.add(it) }
+    pkgInfo.label?.get(androidContext)?.let { addLabels(listOf(it)) }
 
     ipcFunnel
         .use { packageManager.getLabel2(pkgInfo.id) }
-        ?.let { candidates.add(it) }
+        ?.let { addLabels(listOf(it)) }
 
     ipcFunnel
         .use {
@@ -180,7 +185,7 @@ suspend fun SpecGenerator.checkIdentifiers(
                 localRes.getString(ai.labelRes)
             }
         }
-        ?.let { candidates.addAll(it) }
+        ?.let { addLabels(it) }
 
 
     ipcFunnel
@@ -200,7 +205,7 @@ suspend fun SpecGenerator.checkIdentifiers(
                 null
             }
         }
-        ?.let { candidates.add(it) }
+        ?.let { addLabels(listOf(it)) }
 
     pkgInfo.applicationInfo?.className
         ?.let { candidates.add(it) }
@@ -211,6 +216,10 @@ suspend fun SpecGenerator.checkIdentifiers(
         .map { it to it.normalizeWhitespace() }
         .filter { (_, normalized) -> normalized.isNotEmpty() }
 
+    val nonLabels = setOfNotNull(pkgInfo.packageName, pkgInfo.applicationInfo?.className)
+        .map { it.normalizeWhitespace() }
+    val truncationLabels = labelCandidates.filter { it.normalizeWhitespace() !in nonLabels }
+
     val passed = root.crawl().map { it.node }.any { toTest ->
         val text = toTest.text?.normalizeWhitespace() ?: return@any false
         normalizedCandidates.any { (candidate, normalized) ->
@@ -218,9 +227,28 @@ suspend fun SpecGenerator.checkIdentifiers(
             if (match) log(tag, INFO) { "checkIdentifiers: Passed ('$candidate' on ${toTest})" }
             match
         }
+    } || root.crawl().map { it.node }.any { toTest ->
+        // One UI exposes a long label in the app-info header title ellipsized, so no full candidate matches
+        if (toTest.viewIdResourceName?.endsWith("entity_header_title") != true) return@any false
+        val prefix = toTest.text?.normalizeWhitespace()?.ellipsizedPrefix() ?: return@any false
+        val candidate = truncationLabels.firstOrNull { it.normalizeWhitespace().startsWith(prefix) }
+            ?: return@any false
+        log(tag, INFO) { "checkIdentifiers: Passed on truncated title ('$candidate' on $toTest)" }
+        true
     }
     if (!passed) log(tag, WARN) { "checkIdentifiers: Window check failed." }
     passed
+}
+
+private const val TRUNCATED_TITLE_MIN_CHARS = 10
+
+private fun String.ellipsizedPrefix(): String? {
+    val prefix = when {
+        endsWith("…") -> removeSuffix("…")
+        endsWith("...") -> removeSuffix("...")
+        else -> return null
+    }.trim()
+    return prefix.takeIf { p -> p.count { !it.isWhitespace() } >= TRUNCATED_TITLE_MIN_CHARS }
 }
 
 // "Reminder\n FLEX " -> "Reminder FLEX"
