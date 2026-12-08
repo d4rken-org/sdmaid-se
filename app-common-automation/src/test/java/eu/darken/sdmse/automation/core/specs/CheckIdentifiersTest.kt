@@ -38,8 +38,13 @@ class CheckIdentifiersTest : BaseTest() {
         override suspend fun isResponsible(pkg: Installed) = false
     }
 
-    private fun node(text: String?, vararg children: ACSNodeInfo): ACSNodeInfo = mockk(relaxed = true) {
+    private fun node(
+        text: String?,
+        vararg children: ACSNodeInfo,
+        viewId: String? = null,
+    ): ACSNodeInfo = mockk(relaxed = true) {
         every { this@mockk.text } returns text
+        every { viewIdResourceName } returns viewId
         every { packageName } returns "com.android.settings"
         every { childCount } returns children.size
         every { getChild(any()) } returns null
@@ -74,6 +79,15 @@ class CheckIdentifiersTest : BaseTest() {
         null,
         node("App info"),
         *texts.map { node(it) }.toTypedArray(),
+        node("Storage & cache"),
+    )
+
+    private fun header(text: String): ACSNodeInfo = node(text, viewId = "com.android.settings:id/entity_header_title")
+
+    private fun headerPage(text: String): ACSNodeInfo = node(
+        null,
+        node("App info"),
+        header(text),
         node("Storage & cache"),
     )
 
@@ -120,5 +134,86 @@ class CheckIdentifiersTest : BaseTest() {
     @Test
     fun `nodes without text do not match`() = runTest {
         check("Reminder FLEX", node(null, node(null), node(null, node(null)))) shouldBe false
+    }
+
+    @Test
+    fun `truncated header title matches the label`() = runTest {
+        check(
+            "Samsung on-device Resource Deutsch (Deutschland)",
+            headerPage("Samsung on-device Resource Deutsch (Deutschlan…"),
+        ) shouldBe true
+    }
+
+    @Test
+    fun `truncated header title with three dots matches the label`() = runTest {
+        check(
+            "Samsung on-device Resource Deutsch (Deutschland)",
+            headerPage("Samsung on-device Resource Deutsch (Deutschlan..."),
+        ) shouldBe true
+    }
+
+    @Test
+    fun `truncated header title of another app does not match`() = runTest {
+        check(
+            "Samsung on-device Resource Deutsch (Deutschland)",
+            headerPage("Samsung on-device Resource English (United Kin…"),
+        ) shouldBe false
+    }
+
+    @Test
+    fun `truncated header title below the minimum prefix does not match`() = runTest {
+        check("Samsung on-device Resource", headerPage("Samsung…")) shouldBe false
+    }
+
+    @Test
+    fun `truncated header title with nine prefix characters does not match`() = runTest {
+        check("Samsung on-device Resource", headerPage("Samsung on…")) shouldBe false
+    }
+
+    @Test
+    fun `truncated header title with ten prefix characters matches`() = runTest {
+        check("Samsung on-device Resource", headerPage("Samsung on-…")) shouldBe true
+    }
+
+    @Test
+    fun `truncated title on a node without the header id does not match`() = runTest {
+        check(
+            "Samsung on-device Resource Deutsch (Deutschland)",
+            settingsPage("Samsung on-device Resource Deutsch (Deutschlan…"),
+        ) shouldBe false
+    }
+
+    @Test
+    fun `shortened header title without an ellipsis does not match`() = runTest {
+        check(
+            "Samsung on-device Resource Deutsch (Deutschland)",
+            headerPage("Samsung on-device Resource Deutsch (Deutschlan"),
+        ) shouldBe false
+    }
+
+    @Test
+    fun `truncated header title matches a label with a line break`() = runTest {
+        check(
+            "Samsung on-device\nResource Deutsch (Deutschland)",
+            headerPage("Samsung on-device Resource Deutsch (Deutschlan…"),
+        ) shouldBe true
+    }
+
+    @Test
+    fun `truncated header title with a line break matches a label with a space`() = runTest {
+        check(
+            "Samsung on-device Resource Deutsch (Deutschland)",
+            headerPage("Samsung on-device\nResource Deutsch (Deutschlan…"),
+        ) shouldBe true
+    }
+
+    @Test
+    fun `truncated package name in the header does not match`() = runTest {
+        check("Target App", headerPage("com.example.tar…")) shouldBe false
+    }
+
+    @Test
+    fun `truncated header does not match a label that falls back to the package name`() = runTest {
+        check("com.example.target", headerPage("com.example.tar…")) shouldBe false
     }
 }
