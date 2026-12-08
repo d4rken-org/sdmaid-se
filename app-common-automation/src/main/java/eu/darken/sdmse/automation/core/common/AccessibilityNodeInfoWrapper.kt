@@ -39,6 +39,9 @@ private class AccessibilityNodeInfoWrapper(
 
     override fun findFocus(focusType: Int): ACSNodeInfo? = node.findFocus(focusType)?.toNodeInfo()
 
+    override fun findByText(text: String): List<ACSNodeInfo> =
+        node.findAccessibilityNodeInfosByText(text).orEmpty().map { it.toNodeInfo() }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is AccessibilityNodeInfoWrapper) return false

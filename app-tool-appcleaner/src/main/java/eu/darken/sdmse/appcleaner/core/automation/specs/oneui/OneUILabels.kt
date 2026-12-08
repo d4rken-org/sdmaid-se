@@ -36,6 +36,9 @@ open class OneUILabels @Inject constructor(
     fun getCacheRowLabels(acsContext: AutomationExplorer.Context): Set<String> =
         labels29Plus.getCacheRowLabels(acsContext)
 
+    fun getDataRowLabels(acsContext: AutomationExplorer.Context): Set<String> =
+        labels29Plus.getDataRowLabels(acsContext)
+
     fun getMobileDataAntiDynamic(acsContext: AutomationExplorer.Context): Set<String> = when {
         hasApiLevel(29) -> labels29Plus.getMobileDataAntiDynamic(acsContext)
         else -> labels14Plus.getMobileDataAntiDynamic(acsContext)

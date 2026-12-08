@@ -21,6 +21,7 @@ import eu.darken.sdmse.automation.core.common.stepper.findNodeByLabel
 import eu.darken.sdmse.automation.core.common.stepper.withShellFallbackHit
 import eu.darken.sdmse.automation.core.common.tree.ShellMissBudget
 import eu.darken.sdmse.automation.core.debug.AcsSimulation
+import eu.darken.sdmse.automation.core.errors.StepAbortException
 import eu.darken.sdmse.automation.core.specs.AutomationExplorer
 import eu.darken.sdmse.automation.core.specs.AutomationSpec
 import eu.darken.sdmse.automation.core.specs.defaultFindAndClick
@@ -52,6 +53,7 @@ class OneUISpecs @Inject constructor(
     private val romTypeProvider: RomTypeProvider,
     private val stepper: Stepper,
     private val inaccessibleCacheProvider: InaccessibleCacheProvider,
+    private val hiddenBarFallback: OneUIHiddenBarFallback,
 ) : AppCleanerSpecGenerator {
 
     override val tag: String = TAG
@@ -110,6 +112,12 @@ class OneUISpecs @Inject constructor(
                 AcsSimulation.cacheStats(pkg.id.name, inaccessibleCacheProvider.determineCache(pkg)?.totalSize)
             }
             val cacheRowLabels = oneUILabels.getCacheRowLabels(this)
+            val hiddenBar = hiddenBarFallback.Session(
+                pkg = pkg,
+                clearCacheLabels = clearCacheButtonLabels,
+                cacheRowLabels = cacheRowLabels,
+                dataRowLabels = oneUILabels.getDataRowLabels(this),
+            )
             val sizeParser = runCatching { SizeParser(host.service) }.getOrNull()
             val readCacheRow: suspend () -> Long? = {
                 host.windowRoot()?.findRowTitle(cacheRowLabels)?.findRowSummaryText()?.let { raw ->
@@ -123,10 +131,24 @@ class OneUISpecs @Inject constructor(
                 label = R.string.appcleaner_automation_progress_find_clear_cache.toCaString(clearCacheButtonLabels),
                 windowCheck = windowCheckDefaultSettings(SETTINGS_PKG, ipcFunnel, pkg),
                 nodeAction = action@{
+                    // Accessibility tree, then the shell tree (ADB), then the hidden-bar pill walk.
                     val hit = withShellFallbackHit(shellBudget) { tree -> findNodeByLabel(clearCacheButtonLabels, tree) }
-                        ?: return@action false
+                    if (hit == null) {
+                        if (hiddenBar.onNoLabel(this)) return@action true
+                        // A spent budget means the shell route was tried. With the walk unable to act too, end
+                        // the app now instead of retrying until the step and plan timeouts.
+                        if (!shellBudget.canTry() && hiddenBar.cannotAct()) {
+                            throw StepAbortException(
+                                "Neither the shell route ($shellBudget) nor the hidden-bar walk can clear $pkg",
+                                replayable = false,
+                            )
+                        }
+                        return@action false
+                    }
                     if (hit.fromShell) {
-                        return@action clickClearCacheViaShell(hit.value, pkg, cacheStats, shellBudget, readCacheRow)
+                        val verified = clickClearCacheViaShell(hit.value, pkg, cacheStats, shellBudget, readCacheRow)
+                        if (verified) hiddenBar.onShellVerified(this)
+                        return@action verified
                     }
                     var target = hit.value
 

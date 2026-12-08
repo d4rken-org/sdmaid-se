@@ -25,6 +25,7 @@ import eu.darken.sdmse.appcleaner.core.automation.specs.hyperos.HyperOsSpecs
 import eu.darken.sdmse.appcleaner.core.automation.specs.lge.LGESpecs
 import eu.darken.sdmse.appcleaner.core.automation.specs.miui.MIUISpecs
 import eu.darken.sdmse.appcleaner.core.automation.specs.nubia.NubiaSpecs
+import eu.darken.sdmse.appcleaner.core.automation.specs.oneui.OneUIHiddenBarState
 import eu.darken.sdmse.appcleaner.core.automation.specs.oneui.OneUISpecs
 import eu.darken.sdmse.appcleaner.core.automation.specs.oxygenos.OxygenOSSpecs
 import eu.darken.sdmse.appcleaner.core.automation.specs.realme.RealmeSpecs
@@ -84,6 +85,7 @@ class ClearCacheModule @AssistedInject constructor(
     private val rootManager: RootManager,
     private val adbManager: AdbManager,
     private val shellTreeFactory: ShellTree.Factory,
+    private val oneUIHiddenBarState: OneUIHiddenBarState,
 ) : AutomationModule(automationHost) {
 
     private fun getPriotizedSpecGenerators(): List<AppCleanerSpecGenerator> = specGenerators
@@ -113,6 +115,7 @@ class ClearCacheModule @AssistedInject constructor(
 
     override suspend fun process(task: AutomationTask): AutomationTask.Result {
         task as ClearCacheTask
+        oneUIHiddenBarState.startClean()
         updateProgressPrimary(eu.darken.sdmse.common.R.string.general_progress_loading)
 
         host.changeOptions {
