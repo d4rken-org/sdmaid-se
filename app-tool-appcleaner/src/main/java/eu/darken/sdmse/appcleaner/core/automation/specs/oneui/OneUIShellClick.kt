@@ -17,13 +17,17 @@ import eu.darken.sdmse.common.pkgs.features.Installed
 import kotlin.time.TimeSource
 
 /**
- * Clicks a Clear cache [candidate] from the shell tree and counts the click only once the cache bytes dropped.
+ * Clicks a Clear cache [candidate] from the shell tree and counts the click only once the cache bytes dropped, or
+ * Settings' Cache row ([readCacheRow], null when unreadable) dropped to at most half its size before the click.
+ * StorageStats can keep the old size through the whole window while the row already reads 0 B (CASE-554,
+ * One UI 9.5: 2220032 bytes in all 16 polls).
  */
 internal suspend fun StepContext.clickClearCacheViaShell(
     candidate: ACSNodeInfo,
     pkg: Installed,
     cacheStats: CacheStatsReader,
     budget: ShellMissBudget,
+    readCacheRow: suspend () -> Long? = { null },
 ): Boolean {
     if (!budget.canTry()) {
         log(tag, INFO) { "Shell: budget exhausted after lookup, skipping shell click, budget=$budget" }
@@ -36,7 +40,8 @@ internal suspend fun StepContext.clickClearCacheViaShell(
         log(tag, INFO) { "Shell: no positive baseline ($baseline), skipping shell click, budget=$budget" }
         return false
     }
-    log(tag, INFO) { "Shell: baseline=${baseline.bytes}" }
+    val rowBaseline = readCacheRow()
+    log(tag, INFO) { "Shell: baseline=${baseline.bytes}, cacheRow=$rowBaseline" }
 
     val start = TimeSource.Monotonic.markNow()
     try {
@@ -56,8 +61,15 @@ internal suspend fun StepContext.clickClearCacheViaShell(
             return false
         }
 
-        if (awaitCacheDrop(source = "shell", reader = cacheStats, baseline = baseline)) {
-            log(tag, INFO) { "Shell click verified, cache dropped below ${baseline.bytes}" }
+        val rowDrop: (suspend (Int) -> Boolean)? = rowBaseline?.takeIf { it > 0 }?.let { before ->
+            { poll ->
+                val now = readCacheRow()
+                log(tag, INFO) { "CacheRow[shell]: baseline=$before, now=$now (poll $poll)" }
+                now != null && cacheDropped(before, now)
+            }
+        }
+        if (awaitCacheDrop(source = "shell", reader = cacheStats, baseline = baseline, extraDrop = rowDrop)) {
+            log(tag, INFO) { "Shell click verified, cache bytes or Cache row dropped" }
             return true
         }
         budget.exhaust()
@@ -67,3 +79,15 @@ internal suspend fun StepContext.clickClearCacheViaShell(
         budget.charge(start.elapsedNow().inWholeMilliseconds)
     }
 }
+
+/**
+ * Whether a cache size [now] is at most half of a positive [baseline]. Smaller decreases don't count.
+ *
+ * ```
+ * baseline 6_000_000, now 2_999_999 -> true
+ * baseline 6_000_000, now 3_000_000 -> false
+ * baseline 7, now 3                 -> true
+ * baseline 7, now 4                 -> false
+ * ```
+ */
+internal fun cacheDropped(baseline: Long, now: Long): Boolean = baseline > 0 && now >= 0 && now <= (baseline - 1) / 2

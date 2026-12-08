@@ -10,6 +10,8 @@ import eu.darken.sdmse.appcleaner.R
 import eu.darken.sdmse.appcleaner.core.automation.specs.AppCleanerSpecGenerator
 import eu.darken.sdmse.appcleaner.core.automation.specs.CacheStatsReader
 import eu.darken.sdmse.appcleaner.core.automation.specs.StorageEntryFinder
+import eu.darken.sdmse.appcleaner.core.automation.specs.aosp.findRowSummaryText
+import eu.darken.sdmse.appcleaner.core.automation.specs.aosp.findRowTitle
 import eu.darken.sdmse.appcleaner.core.automation.specs.clickClearCache
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
 import eu.darken.sdmse.automation.core.common.stepper.AutomationStep
@@ -37,6 +39,7 @@ import eu.darken.sdmse.common.funnel.IPCFunnel
 import eu.darken.sdmse.common.pkgs.features.Installed
 import eu.darken.sdmse.common.pkgs.toPkgId
 import eu.darken.sdmse.common.progress.withProgress
+import eu.darken.sdmse.common.ui.SizeParser
 import eu.darken.sdmse.common.device.RomTypeProvider
 import javax.inject.Inject
 
@@ -106,6 +109,13 @@ class OneUISpecs @Inject constructor(
             val cacheStats = CacheStatsReader(host.scope, TAG) {
                 AcsSimulation.cacheStats(pkg.id.name, inaccessibleCacheProvider.determineCache(pkg)?.totalSize)
             }
+            val cacheRowLabels = oneUILabels.getCacheRowLabels(this)
+            val sizeParser = runCatching { SizeParser(host.service) }.getOrNull()
+            val readCacheRow: suspend () -> Long? = {
+                host.windowRoot()?.findRowTitle(cacheRowLabels)?.findRowSummaryText()?.let { raw ->
+                    sizeParser?.let { parser -> runCatching { parser.parse(raw) }.getOrNull() }
+                }
+            }
 
             val step = AutomationStep(
                 source = TAG,
@@ -115,7 +125,9 @@ class OneUISpecs @Inject constructor(
                 nodeAction = action@{
                     val hit = withShellFallbackHit(shellBudget) { tree -> findNodeByLabel(clearCacheButtonLabels, tree) }
                         ?: return@action false
-                    if (hit.fromShell) return@action clickClearCacheViaShell(hit.value, pkg, cacheStats, shellBudget)
+                    if (hit.fromShell) {
+                        return@action clickClearCacheViaShell(hit.value, pkg, cacheStats, shellBudget, readCacheRow)
+                    }
                     var target = hit.value
 
                     // On older One UI: text is on the button itself (clickable)

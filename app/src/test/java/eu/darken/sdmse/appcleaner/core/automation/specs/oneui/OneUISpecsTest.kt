@@ -55,6 +55,7 @@ class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
         every { labels.getClearCacheLabels(any()) } returns setOf("Clear cache")
         every { labels.getMobileDataAntiDynamic(any()) } returns emptySet()
         every { labels.getMobileDataAntiLabels(any()) } returns emptySet()
+        every { labels.getCacheRowLabels(any()) } returns setOf("Cache")
     }
 
     // ============================================================

@@ -53,6 +53,7 @@ class OneUIShellRedTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
         every { labels.getClearCacheLabels(any()) } returns setOf("Clear cache")
         every { labels.getMobileDataAntiDynamic(any()) } returns emptySet()
         every { labels.getMobileDataAntiLabels(any()) } returns emptySet()
+        every { labels.getCacheRowLabels(any()) } returns setOf("Cache")
     }
 
     private data class ShellAction(val path: List<Int>, val action: Int, val fingerprint: NodeFingerprint)
