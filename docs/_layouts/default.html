@@ -17,6 +17,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/favicon.png' | relative_url }}">
   <link rel="canonical" href="{{ page.url | remove: '.html' | absolute_url }}">
   <meta property="og:site_name" content="{{ site.title | escape }}">
+  <script src="{{ '/assets/anchors.js' | relative_url }}" defer></script>
   {% if page.url == '/' %}<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": {{ site.title | jsonify }}, "url": {{ '/' | absolute_url | jsonify }}}</script>{% endif %}
   {% if versions.size > 1 %}
     {% for version in versions %}<link rel="alternate" hreflang="{{ version.lang }}" href="{{ version.url | remove: '.html' | absolute_url }}">

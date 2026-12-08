@@ -24,6 +24,10 @@ h1 { margin: 0 0 1.5rem; font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -.
 h2 { margin-top: 2.6rem; font-size: 1.5rem; }
 h3 { margin-top: 2rem; font-size: 1.2rem; }
 h4, h5 { margin-top: 1.6rem; font-size: 1.05rem; }
+.anchor { color: inherit; text-decoration: none; }
+.anchor::after { content: "#"; content: "#" / ""; margin-inline-start: .4em; color: var(--muted); font-weight: 400; opacity: 0; }
+.anchor:hover::after, .anchor:focus-visible::after { color: var(--accent); opacity: 1; }
+@media (hover: none) { .anchor::after { opacity: .6; } }
 p, ul, ol { margin: 1rem 0; }
 li { margin: .4rem 0; }
 img { max-width: 100%; height: auto; }
