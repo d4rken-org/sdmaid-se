@@ -6,7 +6,9 @@ import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
 import eu.darken.sdmse.automation.core.common.ACSNodeInfo
 import eu.darken.sdmse.automation.core.common.crawl
 import eu.darken.sdmse.automation.core.common.tree.ShellTree
+import eu.darken.sdmse.automation.core.errors.StepAbortException
 import eu.darken.sdmse.common.device.RomType
+import eu.darken.sdmse.common.device.RomTypeProvider
 import eu.darken.sdmse.common.pkgs.features.InstallId
 import eu.darken.sdmse.common.pkgs.toPkgId
 import eu.darken.sdmse.common.screen.ScreenOps
@@ -15,6 +17,7 @@ import eu.darken.sdmse.common.screen.ipc.NodeSnapshot
 import eu.darken.sdmse.common.screen.ipc.ScreenOpsCodes
 import eu.darken.sdmse.common.screen.ipc.ScreenSnapshotResult
 import eu.darken.sdmse.common.user.UserHandle2
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.mockk.Runs
 import io.mockk.coEvery
@@ -36,6 +39,11 @@ class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
         coEvery { determineCache(any()) } returns null
     }
 
+    private val hiddenBarState = OneUIHiddenBarState()
+
+    // The walk's own eligibility check: a call shows that the walk was consulted.
+    private val walkRomTypeProvider = mockk<RomTypeProvider>().apply { coEvery { getRomType() } returns RomType.AUTO }
+
     override fun createLabels(): OneUILabels = mockk()
 
     override fun createSpec() = OneUISpecs(
@@ -46,6 +54,11 @@ class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
         romTypeProvider = romTypeProvider,
         stepper = stepper,
         inaccessibleCacheProvider = cacheProvider,
+        hiddenBarFallback = OneUIHiddenBarFallback(
+            state = hiddenBarState,
+            romTypeProvider = walkRomTypeProvider,
+            inaccessibleCacheProvider = cacheProvider,
+        ),
     )
 
     override fun mockLabelDefaults() {
@@ -56,6 +69,7 @@ class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
         every { labels.getMobileDataAntiDynamic(any()) } returns emptySet()
         every { labels.getMobileDataAntiLabels(any()) } returns emptySet()
         every { labels.getCacheRowLabels(any()) } returns setOf("Cache")
+        every { labels.getDataRowLabels(any()) } returns setOf("Data")
     }
 
     // ============================================================
@@ -243,6 +257,57 @@ class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
         result shouldBe false
         shell.actions shouldBe listOf(buttonClick)
         verify(exactly = 1) { shell.session.snapshotActiveWindow(any()) }
+    }
+
+    @Test
+    fun `an unverified shell click falls through to the hidden-bar walk`() = runTest {
+        setupTestScope(this)
+        coEvery { cacheProvider.determineCache(any()) } returns cacheOf(50_000L)
+        testRoot = buildTestTree(acsPageWithoutButton)
+        installShellTree { ScreenOpsCodes.ACTION_OK }
+
+        captureAndRunClearCacheAction(maxAttempts = 10) shouldBe false
+        coVerify(atLeast = 1) { walkRomTypeProvider.getRomType() }
+    }
+
+    @Test
+    fun `a verified shell click never consults the hidden-bar walk`() = runTest {
+        setupTestScope(this)
+        var cleared = false
+        coEvery { cacheProvider.determineCache(any()) } answers { cacheOf(if (cleared) 0L else 50_000L) }
+        testRoot = buildTestTree(acsPageWithoutButton)
+        installShellTree {
+            cleared = true
+            ScreenOpsCodes.ACTION_OK
+        }
+
+        captureAndRunClearCacheAction() shouldBe true
+        coVerify(exactly = 0) { walkRomTypeProvider.getRomType() }
+    }
+
+    @Test
+    fun `with the shell route spent and no walk possible the app ends at once`() = runTest {
+        setupTestScope(this)
+        coEvery { cacheProvider.determineCache(any()) } returns cacheOf(50_000L)
+        testRoot = buildTestTree(acsPageWithoutButton)
+        val shell = installShellTree { ScreenOpsCodes.ACTION_OK }
+
+        // The walk isn't eligible in a JVM test (not API 37), so nothing is left after the shell click.
+        val abort = shouldThrow<StepAbortException> {
+            captureAndRunClearCacheAction(maxAttempts = 10, rethrowAbort = true)
+        }
+        abort.replayable shouldBe false
+        shell.actions shouldBe listOf(buttonClick)
+    }
+
+    @Test
+    fun `without ADB a missing button doesn't end the app early`() = runTest {
+        setupTestScope(this)
+        val screenOps = mockk<ScreenOps>().apply { coEvery { openSession() } returns null }
+        shellTree = ShellTree(testHost, screenOps)
+        testRoot = buildTestTree(acsPageWithoutButton)
+
+        captureAndRunClearCacheAction(maxAttempts = 10, rethrowAbort = true) shouldBe false
     }
 
     @Test

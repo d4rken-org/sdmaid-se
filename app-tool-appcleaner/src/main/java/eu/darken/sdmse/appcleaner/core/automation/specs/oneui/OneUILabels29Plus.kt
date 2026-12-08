@@ -83,11 +83,16 @@ class OneUILabels29Plus @Inject constructor(
         acsContext: AutomationExplorer.Context
     ): Set<String> = acsContext.getStrings(SETTINGS_PKG, setOf("clear_cache_btn_text"))
 
-    // Storage page row title, only read to locate the size next to it. The static one is just the English
-    // default: a row that isn't found leaves StorageStats as the only check.
+    // Storage page row titles, only read to locate the size next to them. The static ones are just the
+    // English defaults: a row that isn't found leaves the shell click to StorageStats and makes the hidden-bar
+    // press skip the app.
     fun getCacheRowLabels(
         acsContext: AutomationExplorer.Context
     ): Set<String> = acsContext.getStrings(SETTINGS_PKG, setOf("cache_size_label")) + "Cache"
+
+    fun getDataRowLabels(
+        acsContext: AutomationExplorer.Context
+    ): Set<String> = acsContext.getStrings(SETTINGS_PKG, setOf("data_size_label")) + "Data"
 
     fun getClearCacheLabels(
         acsContext: AutomationExplorer.Context

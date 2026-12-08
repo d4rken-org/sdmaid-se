@@ -31,6 +31,7 @@ interface ACSNodeInfo {
     fun getBoundsInScreen(outBounds: Rect)
     fun getScreenBounds(): ScreenBounds
     fun findFocus(focusType: Int): ACSNodeInfo?
+    fun findByText(text: String): List<ACSNodeInfo> = emptyList()
 
     data class ScreenBounds(val left: Int, val top: Int, val right: Int, val bottom: Int)
 
