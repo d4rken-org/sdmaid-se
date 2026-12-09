@@ -169,6 +169,7 @@ class RealmeSpecs @Inject constructor(
                         ipcFunnel = ipcFunnel,
                     ) { _, root -> root.pkgId == SETTINGS_PKG }
                 ),
+                nodeRecovery = defaultNodeRecovery(pkg),
                 nodeAction = action,
             )
             stepper.withProgress(this) { process(this@plan, step) }

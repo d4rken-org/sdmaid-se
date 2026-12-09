@@ -3,7 +3,9 @@ package eu.darken.sdmse.appcleaner.core.automation.specs.realme
 import eu.darken.sdmse.appcleaner.core.automation.specs.BaseAppCleanerSpecTest
 import eu.darken.sdmse.automation.core.common.ACSNodeInfo
 import eu.darken.sdmse.automation.core.common.crawl
+import eu.darken.sdmse.automation.core.common.stepper.AutomationStep
 import eu.darken.sdmse.automation.core.common.stepper.StepContext
+import eu.darken.sdmse.automation.core.specs.AutomationSpec
 import eu.darken.sdmse.common.device.RomType
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
@@ -149,5 +151,71 @@ class RealmeSpecsTest : BaseAppCleanerSpecTest<RealmeSpecs, RealmeLabels>() {
         // ...and because bounds stayed degenerate, no tap was dispatched and the step did not
         // falsely report success (it will retry / time out instead of pressing Home).
         result shouldBe false
+    }
+
+    @Test
+    fun `clear cache row below the visible list is scrolled into view - API 35+`() = runTest {
+        // Realme UI 6 storage page (GitHub 2464 log): "Clear cache" is the last row of a RecyclerView.
+        // With a larger font or display size it can sit below the visible part of the list.
+        setupTestScope(this)
+        every { eu.darken.sdmse.common.hasApiLevel(35) } returns true
+
+        fun row(title: String, clickable: Boolean) = TestACSNodeInfo(
+            className = "android.widget.LinearLayout",
+            packageName = "com.android.settings",
+            isClickable = clickable,
+        ).addChild(
+            TestACSNodeInfo(
+                text = title,
+                className = "android.widget.TextView",
+                packageName = "com.android.settings",
+                viewIdResourceName = "android:id/title",
+            )
+        )
+
+        var scrolledDown = false
+        lateinit var buildPage: () -> TestACSNodeInfo
+        buildPage = {
+            val list = TestACSNodeInfo(
+                className = "androidx.recyclerview.widget.RecyclerView",
+                packageName = "com.android.settings",
+                viewIdResourceName = "com.android.settings:id/recycler_view",
+                isScrollable = true,
+                onAction = { action ->
+                    val moves = action == ACSNodeInfo.ACTION_SCROLL_FORWARD && !scrolledDown
+                    if (moves) {
+                        scrolledDown = true
+                        testHost.setWindowRoot(buildPage())
+                    }
+                    moves
+                },
+            )
+            if (scrolledDown) {
+                list.addChildren(row("Cache", clickable = false), row("Clear cache", clickable = true))
+            } else {
+                list.addChildren(row("Total", clickable = false), row("Clear data", clickable = true))
+            }
+            TestACSNodeInfo(className = "android.widget.FrameLayout", packageName = "com.android.settings")
+                .addChild(list)
+        }
+        testRoot = buildPage()
+
+        lateinit var step: AutomationStep
+        coEvery { stepper.process(any(), any()) } coAnswers {
+            val captured = secondArg<AutomationStep>()
+            if (captured.descriptionInternal.startsWith("Clear cache")) step = captured
+            Unit
+        }
+        (createSpec().getClearCache(createTestPkg()) as AutomationSpec.Explorer).createPlan().invoke(testContext)
+
+        val stepContext = StepContext(hostContext = testContext, tag = "test", stepAttempts = 0)
+        step.nodeAction!!.invoke(stepContext) shouldBe false
+
+        step.nodeRecovery!!.invoke(stepContext, testRoot) shouldBe true
+        scrolledDown shouldBe true
+
+        step.nodeAction!!.invoke(stepContext) shouldBe true
+        val clearCacheRow = testRoot.crawl().first { it.node.text == "Clear cache" }.node.parent as TestACSNodeInfo
+        clearCacheRow.performedActions shouldBe listOf(ACSNodeInfo.ACTION_CLICK)
     }
 }
