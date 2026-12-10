@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.BugReport
 import androidx.compose.material.icons.twotone.Save
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,7 +30,7 @@ import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.debug.recorder.ui.RecorderConsentDialog
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
-import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFilledTonalActionButton
+import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFilledActionButton
 
 import java.io.File
 
@@ -83,7 +84,7 @@ internal fun DebugRecorderDashboardCard(item: DebugRecorderDashboardCardItem) {
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        DashboardFilledTonalActionButton(
+        DashboardFilledActionButton(
             onClick = {
                 if (item.isRecording) {
                     item.onToggleRecording()
@@ -92,6 +93,10 @@ internal fun DebugRecorderDashboardCard(item: DebugRecorderDashboardCardItem) {
                 }
             },
             modifier = Modifier.align(Alignment.End),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                contentColor = MaterialTheme.colorScheme.primaryContainer,
+            ),
         ) {
             Icon(
                 imageVector = Icons.TwoTone.Save,
