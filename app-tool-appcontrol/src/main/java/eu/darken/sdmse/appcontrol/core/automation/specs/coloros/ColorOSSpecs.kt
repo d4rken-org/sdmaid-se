@@ -62,10 +62,10 @@ class ColorOSSpecs @Inject constructor(
 
     override suspend fun isResponsible(pkg: Installed): Boolean {
         val romType = generalSettings.romTypeDetection.value()
-        if (romType == RomType.COLOROS) return true
+        if (romType in RESPONSIBLE_ROMS) return true
         if (romType != RomType.AUTO) return false
 
-        return deviceDetective.getROMType() == RomType.COLOROS
+        return deviceDetective.getROMType() in RESPONSIBLE_ROMS
     }
 
     override suspend fun getForceStop(pkg: Installed): AutomationSpec = object : AutomationSpec.Explorer {
@@ -202,6 +202,9 @@ class ColorOSSpecs @Inject constructor(
 
     companion object {
         val SETTINGS_PKG = "com.android.settings".toPkgId()
+
+        // Realme UI is a ColorOS fork and the Realme build seen shows the same titleless COUI force-stop dialog.
+        private val RESPONSIBLE_ROMS = setOf(RomType.COLOROS, RomType.REALMEUI)
 
         val TAG: String = logTag("AppControl", "Automation", "ColorOS", "Specs")
     }
