@@ -38,6 +38,7 @@ class AppControlLabelDebugger @Inject constructor(
         private val RES_IDS_FORCE_STOP = setOf(
             "menu_item_force_stop",
             "force_stop",
+            "oplus_force_stop",
             "force_stop_dlg_title",
             "okay",
             "dlg_ok",

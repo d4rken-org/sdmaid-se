@@ -63,7 +63,7 @@ class OxygenOSSpecsTest : BaseTest() {
         every { getForceStopDialogCancelDynamic(any()) } returns setOf("Cancel")
     }
     private val colorOSLabels: ColorOSLabels = mockk {
-        every { getForceStopDialogConfirmDynamic(any()) } returns setOf("Force stop")
+        every { getForceStopDialogConfirmDynamic(any()) } returns emptySet()
     }
 
     @After
@@ -236,6 +236,39 @@ class OxygenOSSpecsTest : BaseTest() {
         run.confirmActionResult shouldBe true
         confirm.performedActions shouldBe listOf(ACSNodeInfo.ACTION_CLICK)
         cancel.performedActions shouldBe emptyList()
+    }
+
+    @Test
+    fun `button1 is preferred over the app info force stop button in the same root`() = runTest {
+        every { labels.getForceStopButtonDynamic(any()) } returns setOf("Stoppen")
+        every { labels.getForceStopDialogTitleDynamic(any()) } returns setOf("Stoppen erzwingen?")
+        every { labels.getForceStopDialogCancelDynamic(any()) } returns setOf("Abbrechen")
+        every { colorOSLabels.getForceStopDialogConfirmDynamic(any()) } returns setOf("Anhalten erzwingen")
+        val (appInfoRoot, _) = appInfoScreen(forceStopText = "Stoppen")
+
+        val dialogRoot = settingsRoot()
+        val forceStop = TestACSNodeInfo(
+            text = "Stoppen",
+            className = "android.widget.Button",
+            viewIdResourceName = "com.android.settings:id/middle_button",
+            isClickable = true,
+            bounds = Rect(58, 691, 540, 755),
+        )
+        val confirm = TestACSNodeInfo(
+            text = "Anhalten erzwingen",
+            className = "android.widget.Button",
+            viewIdResourceName = "android:id/button1",
+            isClickable = true,
+            bounds = Rect(580, 1100, 980, 1180),
+        )
+        dialogRoot.addChildren(forceStop, confirm)
+
+        val run = runForceStopPlan(this, appInfoRoot, dialogRoot, createTestPkg())
+
+        run.confirmWindowCheckPassed shouldBe true
+        run.confirmActionResult shouldBe true
+        confirm.performedActions shouldBe listOf(ACSNodeInfo.ACTION_CLICK)
+        forceStop.performedActions shouldBe emptyList()
     }
 
     @Test
