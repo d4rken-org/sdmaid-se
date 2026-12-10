@@ -1,5 +1,6 @@
 package eu.darken.sdmse.appcleaner.core.automation.specs.oneui
 
+import eu.darken.sdmse.appcleaner.core.automation.ClearCacheVerifications
 import eu.darken.sdmse.appcleaner.core.automation.specs.BaseAppCleanerSpecTest
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCache
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
@@ -49,6 +50,7 @@ class OneUIShellRedTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
             romTypeProvider = romTypeProvider,
             inaccessibleCacheProvider = cacheProvider,
         ),
+        verifications = ClearCacheVerifications(),
     )
 
     override fun mockLabelDefaults() {

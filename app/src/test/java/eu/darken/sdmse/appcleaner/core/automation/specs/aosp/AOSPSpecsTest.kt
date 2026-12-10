@@ -8,6 +8,7 @@ import android.util.DisplayMetrics
 import android.view.View
 import android.view.WindowManager
 import android.view.WindowMetrics
+import eu.darken.sdmse.appcleaner.core.automation.ClearCacheVerifications
 import eu.darken.sdmse.appcleaner.core.automation.specs.BaseAppCleanerSpecTest
 import eu.darken.sdmse.appcleaner.core.automation.specs.SettingsStorageDumps
 import eu.darken.sdmse.appcleaner.core.automation.specs.SettingsStorageDumps.findById
@@ -24,6 +25,7 @@ import eu.darken.sdmse.common.BuildWrap
 import eu.darken.sdmse.common.device.RomType
 import eu.darken.sdmse.common.hasApiLevel
 import eu.darken.sdmse.common.pkgs.features.InstallId
+import eu.darken.sdmse.common.pkgs.features.Installed
 import eu.darken.sdmse.common.pkgs.toPkgId
 import eu.darken.sdmse.common.screen.ScreenOps
 import eu.darken.sdmse.common.screen.ipc.NodeFingerprint
@@ -78,6 +80,11 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         coEvery { determineCache(any()) } returns null
     }
 
+    private val verifications = ClearCacheVerifications()
+
+    // Whether the spec recorded this package's clear as verified by a cache drop.
+    private fun Installed.isVerified(): Boolean = verifications.verifiedAmong(listOf(installId)).isNotEmpty()
+
     override fun createLabels(): AOSPLabels = mockk()
 
     override fun createSpec() = AOSPSpecs(
@@ -89,6 +96,7 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         stepper = stepper,
         inputInjector = inputInjector,
         inaccessibleCacheProvider = cacheProvider,
+        verifications = verifications,
     )
 
     override fun mockLabelDefaults() {
@@ -188,9 +196,12 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
 
         testRoot = buildTestTree(acsLog)
 
-        val result = captureAndRunClearCacheAction()
+        val pkg = createTestPkg()
+        val result = captureAndRunClearCacheAction(pkg = pkg)
 
         result shouldBe true
+        // A click the service could see isn't checked against the cache.
+        pkg.isVerified() shouldBe false
         val clearCacheButton = testRoot.crawl().first { it.node.text == "Clear cache" }.node as TestACSNodeInfo
         clearCacheButton.performedActions shouldBe listOf(ACSNodeInfo.ACTION_CLICK)
     }
@@ -299,9 +310,12 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
             """.trimIndent()
         )
 
-        val result = captureAndRunClearCacheAction()
+        val pkg = createTestPkg()
+        val result = captureAndRunClearCacheAction(pkg = pkg)
 
         result shouldBe true
+        // Only the event and the storage page vouched for this press.
+        pkg.isVerified() shouldBe false
         // Quick-try succeeds: 1 RIGHT + 1 CENTER
         verify(exactly = 1) { testHost.service.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_DPAD_RIGHT) }
         verify(exactly = 1) { testHost.service.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_DPAD_CENTER) }
@@ -368,11 +382,14 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
             """.trimIndent()
         )
 
+        val pkg = createTestPkg()
         val abort = shouldThrow<StepAbortException> {
-            captureAndRunClearCacheAction(maxAttempts = 15, rethrowAbort = true)
+            captureAndRunClearCacheAction(pkg = pkg, maxAttempts = 15, rethrowAbort = true)
         }
 
         abort.treatAsSuccess shouldBe true
+        // The Cache row reading 0 is what confirmed it, whatever StorageStats still reports.
+        pkg.isVerified() shouldBe true
         verify(exactly = 0) { testHost.service.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_DPAD_CENTER) }
     }
 
@@ -1827,9 +1844,11 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         }
         testRoot = pixelStoragePage()
 
-        val result = captureAndRunClearCacheAction()
+        val pkg = createTestPkg()
+        val result = captureAndRunClearCacheAction(pkg = pkg)
 
         result shouldBe true
+        pkg.isVerified() shouldBe true
         verify(exactly = 1) { testHost.service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DPAD_CENTER) }
         verify(exactly = 0) { testHost.service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) }
     }
@@ -1910,9 +1929,12 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         }
         testRoot = buttonBandTree()
 
-        val result = captureAndRunClearCacheAction()
+        val pkg = createTestPkg()
+        val result = captureAndRunClearCacheAction(pkg = pkg)
 
         result shouldBe true
+        // A storage page delta doesn't verify the clear.
+        pkg.isVerified() shouldBe false
         verify(exactly = 1) { testHost.service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DPAD_CENTER) }
         coVerify(exactly = 1) { cacheProvider.determineCache(any()) }
     }
@@ -1946,9 +1968,11 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         recordGlobalActions { emitValidationEventAsync() }
         testRoot = pixelStoragePage()
 
-        val result = captureAndRunClearCacheAction()
+        val pkg = createTestPkg()
+        val result = captureAndRunClearCacheAction(pkg = pkg)
 
         result shouldBe true
+        pkg.isVerified() shouldBe true
         // Quick-try and at least blind-sweep-2.
         verify(atLeast = 2) { testHost.service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DPAD_CENTER) }
         verify(exactly = 0) { testHost.service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) }
@@ -2211,9 +2235,11 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         }
         testRoot = pixelStoragePage(cache = "42.93 MB")
 
-        val result = captureAndRunClearCacheAction()
+        val pkg = createTestPkg()
+        val result = captureAndRunClearCacheAction(pkg = pkg)
 
         result shouldBe true
+        pkg.isVerified() shouldBe true
         verify(exactly = 1) { testHost.service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DPAD_CENTER) }
         verify(exactly = 0) { testHost.service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) }
     }
@@ -2405,9 +2431,11 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         recordGlobalActions { page.cache = "0 B" }
         testRoot = page.build()
 
-        val result = captureAndRunClearCacheAction()
+        val pkg = createTestPkg()
+        val result = captureAndRunClearCacheAction(pkg = pkg)
 
         result shouldBe true
+        pkg.isVerified() shouldBe true
         page.scrolledDown shouldBe false
         verify(exactly = 1) { testHost.service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DPAD_CENTER) }
         verify(exactly = 0) { testHost.service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) }
@@ -2592,13 +2620,15 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         val page = LargeStoragePage(cache = "0 B")
         recordGlobalActions { }
         testRoot = page.build()
+        val pkg = createTestPkg()
 
         val abort = shouldThrow<StepAbortException> {
-            captureAndRunClearCacheAction(rethrowAbort = true)
+            captureAndRunClearCacheAction(pkg = pkg, rethrowAbort = true)
         }
 
         abort.treatAsSuccess shouldBe true
         abort.message shouldContain "already empty"
+        pkg.isVerified() shouldBe true
         page.scrolledDown shouldBe false
         verify(exactly = 0) { testHost.service.performGlobalAction(any()) }
     }
@@ -2678,9 +2708,14 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         testRoot = page.build()
         val start = testScheduler.currentTime
 
-        val result = captureAndRunClearCacheAction(attemptDeadline = testScheduler.timeSource.markNow() + 10.5.seconds)
+        val pkg = createTestPkg()
+        val result = captureAndRunClearCacheAction(
+            pkg = pkg,
+            attemptDeadline = testScheduler.timeSource.markNow() + 10.5.seconds,
+        )
 
         result shouldBe true
+        pkg.isVerified() shouldBe true
         // Past the run's 5s, so the deadline did cut the early peek, and the page is back at the top anyway.
         (testScheduler.currentTime - start) shouldBeGreaterThan 5_000L
         page.scrolledDown shouldBe false
@@ -3072,9 +3107,11 @@ class AOSPSpecsTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
             ScreenOpsCodes.ACTION_OK
         }
 
-        val result = captureAndRunClearCacheAction()
+        val pkg = createTestPkg()
+        val result = captureAndRunClearCacheAction(pkg = pkg)
 
         result shouldBe true
+        pkg.isVerified() shouldBe true
         page.actions shouldBe listOf(page.clickOn(BUTTON2_ID))
         verify(exactly = 0) { testHost.service.performGlobalAction(any()) }
     }

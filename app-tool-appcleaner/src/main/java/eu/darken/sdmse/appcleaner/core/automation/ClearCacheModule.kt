@@ -86,6 +86,7 @@ class ClearCacheModule @AssistedInject constructor(
     private val adbManager: AdbManager,
     private val shellTreeFactory: ShellTree.Factory,
     private val oneUIHiddenBarState: OneUIHiddenBarState,
+    private val verifications: ClearCacheVerifications,
 ) : AutomationModule(automationHost) {
 
     private fun getPriotizedSpecGenerators(): List<AppCleanerSpecGenerator> = specGenerators
@@ -116,6 +117,7 @@ class ClearCacheModule @AssistedInject constructor(
     override suspend fun process(task: AutomationTask): AutomationTask.Result {
         task as ClearCacheTask
         oneUIHiddenBarState.startClean()
+        verifications.startClean()
         updateProgressPrimary(eu.darken.sdmse.common.R.string.general_progress_loading)
 
         host.changeOptions {
@@ -167,7 +169,8 @@ class ClearCacheModule @AssistedInject constructor(
 
         return ClearCacheTask.Result(
             successful = result.successful,
-            failed = result.failed
+            failed = result.failed,
+            verified = verifications.verifiedAmong(result.successful),
         )
     }
 

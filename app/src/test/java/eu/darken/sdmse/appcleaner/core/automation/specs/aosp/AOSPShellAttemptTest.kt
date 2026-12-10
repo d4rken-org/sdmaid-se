@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.view.View
+import eu.darken.sdmse.appcleaner.core.automation.ClearCacheVerifications
 import eu.darken.sdmse.appcleaner.core.automation.specs.BaseAppCleanerSpecTest
 import eu.darken.sdmse.appcleaner.core.automation.specs.SettingsStorageDumps
 import eu.darken.sdmse.appcleaner.core.automation.specs.SettingsStorageDumps.findById
@@ -74,6 +75,7 @@ class AOSPShellAttemptTest : BaseAppCleanerSpecTest<AOSPSpecs, AOSPLabels>() {
         stepper = stepper,
         inputInjector = inputInjector,
         inaccessibleCacheProvider = cacheProvider,
+        verifications = ClearCacheVerifications(),
     )
 
     override fun mockLabelDefaults() {
