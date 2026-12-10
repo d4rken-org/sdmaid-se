@@ -11,6 +11,7 @@ import eu.darken.sdmse.automation.core.specs.AutomationExplorer
 import eu.darken.sdmse.automation.core.specs.AutomationSpec
 import eu.darken.sdmse.common.debug.Bugs
 import eu.darken.sdmse.common.device.DeviceDetective
+import eu.darken.sdmse.common.device.RomType
 import eu.darken.sdmse.common.funnel.IPCFunnel
 import eu.darken.sdmse.common.pkgs.features.InstallId
 import eu.darken.sdmse.common.pkgs.features.Installed
@@ -35,6 +36,7 @@ import testhelpers.BaseTest
 import testhelpers.TestACSNodeInfo
 import testhelpers.TestApplication
 import testhelpers.automation.TestAutomationHost
+import testhelpers.mockDataStoreValue
 
 /**
  * Regression coverage for the ColorOS force-stop confirmation dialog, whose positive button
@@ -455,5 +457,53 @@ class ColorOSSpecsTest : BaseTest() {
         run.confirmWindowCheckPassed shouldBe true
         cancel.performedActions shouldBe listOf(ACSNodeInfo.ACTION_CLICK)
         confirm.performedActions shouldBe emptyList()
+    }
+
+    @Test
+    fun `responsibility follows the rom type override`() = runTest {
+        val pkg = createTestPkg()
+
+        every { generalSettings.romTypeDetection } returns mockDataStoreValue(RomType.COLOROS)
+        createSpec().isResponsible(pkg) shouldBe true
+
+        every { generalSettings.romTypeDetection } returns mockDataStoreValue(RomType.REALMEUI)
+        createSpec().isResponsible(pkg) shouldBe true
+
+        every { generalSettings.romTypeDetection } returns mockDataStoreValue(RomType.OXYGENOS)
+        createSpec().isResponsible(pkg) shouldBe false
+
+        every { generalSettings.romTypeDetection } returns mockDataStoreValue(RomType.AOSP)
+        createSpec().isResponsible(pkg) shouldBe false
+    }
+
+    @Test
+    fun `responsibility falls back to device detection when set to auto`() = runTest {
+        val pkg = createTestPkg()
+        every { generalSettings.romTypeDetection } returns mockDataStoreValue(RomType.AUTO)
+
+        every { deviceDetective.getROMType() } returns RomType.COLOROS
+        createSpec().isResponsible(pkg) shouldBe true
+
+        every { deviceDetective.getROMType() } returns RomType.REALMEUI
+        createSpec().isResponsible(pkg) shouldBe true
+
+        every { deviceDetective.getROMType() } returns RomType.OXYGENOS
+        createSpec().isResponsible(pkg) shouldBe false
+
+        every { deviceDetective.getROMType() } returns RomType.AOSP
+        createSpec().isResponsible(pkg) shouldBe false
+    }
+
+    @Test
+    fun `rom type override takes precedence over device detection`() = runTest {
+        val pkg = createTestPkg()
+
+        every { generalSettings.romTypeDetection } returns mockDataStoreValue(RomType.REALMEUI)
+        every { deviceDetective.getROMType() } returns RomType.AOSP
+        createSpec().isResponsible(pkg) shouldBe true
+
+        every { generalSettings.romTypeDetection } returns mockDataStoreValue(RomType.AOSP)
+        every { deviceDetective.getROMType() } returns RomType.REALMEUI
+        createSpec().isResponsible(pkg) shouldBe false
     }
 }
