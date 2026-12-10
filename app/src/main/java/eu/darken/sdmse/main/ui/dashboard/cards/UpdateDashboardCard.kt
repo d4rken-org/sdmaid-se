@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.FileDownload
 import androidx.compose.material.icons.twotone.NewReleases
 import androidx.compose.material.icons.twotone.Visibility
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,7 +27,7 @@ import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.updater.UpdateChecker
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
-import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFilledTonalActionButton
+import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFilledActionButton
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
 
 
@@ -86,7 +87,13 @@ internal fun UpdateDashboardCard(item: UpdateDashboardCardItem) {
                 Text(text = stringResource(CommonR.string.general_dismiss_action))
             }
             Spacer(modifier = Modifier.width(8.dp))
-            DashboardFilledTonalActionButton(onClick = item.onUpdate) {
+            DashboardFilledActionButton(
+                onClick = item.onUpdate,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.tertiaryContainer,
+                ),
+            ) {
                 Icon(
                     imageVector = Icons.TwoTone.FileDownload,
                     contentDescription = null,

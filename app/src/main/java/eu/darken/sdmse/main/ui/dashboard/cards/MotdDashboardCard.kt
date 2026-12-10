@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.GTranslate
 import androidx.compose.material.icons.twotone.Visibility
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +32,7 @@ import eu.darken.sdmse.main.core.motd.Motd
 import eu.darken.sdmse.main.core.motd.MotdState
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardActionIconSpacing
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardCard
-import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFilledTonalActionButton
+import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFilledActionButton
 import eu.darken.sdmse.main.ui.dashboard.cards.common.DashboardFlatActionButton
 
 import java.util.Locale
@@ -82,7 +83,13 @@ internal fun MotdDashboardCard(item: MotdDashboardCardItem) {
             }
             Spacer(modifier = Modifier.weight(1f))
             if (item.state.motd.primaryLink != null) {
-                DashboardFilledTonalActionButton(onClick = item.onPrimary) {
+                DashboardFilledActionButton(
+                    onClick = item.onPrimary,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    ),
+                ) {
                     Icon(
                         imageVector = Icons.TwoTone.Visibility,
                         contentDescription = null,

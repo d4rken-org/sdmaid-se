@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -74,22 +73,6 @@ internal fun DashboardFilledActionButton(
 }
 
 @Composable
-internal fun DashboardFilledTonalActionButton(
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-    enabled: Boolean = true,
-    content: @Composable RowScope.() -> Unit,
-) {
-    FilledTonalButton(
-        modifier = modifier,
-        onClick = onClick,
-        enabled = enabled,
-        contentPadding = DashboardActionButtonPadding,
-        content = content,
-    )
-}
-
-@Composable
 internal fun DashboardOutlinedActionButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
@@ -115,9 +98,6 @@ private fun DashboardActionButtonsPreview() {
         ) {
             DashboardFilledActionButton(onClick = {}) {
                 Text(text = "Filled")
-            }
-            DashboardFilledTonalActionButton(onClick = {}) {
-                Text(text = "Filled tonal")
             }
             DashboardOutlinedActionButton(onClick = {}) {
                 Text(text = "Outlined")
