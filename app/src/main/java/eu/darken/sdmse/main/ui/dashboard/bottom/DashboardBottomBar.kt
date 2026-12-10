@@ -93,8 +93,8 @@ import java.time.Instant
 private val BubbleOvershoot = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
 
 /**
- * The dashboard bottom dock: a primary-coloured bar, the cradled main-action FAB, and — when the
- * latest main-action produced a result — a floating [DashboardHeroCard] above them.
+ * The dashboard bottom dock: a tonal bar, the cradled main-action FAB, and (when the latest
+ * main-action produced a result) a floating [DashboardHeroCard] above them.
  *
  * Each piece is bottom-anchored and animates **independently** so they cascade: on show the bar
  * leads, the FAB grows out of its cradle, then the hero arrives with a playful overshoot; on hide
@@ -249,8 +249,8 @@ internal fun BottomBar(
                 .offset(y = barOffsetY)
                 .height(DASHBOARD_BAR_HEIGHT + navBottom)
                 .then(barFocus),
-            color = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface,
             shape = barShape,
             shadowElevation = 8.dp,
         ) {
@@ -372,6 +372,15 @@ private fun BarContent(
         // and clip the second counter again.
         val infoLineSlot = with(LocalDensity.current) { floor(maxHeight.toPx() / 2f).toDp() }
 
+        // Without a main-action result the slot would otherwise sit empty. Tasks and the not-ready
+        // state are handled by earlier branches of the when below.
+        val readyHint = when {
+            state?.heroSummary != null -> null
+            state?.actionState == BottomBarState.Action.SCAN -> R.string.dashboard_bottombar_ready_scan_hint
+            state?.actionState == BottomBarState.Action.ONECLICK -> R.string.dashboard_bottombar_ready_oneclick_hint
+            else -> null
+        }
+
         when {
             state != null && (state.activeTasks > 0 || state.queuedTasks > 0) -> {
                 val active = pluralStringResource(
@@ -426,6 +435,16 @@ private fun BarContent(
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 2,
                     // Clip would drop an overlong message's tail with nothing to show for it.
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = infoSlot,
+                )
+            }
+
+            readyHint != null -> {
+                Text(
+                    text = stringResource(readyHint),
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = infoSlot,
                 )
@@ -686,6 +705,28 @@ private fun DashboardBottomBarPreviewScan() {
         ) {
             BottomBar(
                 state = previewBottomBarState(BottomBarState.Action.SCAN),
+                isVisible = true,
+                heroVisible = false,
+                onMainAction = {},
+                onSettings = {},
+                onUpgrade = {},
+                onDismissHero = {},
+            )
+        }
+    }
+}
+
+@Preview2
+@Composable
+private fun DashboardBottomBarPreviewOneClick() {
+    PreviewWrapper {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(140.dp),
+        ) {
+            BottomBar(
+                state = previewBottomBarState(BottomBarState.Action.ONECLICK),
                 isVisible = true,
                 heroVisible = false,
                 onMainAction = {},

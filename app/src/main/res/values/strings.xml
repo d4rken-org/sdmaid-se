@@ -54,6 +54,8 @@
     <string name="dashboard_card_config_title">Dashboard cards</string>
     <string name="dashboard_card_config_desc">Configure which cards are shown and their order</string>
     <string name="dashboard_card_config_header_title">Drag to reorder, toggle to show/hide</string>
+    <string name="dashboard_bottombar_ready_scan_hint">Ready to scan</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">Ready for one-tap cleanup</string>
 
     <string name="debug_debuglog_file_label">Recorded log file</string>
     <string name="debug_debuglog_recording_progress">Recording debug log</string>
