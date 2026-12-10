@@ -252,16 +252,11 @@ private fun AppJunkPageHeaderCard(
 
             Spacer(Modifier.height(12.dp))
             FilledTonalButton(onClick = onShowSettings) {
-                Icon(
-                    imageVector = Icons.TwoTone.Settings,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.size(8.dp))
+                Icon(Icons.TwoTone.Settings, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
                 Text(stringResource(CommonR.string.appcontrol_systemsettings_open_title))
             }
 
-            Spacer(Modifier.height(16.dp))
             SdmWholeScopeActions(
                 enabled = wholeScopeActionsEnabled,
                 onExclude = onExcludeJunk,
