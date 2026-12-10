@@ -168,9 +168,13 @@ class OxygenOSSpecs @Inject constructor(
                     true -> cancelLbl
                     false -> okLbl + confirmLbl
                 }
-                // The dialog title can carry the same verb as the confirm button, so prefer an
-                // actual button; COUI's own button classes are covered by the isClickable pass.
-                val candidate = nodes.firstOrNull { it.isClickyButton() && it.textMatchesAny(labels) }
+                // The labels include App info's own Force stop text, so prefer the dialog's positive
+                // button, then an actual button (the title can carry the same verb; COUI's own button
+                // classes are covered by the isClickable pass), only then a non-title text match.
+                val candidate = nodes.firstOrNull {
+                    it.isClickable && it.idMatches(DIALOG_CONFIRM_BUTTON_ID) && it.textMatchesAny(labels)
+                }
+                    ?: nodes.firstOrNull { it.isClickyButton() && it.textMatchesAny(labels) }
                     ?: nodes.firstOrNull { it.isClickable && it.textMatchesAny(labels) }
                     ?: nodes.firstOrNull { it.textMatchesAny(labels) && !it.textMatchesAny(titleLbl) }
                     ?: return@action false
