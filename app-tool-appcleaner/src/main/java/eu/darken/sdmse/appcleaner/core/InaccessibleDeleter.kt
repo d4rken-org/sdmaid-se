@@ -2,6 +2,7 @@ package eu.darken.sdmse.appcleaner.core
 
 import eu.darken.sdmse.appcleaner.R
 import eu.darken.sdmse.appcleaner.core.automation.ClearCacheTask
+import eu.darken.sdmse.appcleaner.core.automation.ClearCacheVerifications
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCache
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
 import eu.darken.sdmse.automation.core.AutomationSubmitter
@@ -18,6 +19,7 @@ import eu.darken.sdmse.common.ca.CaString
 import eu.darken.sdmse.common.ca.toCaString
 import eu.darken.sdmse.common.coroutine.DispatcherProvider
 import eu.darken.sdmse.common.datastore.value
+import eu.darken.sdmse.common.debug.Bugs
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.ERROR
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.INFO
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.VERBOSE
@@ -72,6 +74,7 @@ class InaccessibleDeleter @Inject constructor(
     @SetupBinding(SetupModule.Type.AUTOMATION) private val automationSetupModule: SetupModule,
     private val noSettingsDetector: NoSettingsDetector,
     private val forceStopGuard: ForceStopGuard,
+    private val verifications: ClearCacheVerifications,
 ) : Progress.Host, Progress.Client {
 
     private val progressPub = MutableStateFlow<Progress.Data?>(
@@ -162,6 +165,10 @@ class InaccessibleDeleter @Inject constructor(
         // The trim can credit a limited target with a success, but a per-app clear was never
         // attempted for it, so it must not be able to report a failure either.
         val limitedIds = targets.filter { it.isExclusionLimited }.map { it.identifier }.toSet()
+        // Only a "Clear cache" press can be refuted by what the observation sees afterwards. ADB trim
+        // successes were already confirmed by a size change, so they are never reclassified, and neither
+        // are presses the spec verified by a drop of the cache bytes or of Settings' Cache row.
+        val acsSuccesses = mutableSetOf<InstallId>()
 
         if (willTrim) {
             val adbResult = trimCachesWithAdb(targets)
@@ -260,6 +267,7 @@ class InaccessibleDeleter @Inject constructor(
                     ClearCacheTask.Result(
                         successful = successLive,
                         failed = failedLive,
+                        verified = verifications.verifiedAmong(successLive),
                     )
                 } catch (e: AutomationUnavailableException) {
                     // Not necessarily "nothing ran": the accessibility service can die mid-run, so
@@ -273,6 +281,7 @@ class InaccessibleDeleter @Inject constructor(
                     ClearCacheTask.Result(
                         successful = successLive,
                         failed = failedLive,
+                        verified = verifications.verifiedAmong(successLive),
                     )
                 } catch (e: Exception) {
                     // Any other terminal automation failure: a compatibility give-up, a locked
@@ -288,6 +297,8 @@ class InaccessibleDeleter @Inject constructor(
 
                 successTargets.addAll(result.successful)
                 failedTargets.putAll(result.failed)
+                // A dry run reports presses it never sent, so nothing it reports can be refuted.
+                if (!Bugs.isDryRun) acsSuccesses.addAll(result.successful.filter { it !in result.verified })
             }
         } else if (useAutomation && remainingTargets.isNotEmpty()) {
             log(TAG, WARN) { "No ACS consent, skipping the accessibility stage for ${remainingTargets.size} targets" }
@@ -309,8 +320,8 @@ class InaccessibleDeleter @Inject constructor(
             successTargets.contains(it.identifier) && !zeroCacheSkips.contains(it.identifier)
         }
         if (observationTargets.isNotEmpty()) {
-            try {
-                freedBytes.putAll(observeFreedBytes(observationTargets, baselines))
+            val observation = try {
+                observeFreedBytes(observationTargets, baselines)
             } catch (e: Exception) {
                 // This suspends for up to ACS_SETTLE_TIMEOUT, so a cancel landing inside it is not
                 // unlikely. Without this the caller would receive no result at all and would keep
@@ -318,6 +329,17 @@ class InaccessibleDeleter @Inject constructor(
                 log(TAG, WARN) { "Freed-byte observation failed, forwarding what was cleared: ${e.asLog()}" }
                 onPartialResult(buildResult(successTargets, failedTargets, freedBytes, skippedNoConsent))
                 throw e
+            }
+            freedBytes.putAll(observation.freedBytes)
+
+            // A press that freed nothing is not a cleared cache. Counting it as one drops the cache
+            // from the results only for the next scan to list it again at the same size.
+            observation.unfreed.filter { it in acsSuccesses }.forEach { id ->
+                log(TAG, WARN) { "Clear cache was pressed, but nothing was freed, marking failed: $id" }
+                successTargets.removeAll { it == id }
+                failedTargets[id] = CacheClearUnconfirmedException(
+                    "Cache size of $id did not drop below ${baselines[id]} after clearing."
+                )
             }
         }
 
@@ -327,13 +349,19 @@ class InaccessibleDeleter @Inject constructor(
     /**
      * Measures how many bytes each cleared target actually gave up. "Cache cleared" is what a
      * backend reports, not what StorageStatsManager confirms: an app can report a successful clear
-     * and still hold every byte, and a real clear needs a moment for the numbers to catch up. The
-     * outcome is a number only, no target is reclassified based on what is observed here.
+     * and still hold every byte, and a real clear needs a moment for the numbers to catch up.
+     *
+     * Also answers the targets that were measured and gave up nothing: every read succeeded, and
+     * the smallest one never went below a non-zero pre-clear size. That holds however the poll
+     * ended for them (pinned give-up or the shared timeout), so the caller can reclassify such an
+     * accessibility success as a failure. A failed read never counts as unfreed. The caller exempts
+     * clears the spec already verified: StorageStats can keep the old size long after Settings'
+     * Cache row showed the drop.
      */
     private suspend fun observeFreedBytes(
         targets: Collection<AppJunk>,
         baselines: Map<InstallId, Long>,
-    ): Map<InstallId, Long> {
+    ): FreedObservation {
         log(TAG) { "Observing freed bytes for ${targets.size} targets" }
         // The automation stage is over by now and SD Maid is back in the foreground, so leaving the
         // "preparing automation" label up would describe a step that already finished.
@@ -423,7 +451,8 @@ class InaccessibleDeleter @Inject constructor(
         // Hand the next phase a spinner rather than our finished ring.
         updateProgressCount(Progress.Count.Indeterminate())
 
-        return targets.associate { junk ->
+        val unfreed = mutableSetOf<InstallId>()
+        val freedBytes = targets.associate { junk ->
             val id = junk.identifier
             val baseline = baselines[id] ?: junk.inaccessibleCache!!.totalSize
             val min = minObserved[id]
@@ -441,11 +470,18 @@ class InaccessibleDeleter @Inject constructor(
                 else -> {
                     val freed = (baseline - min).coerceAtLeast(0L)
                     log(TAG) { "Freed $freed of $baseline bytes (smallest observed: $min) for $id" }
+                    if (freed == 0L && baseline > 0L) unfreed.add(id)
                     id to freed
                 }
             }
         }
+        return FreedObservation(freedBytes = freedBytes, unfreed = unfreed)
     }
+
+    private data class FreedObservation(
+        val freedBytes: Map<InstallId, Long>,
+        val unfreed: Set<InstallId>,
+    )
 
     /**
      * Snapshots the accumulated per-app outcomes. Also cleans up contradictory bookkeeping: an app

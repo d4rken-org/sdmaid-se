@@ -1,6 +1,7 @@
 package eu.darken.sdmse.appcleaner.core
 
 import eu.darken.sdmse.appcleaner.core.automation.ClearCacheTask
+import eu.darken.sdmse.appcleaner.core.automation.ClearCacheVerifications
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCache
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
 import eu.darken.sdmse.automation.core.AutomationSubmitter
@@ -57,7 +58,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 import testhelpers.mockDataStoreValue
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 
 class InaccessibleDeleterTest : BaseTest() {
 
@@ -75,6 +76,8 @@ class InaccessibleDeleterTest : BaseTest() {
     @MockK(name = "automation") lateinit var automationSetupModule: SetupModule
     @MockK lateinit var noSettingsDetector: NoSettingsDetector
     @MockK lateinit var forceStopGuard: ForceStopGuard
+
+    private val verifications = ClearCacheVerifications()
 
     private lateinit var deleter: InaccessibleDeleter
 
@@ -113,6 +116,7 @@ class InaccessibleDeleterTest : BaseTest() {
             automationSetupModule = automationSetupModule,
             noSettingsDetector = noSettingsDetector,
             forceStopGuard = forceStopGuard,
+            verifications = verifications,
         )
     }
 
@@ -134,7 +138,8 @@ class InaccessibleDeleterTest : BaseTest() {
      * is part of the contract, not decoration.
      */
     private fun collectLogs(): List<String> {
-        val lines = Collections.synchronizedList(mutableListOf<String>())
+        // A logging thread another test class left behind can still write while a test iterates.
+        val lines = CopyOnWriteArrayList<String>()
         val logger = object : Logging.Logger {
             override fun log(
                 priority: Logging.Priority,
@@ -660,7 +665,8 @@ class InaccessibleDeleterTest : BaseTest() {
         val snapshot = createSnapshot(junkNoSettings, junkNormal)
 
         coEvery { inaccessibleCacheProvider.determineCache(junkNoSettings.pkg) } returns nonZeroCache(junkNoSettings)
-        coEvery { inaccessibleCacheProvider.determineCache(junkNormal.pkg) } returns nonZeroCache(junkNormal)
+        // Pre-ACS re-query, then the clear shows up.
+        scriptCacheSizes(junkNormal to listOf(200000L, 0L))
         coEvery { noSettingsDetector.getUnreachableReason(junkNoSettings.pkg) } returns NoSettingsDetector.Reason.NO_SETTINGS_PAGE
         coEvery { noSettingsDetector.getUnreachableReason(junkNormal.pkg) } returns null
         every { settings.forceStopBeforeClearing } returns mockDataStoreValue(false)
@@ -794,7 +800,7 @@ class InaccessibleDeleterTest : BaseTest() {
         val snapshot = createSnapshot(junk)
 
         enableAutomationForceStop()
-        coEvery { inaccessibleCacheProvider.determineCache(junk.pkg) } returns nonZeroCache(junk)
+        scriptCacheSizes(junk to listOf(100000L, 0L))
 
         coEvery { automationManager.submit(match { it is ForceStopAutomationTask }) } throws RuntimeException("force-stop boom")
         coEvery { automationManager.submit(match { it is ClearCacheTask }) } returns ClearCacheTask.Result(
@@ -820,7 +826,7 @@ class InaccessibleDeleterTest : BaseTest() {
         val snapshot = createSnapshot(junk)
 
         enableAutomationForceStop()
-        coEvery { inaccessibleCacheProvider.determineCache(junk.pkg) } returns nonZeroCache(junk)
+        scriptCacheSizes(junk to listOf(100000L, 0L))
 
         // Simulates retry-exhaustion: the automation processor's own job is cancelled, surfacing as a
         // plain CancellationException while OUR coroutine scope is still active. Must be treated as a
@@ -918,7 +924,7 @@ class InaccessibleDeleterTest : BaseTest() {
 
         enableAutomationForceStop()
         coEvery { forceStopGuard.protectedPkgs() } returns null
-        coEvery { inaccessibleCacheProvider.determineCache(junk.pkg) } returns nonZeroCache(junk)
+        scriptCacheSizes(junk to listOf(100000L, 0L))
         coEvery { automationManager.submit(match { it is ClearCacheTask }) } returns ClearCacheTask.Result(
             successful = setOf(junk.identifier),
             failed = emptyMap(),
@@ -944,8 +950,10 @@ class InaccessibleDeleterTest : BaseTest() {
 
         enableAutomationForceStop()
         coEvery { forceStopGuard.protectedPkgs() } returns setOf(keyboard.identifier.pkgId, reader.identifier.pkgId)
-        coEvery { inaccessibleCacheProvider.determineCache(keyboard.pkg) } returns nonZeroCache(keyboard)
-        coEvery { inaccessibleCacheProvider.determineCache(reader.pkg) } returns nonZeroCache(reader)
+        scriptCacheSizes(
+            keyboard to listOf(100000L, 0L),
+            reader to listOf(80000L, 0L),
+        )
         coEvery { automationManager.submit(match { it is ClearCacheTask }) } returns ClearCacheTask.Result(
             successful = setOf(keyboard.identifier, reader.identifier),
             failed = emptyMap(),
@@ -967,7 +975,8 @@ class InaccessibleDeleterTest : BaseTest() {
     // ─────────────────────────── freed-byte measurement ───────────────────────────
     // A backend reporting "cache cleared" is a claim, not a measurement: the app in the report
     // that started this said success three runs in a row and never gave up a single byte. These
-    // cover what the settle poll reports, and that it never reclassifies anything.
+    // cover what the settle poll reports, and that an accessibility "success" which freed nothing
+    // is reclassified as a failure while every other outcome stays as the backend reported it.
 
     /**
      * Feeds `determineCache` a per-package script of sizes, one entry per read. The last entry
@@ -1003,7 +1012,7 @@ class InaccessibleDeleterTest : BaseTest() {
     }
 
     @Test
-    fun `freed bytes are measured per app, an app that kept its cache reports zero`() = runTest {
+    fun `freed bytes are measured per app, an app that kept its cache is not a success`() = runTest {
         val dropped = createAppJunk("com.example.dropped", cacheSize = 100000)
         val stubborn = createAppJunk("com.example.stubborn", cacheSize = 200000)
         val snapshot = createSnapshot(dropped, stubborn)
@@ -1023,11 +1032,75 @@ class InaccessibleDeleterTest : BaseTest() {
         )
 
         result.freedBytes[dropped.identifier] shouldBe 100000L
-        result.freedBytes[stubborn.identifier] shouldBe 0L
-        // Number-only: an app that gave up nothing is still a success and gains no error.
         result.succesful shouldContain dropped.identifier
-        result.succesful shouldContain stubborn.identifier
-        result.failed.shouldBeEmpty()
+        result.failed shouldNotContainKey dropped.identifier
+        // The press "succeeded", but Android still reports every byte: the next scan would list it again.
+        result.succesful shouldNotContain stubborn.identifier
+        result.failed[stubborn.identifier].shouldBeInstanceOf<CacheClearUnconfirmedException>()
+        result.freedBytes shouldNotContainKey stubborn.identifier
+    }
+
+    @Test
+    fun `a clear the spec verified stays a success even if the cache size never drops`() = runTest {
+        // StorageStats can keep the old size long after Settings' Cache row showed the clear.
+        val verified = createAppJunk("com.example.verified", cacheSize = 100000)
+        val unverified = createAppJunk("com.example.unverified", cacheSize = 200000)
+        val snapshot = createSnapshot(verified, unverified)
+
+        scriptCacheSizes(
+            verified to listOf(100000L),
+            unverified to listOf(200000L),
+        )
+        every { settings.forceStopBeforeClearing } returns mockDataStoreValue(false)
+        coEvery { automationManager.submit(match { it is ClearCacheTask }) } returns ClearCacheTask.Result(
+            successful = setOf(verified.identifier, unverified.identifier),
+            failed = emptyMap(),
+            verified = setOf(verified.identifier),
+        )
+
+        val result = deleter.deleteInaccessible(
+            snapshot = snapshot,
+            targetPkgs = null,
+            useAutomation = true,
+            isBackground = false,
+        )
+
+        result.succesful shouldContain verified.identifier
+        result.failed shouldNotContainKey verified.identifier
+        result.freedBytes[verified.identifier] shouldBe 0L
+        result.succesful shouldNotContain unverified.identifier
+        result.failed[unverified.identifier].shouldBeInstanceOf<CacheClearUnconfirmedException>()
+    }
+
+    @Test
+    fun `a verified clear stays a success when the user cancels the automation afterwards`() = runTest {
+        val verified = createAppJunk("com.example.verified", cacheSize = 100000)
+        val unverified = createAppJunk("com.example.unverified", cacheSize = 200000)
+        val snapshot = createSnapshot(verified, unverified)
+
+        scriptCacheSizes(
+            verified to listOf(100000L),
+            unverified to listOf(200000L),
+        )
+        every { settings.forceStopBeforeClearing } returns mockDataStoreValue(false)
+        coEvery { automationManager.submit(match { it is ClearCacheTask }) } answers {
+            val task = firstArg<ClearCacheTask>()
+            verifications.markVerified(verified.identifier)
+            task.onSuccess(verified.identifier)
+            task.onSuccess(unverified.identifier)
+            throw UserCancelledAutomationException()
+        }
+
+        val result = deleter.deleteInaccessible(
+            snapshot = snapshot,
+            targetPkgs = null,
+            useAutomation = true,
+            isBackground = false,
+        )
+
+        result.succesful shouldContain verified.identifier
+        result.failed shouldNotContainKey verified.identifier
+        result.failed[unverified.identifier].shouldBeInstanceOf<CacheClearUnconfirmedException>()
     }
 
     @Test
@@ -1055,7 +1128,7 @@ class InaccessibleDeleterTest : BaseTest() {
     }
 
     @Test
-    fun `a cache still at its pre-clear size is dropped from the poll before the budget expires`() = runTest {
+    fun `a cache still at its pre-clear size is dropped from the poll early and marked failed`() = runTest {
         // Two identical reads are not proof of a settled number while the size still equals what it
         // was before the clear: StorageStatsManager lags, so both can be the same stale value.
         // Accepting that would report 0 freed for a cache that did clear. A number that has never
@@ -1081,9 +1154,9 @@ class InaccessibleDeleterTest : BaseTest() {
         (currentTime - startedAt) shouldBeLessThan 4_000L
         logs.any { it.contains("Still at pre-clear size 100000") } shouldBe true
         logs.any { it.contains("Freed-byte observation timed out") } shouldBe false
-        result.freedBytes[junk.identifier] shouldBe 0L
-        result.succesful shouldContain junk.identifier
-        result.failed.shouldBeEmpty()
+        result.succesful shouldNotContain junk.identifier
+        result.failed[junk.identifier].shouldBeInstanceOf<CacheClearUnconfirmedException>()
+        result.freedBytes shouldNotContainKey junk.identifier
     }
 
     @Test
@@ -1108,9 +1181,159 @@ class InaccessibleDeleterTest : BaseTest() {
             isBackground = false,
         )
 
-        result.freedBytes[pinned.identifier] shouldBe 0L
         result.freedBytes[walking.identifier] shouldBe 100000L
+        result.succesful shouldContain walking.identifier
+        result.failed shouldNotContainKey walking.identifier
+        result.failed[pinned.identifier].shouldBeInstanceOf<CacheClearUnconfirmedException>()
+    }
+
+    @Test
+    fun `a cache still at its pre-clear size when the shared budget runs out is marked failed`() = runTest {
+        // All pending targets share one budget, so on a slow or large batch a target can run out of
+        // time after only two or three reads, long before the pinned give-up. Nothing freed is still
+        // nothing freed.
+        val junk = createAppJunk("com.example.slow", cacheSize = 100000)
+        val snapshot = createSnapshot(junk)
+
+        acsClears(junk)
+        var reads = 0
+        coEvery { inaccessibleCacheProvider.determineCache(junk.pkg) } coAnswers {
+            // Slow enough that the budget expires before the pinned give-up's six reads.
+            delay(1200)
+            reads++
+            InaccessibleCache(
+                identifier = junk.identifier,
+                isSystemApp = false,
+                itemCount = 1,
+                totalSize = 100000L,
+                publicSize = 0L,
+                theoreticalPaths = emptySet(),
+            )
+        }
+
+        val logs = collectLogs()
+        val result = deleter.deleteInaccessible(
+            snapshot = snapshot,
+            targetPkgs = null,
+            useAutomation = true,
+            isBackground = false,
+        )
+
+        logs.any { it.contains("Freed-byte observation timed out") } shouldBe true
+        logs.any { it.contains("giving up on") } shouldBe false
+        // The pre-ACS re-query, then only two or three completed observation reads.
+        (reads - 1 in 2..3) shouldBe true
+        result.succesful shouldNotContain junk.identifier
+        result.failed[junk.identifier].shouldBeInstanceOf<CacheClearUnconfirmedException>()
+        result.freedBytes shouldNotContainKey junk.identifier
+    }
+
+    @Test
+    fun `a cache that grew after clearing is marked failed`() = runTest {
+        val junk = createAppJunk("com.example.growing", cacheSize = 258048)
+        val snapshot = createSnapshot(junk)
+
+        scriptCacheSizes(junk to listOf(258048L, 262144L))
+        acsClears(junk)
+
+        val result = deleter.deleteInaccessible(
+            snapshot = snapshot,
+            targetPkgs = null,
+            useAutomation = true,
+            isBackground = false,
+        )
+
+        result.succesful shouldNotContain junk.identifier
+        result.failed[junk.identifier].shouldBeInstanceOf<CacheClearUnconfirmedException>()
+        result.freedBytes shouldNotContainKey junk.identifier
+    }
+
+    @Test
+    fun `a partially freed cache stays a success`() = runTest {
+        val junk = createAppJunk("com.example.partial", cacheSize = 100000)
+        val snapshot = createSnapshot(junk)
+
+        scriptCacheSizes(junk to listOf(100000L, 40000L))
+        acsClears(junk)
+
+        val result = deleter.deleteInaccessible(
+            snapshot = snapshot,
+            targetPkgs = null,
+            useAutomation = true,
+            isBackground = false,
+        )
+
+        result.succesful shouldContain junk.identifier
         result.failed.shouldBeEmpty()
+        result.freedBytes[junk.identifier] shouldBe 60000L
+    }
+
+    @Test
+    fun `a read failing after pre-clear reads stays a success with the pre-clear size`() = runTest {
+        // Unmeasurable is not the same as unfreed: the read that would have shown the drop failed.
+        val junk = createAppJunk("com.example.lostread", cacheSize = 100000)
+        val snapshot = createSnapshot(junk)
+
+        scriptCacheSizes(junk to listOf(100000L, 100000L, null))
+        acsClears(junk)
+
+        val result = deleter.deleteInaccessible(
+            snapshot = snapshot,
+            targetPkgs = null,
+            useAutomation = true,
+            isBackground = false,
+        )
+
+        result.succesful shouldContain junk.identifier
+        result.failed.shouldBeEmpty()
+        result.freedBytes[junk.identifier] shouldBe 100000L
+    }
+
+    @Test
+    fun `an ADB trim success is never reclassified, even when nothing was freed`() = runTest {
+        // The trim counts any size change as success, growth included. Only an accessibility press
+        // is checked against the observation.
+        val junk = createAppJunk("com.example.adbgrew", cacheSize = 100000)
+        val snapshot = createSnapshot(junk)
+
+        every { adbManager.useAdb } returns flowOf(true)
+        coEvery { pkgOps.trimCaches(any(), any(), any()) } returns Unit
+        scriptCacheSizes(junk to listOf(120000L))
+
+        val result = deleter.deleteInaccessible(
+            snapshot = snapshot,
+            targetPkgs = null,
+            useAutomation = true,
+            isBackground = false,
+        )
+
+        result.succesful shouldContain junk.identifier
+        result.failed.shouldBeEmpty()
+        result.freedBytes[junk.identifier] shouldBe 0L
+        coVerify(exactly = 0) { automationManager.submit(any()) }
+    }
+
+    @Test
+    fun `an accessibility success that freed nothing replaces an earlier ADB failure`() = runTest {
+        val junk = createAppJunk("com.example.adbthenacs", cacheSize = 100000)
+        val snapshot = createSnapshot(junk)
+
+        every { adbManager.useAdb } returns flowOf(true)
+        coEvery { pkgOps.trimCaches(any(), any(), any()) } throws RuntimeException("trimCaches failed")
+        scriptCacheSizes(junk to listOf(100000L))
+        acsClears(junk)
+
+        val result = deleter.deleteInaccessible(
+            snapshot = snapshot,
+            targetPkgs = null,
+            useAutomation = true,
+            isBackground = false,
+        )
+
+        coVerify(exactly = 1) { automationManager.submit(match { it is ClearCacheTask }) }
+        result.succesful shouldNotContain junk.identifier
+        result.failed[junk.identifier].shouldBeInstanceOf<CacheClearUnconfirmedException>()
+        result.freedBytes shouldNotContainKey junk.identifier
     }
 
     @Test
@@ -1323,6 +1546,7 @@ class InaccessibleDeleterTest : BaseTest() {
         )
 
         result.succesful shouldContain junk.identifier
+        result.failed.shouldBeEmpty()
         // No entry means the caller falls back to the scan-time size, i.e. unchanged behaviour.
         result.freedBytes shouldNotContainKey junk.identifier
         // Only the pre-ACS re-query, no observation reads on top of it.

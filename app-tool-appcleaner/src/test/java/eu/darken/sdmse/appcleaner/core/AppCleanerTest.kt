@@ -1150,6 +1150,76 @@ class AppCleanerTest : BaseTest() {
     }
 
     @Test
+    fun `a clear that freed nothing keeps the app listed with its cache and the error`() = runTest2 {
+        val id = installId("com.example.mixed")
+        val junk = previewAppJunk(
+            pkg = previewInstalled(pkgName = "com.example.mixed", label = "com.example.mixed"),
+            expendables = previewExpendables(),
+            inaccessibleCache = previewInaccessibleCache(pkgName = "com.example.mixed"),
+        )
+        val deleter = mockk<InaccessibleDeleter>(relaxUnitFun = true).apply {
+            every { progress } returns MutableStateFlow<Progress.Data?>(null)
+            every { updateProgress(any()) } just Runs
+            coEvery { deleteInaccessible(any(), any(), any(), any(), any()) } returns InaccessibleDeleter.InaccDelResult(
+                succesful = emptySet(),
+                failed = mapOf(id to CacheClearUnconfirmedException("still at its pre-clear size")),
+            )
+        }
+        val setup = setupCleaner(scanResults = listOf(junk))
+        val rebuilt = rebuildWithDeleter(setup, deleter, filterFactories = setOf(deletingFilterFactory()))
+
+        rebuilt.cleaner.submit(AppCleanerScanTask())
+        val expendableSize = previewExpendables().values.flatten().sumOf { it.expectedGain }
+        val result = rebuilt.cleaner.submit(AppCleanerProcessingTask())
+
+        result.shouldBeInstanceOf<AppCleanerProcessingTask.Success>()
+        // The files deleted directly are gone and counted, the unconfirmed cache is not.
+        result.affectedSpace shouldBe expendableSize
+
+        val after = rebuilt.cleaner.state.first().data!!.junks.single()
+        after.expendables.orEmpty().values.flatten().shouldBe(emptyList())
+        after.inaccessibleCache!!.totalSize shouldBe
+            previewInaccessibleCache(pkgName = "com.example.mixed").totalSize - expendableSize
+        after.acsError.shouldBeInstanceOf<CacheClearUnconfirmedException>()
+        // A later run may still succeed, so the app must stay actionable.
+        after.isUnclearable shouldBe false
+    }
+
+    @Test
+    fun `a later run that clears the cache drops the unconfirmed error`() = runTest2 {
+        val id = installId("com.example.retry")
+        val junk = previewAppJunk(
+            pkg = previewInstalled(pkgName = "com.example.retry", label = "com.example.retry"),
+            // Untouched by an inaccessible-only run, so the junk is still listed after its cache is gone.
+            expendables = mapOf(ThumbnailsFilter::class to listOf(thumbnailMatch(LocalPath.build("thumbs", "a.png")))),
+            inaccessibleCache = previewInaccessibleCache(pkgName = "com.example.retry"),
+        )
+        val deleter = mockk<InaccessibleDeleter>(relaxUnitFun = true).apply {
+            every { progress } returns MutableStateFlow<Progress.Data?>(null)
+            every { updateProgress(any()) } just Runs
+            coEvery { deleteInaccessible(any(), any(), any(), any(), any()) } returnsMany listOf(
+                InaccessibleDeleter.InaccDelResult(
+                    succesful = emptySet(),
+                    failed = mapOf(id to CacheClearUnconfirmedException("still at its pre-clear size")),
+                ),
+                InaccessibleDeleter.InaccDelResult(succesful = setOf(id), failed = emptyMap()),
+            )
+        }
+        val rebuilt = rebuildWithDeleter(setupCleaner(scanResults = listOf(junk)), deleter)
+
+        rebuilt.cleaner.submit(AppCleanerScanTask())
+        rebuilt.cleaner.submit(AppCleanerProcessingTask(onlyInaccessible = true))
+        rebuilt.cleaner.state.first().data!!.junks.single().acsError
+            .shouldBeInstanceOf<CacheClearUnconfirmedException>()
+
+        rebuilt.cleaner.submit(AppCleanerProcessingTask(onlyInaccessible = true))
+
+        val after = rebuilt.cleaner.state.first().data!!.junks.single()
+        after.inaccessibleCache shouldBe null
+        after.acsError shouldBe null
+    }
+
+    @Test
     fun `ProcessingTask with includeInaccessible false leaves the cache uncounted`() = runTest2 {
         val junk = inaccJunk("com.example.skip", itemCount = 12, theoreticalPaths = emptySet())
         // includeInaccessible=false never invokes the deleter, so setupCleaner's erroring provider is fine.

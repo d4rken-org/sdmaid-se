@@ -1,5 +1,6 @@
 package eu.darken.sdmse.appcleaner.core.automation.specs.oneui
 
+import eu.darken.sdmse.appcleaner.core.automation.ClearCacheVerifications
 import eu.darken.sdmse.appcleaner.core.automation.specs.BaseAppCleanerSpecTest
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCache
 import eu.darken.sdmse.appcleaner.core.scanner.InaccessibleCacheProvider
@@ -10,6 +11,7 @@ import eu.darken.sdmse.automation.core.errors.StepAbortException
 import eu.darken.sdmse.common.device.RomType
 import eu.darken.sdmse.common.device.RomTypeProvider
 import eu.darken.sdmse.common.pkgs.features.InstallId
+import eu.darken.sdmse.common.pkgs.features.Installed
 import eu.darken.sdmse.common.pkgs.toPkgId
 import eu.darken.sdmse.common.screen.ScreenOps
 import eu.darken.sdmse.common.screen.ipc.NodeFingerprint
@@ -40,6 +42,9 @@ class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
     }
 
     private val hiddenBarState = OneUIHiddenBarState()
+    private val verifications = ClearCacheVerifications()
+
+    private fun Installed.isVerified(): Boolean = verifications.verifiedAmong(listOf(installId)).isNotEmpty()
 
     // The walk's own eligibility check: a call shows that the walk was consulted.
     private val walkRomTypeProvider = mockk<RomTypeProvider>().apply { coEvery { getRomType() } returns RomType.AUTO }
@@ -59,6 +64,7 @@ class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
             romTypeProvider = walkRomTypeProvider,
             inaccessibleCacheProvider = cacheProvider,
         ),
+        verifications = verifications,
     )
 
     override fun mockLabelDefaults() {
@@ -239,10 +245,12 @@ class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
             ScreenOpsCodes.ACTION_OK
         }
 
-        val result = captureAndRunClearCacheAction()
+        val pkg = createTestPkg()
+        val result = captureAndRunClearCacheAction(pkg = pkg)
 
         result shouldBe true
         shell.actions shouldBe listOf(buttonClick)
+        pkg.isVerified() shouldBe true
     }
 
     @Test
@@ -251,12 +259,14 @@ class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
         coEvery { cacheProvider.determineCache(any()) } returns cacheOf(50_000L)
         testRoot = buildTestTree(acsPageWithoutButton)
         val shell = installShellTree { ScreenOpsCodes.ACTION_OK }
+        val pkg = createTestPkg()
 
-        val result = captureAndRunClearCacheAction(maxAttempts = 10)
+        val result = captureAndRunClearCacheAction(pkg = pkg, maxAttempts = 10)
 
         result shouldBe false
         shell.actions shouldBe listOf(buttonClick)
         verify(exactly = 1) { shell.session.snapshotActiveWindow(any()) }
+        pkg.isVerified() shouldBe false
     }
 
     @Test
@@ -265,9 +275,12 @@ class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
         coEvery { cacheProvider.determineCache(any()) } returns cacheOf(50_000L)
         testRoot = buildTestTree(acsPageWithoutButton)
         installShellTree { ScreenOpsCodes.ACTION_OK }
+        val pkg = createTestPkg()
 
-        captureAndRunClearCacheAction(maxAttempts = 10) shouldBe false
+        captureAndRunClearCacheAction(pkg = pkg, maxAttempts = 10) shouldBe false
         coVerify(atLeast = 1) { walkRomTypeProvider.getRomType() }
+        // The walk was consulted, but no press of it verified a clear.
+        pkg.isVerified() shouldBe false
     }
 
     @Test
@@ -350,9 +363,12 @@ class OneUISpecsTest : BaseAppCleanerSpecTest<OneUISpecs, OneUILabels>() {
             """.trimIndent()
         )
 
-        val result = captureAndRunClearCacheAction()
+        val pkg = createTestPkg()
+        val result = captureAndRunClearCacheAction(pkg = pkg)
 
         result shouldBe true
+        // Nothing checked the cache after this click.
+        pkg.isVerified() shouldBe false
         val button = testRoot.crawl().first { it.node.text == "Clear cache" }.node as TestACSNodeInfo
         button.performedActions shouldBe listOf(ACSNodeInfo.ACTION_CLICK)
         coVerify(exactly = 0) { screenOps.openSession() }

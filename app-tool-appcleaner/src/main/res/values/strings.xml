@@ -99,6 +99,8 @@
     <string name="appcleaner_progress_determining_inaccessible_caches">Determining inaccessible caches</string>
     <string name="appcleaner_automation_error_locked_appcache_title">Clear cache unavailable</string>
     <string name="appcleaner_automation_error_locked_appcache_body">The system has disabled the "Clear cache" button for this app. Exclude it to speed up cache clearing.</string>
+    <string name="appcleaner_automation_error_clear_unconfirmed_title">Clearing not confirmed</string>
+    <string name="appcleaner_automation_error_clear_unconfirmed_body">Android still reports this app\'s cache at its previous size. Run AppCleaner again or clear it in Android\'s settings.</string>
     <string name="appcleaner_automation_error_securitycenter_permission_title">System app misconfigured</string>
     <string name="appcleaner_automation_error_securitycenter_permission_body">HyperOS\'s Security app (com.miui.securitycenter) is missing the Usage Stats permission (GET_USAGE_STATS). This breaks features like "Clear Data" in app details and cache clearing via accessibility. Grant the permission to restore full functionality.</string>
     <string name="appcleaner_automation_compat_forcestop_hint">This can also happen if the \"System UI\" system app was recently force-stopped, e.g. by an app cleaning tool. Android then blocks SD Maid\'s automated button presses until you restart the device.</string>

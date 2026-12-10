@@ -12,6 +12,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import eu.darken.sdmse.appcleaner.R
+import eu.darken.sdmse.appcleaner.core.automation.ClearCacheVerifications
 import eu.darken.sdmse.appcleaner.core.automation.errors.LockedAppCacheException
 import eu.darken.sdmse.appcleaner.core.automation.specs.AppCleanerSpecGenerator
 import eu.darken.sdmse.appcleaner.core.automation.specs.BASELINE_READ_TIMEOUT_MS
@@ -66,6 +67,7 @@ import eu.darken.sdmse.common.device.DeviceDetective
 import eu.darken.sdmse.common.device.RomType
 import eu.darken.sdmse.common.funnel.IPCFunnel
 import eu.darken.sdmse.common.hasApiLevel
+import eu.darken.sdmse.common.pkgs.features.InstallId
 import eu.darken.sdmse.common.pkgs.features.Installed
 import eu.darken.sdmse.common.pkgs.isSystemApp
 import eu.darken.sdmse.common.pkgs.toPkgId
@@ -95,6 +97,7 @@ class AOSPSpecs @Inject constructor(
     private val stepper: Stepper,
     private val inputInjector: InputInjector,
     private val inaccessibleCacheProvider: InaccessibleCacheProvider,
+    private val verifications: ClearCacheVerifications,
 ) : AppCleanerSpecGenerator {
 
     override val tag: String = TAG
@@ -338,6 +341,7 @@ class AOSPSpecs @Inject constructor(
     }
 
     private class StatsMode(
+        val target: InstallId,
         val reader: CacheStatsReader,
         val baseline: CacheStats.Positive,
         val cacheRow: CacheRowBaseline?,
@@ -399,10 +403,16 @@ class AOSPSpecs @Inject constructor(
                     }
                     false
                 },
-            )
+            ).also { dropped -> if (dropped) markVerified(stats.target) }
         } finally {
             eventLog.cancel()
         }
+    }
+
+    // Only a press that a drop of the cache bytes or of the Cache row confirmed. Never in a dry run, which
+    // reports presses as successes without sending them.
+    private fun markVerified(id: InstallId) {
+        if (!Bugs.isDryRun) verifications.markVerified(id)
     }
 
     private fun ACSNodeInfo.hasEntityHeader(): Boolean =
@@ -466,7 +476,7 @@ class AOSPSpecs @Inject constructor(
 
             val dropped = validateWithStats(
                 source = SHELL_SOURCE,
-                stats = StatsMode(cacheStats, baseline, cacheRow),
+                stats = StatsMode(pkg.installId, cacheStats, baseline, cacheRow),
                 preSnapshot = preSnapshot,
                 sizeParser = sizeParser,
                 eventTimeoutMs = 3000,
@@ -612,6 +622,8 @@ class AOSPSpecs @Inject constructor(
         }
 
         if (!finished) log(tag, WARN) { "DPAD run hit its ${budgetMs}ms deadline, counting it as exhausted" }
+        // Only a peek after a press looks for a drop, and a drop it saw is what verified that press.
+        if (peek.sawDrop) markVerified(target.installId)
         // The deadline can cut a peek after it saw the drop, while it was still scrolling back.
         if (result != true && peek.sawDrop && (peek.away || host.windowRoot()?.hasEntityHeader() == true)) {
             log(tag, INFO) { "CacheRow: a peek saw the drop before the run ended" }
@@ -639,7 +651,10 @@ class AOSPSpecs @Inject constructor(
                 val rowDropped = row != null && root != null && cacheRowDropped(row, root)
                 if (row != null) log(tag, INFO) { "CacheRow[final-check]: baseline=${row.bytes}, dropped=$rowDropped" }
                 if (dropped || rowDropped) {
-                    if (onStoragePage) return true
+                    if (onStoragePage) {
+                        markVerified(target.installId)
+                        return true
+                    }
                     log(tag, WARN) { "Final check: dropped but the storage page is not shown" }
                 }
             }
@@ -761,6 +776,8 @@ class AOSPSpecs @Inject constructor(
                         !result.shown -> null
                         result.bytes == 0L -> {
                             log(tag, INFO) { "CacheRow[baseline]: 0 below the fold, nothing to clear" }
+                            // Settings shows the cache empty, even if StorageStats still reports a residue.
+                            markVerified(target.installId)
                             throw StepAbortException("Cache is already empty for ${target.installId}", treatAsSuccess = true)
                         }
 
@@ -775,7 +792,7 @@ class AOSPSpecs @Inject constructor(
                     else -> "CacheRow[baseline]: ${cacheRow.bytes}, verifies presses alongside the cache bytes"
                 }
             }
-            StatsMode(cacheStats, baseline, cacheRow).also(onStatsMode)
+            StatsMode(target.installId, cacheStats, baseline, cacheRow).also(onStatsMode)
         }
         if (peeked && preClickCheck != null && !preClickCheck()) {
             log(tag, WARN) { "DPAD aborted before any key, pre-click check no longer passes after the peek" }
@@ -1350,6 +1367,7 @@ class AOSPSpecs @Inject constructor(
 
                         NoButtonVerdict.ALREADY_EMPTY -> {
                             log(tag, INFO) { "Settings reports an empty cache, nothing left to clear" }
+                            markVerified(pkg.installId)
                             throw StepAbortException(
                                 "Cache is already empty for ${pkg.installId}",
                                 treatAsSuccess = true,

@@ -1,5 +1,6 @@
 package eu.darken.sdmse.appcleaner.core
 
+import eu.darken.sdmse.appcleaner.core.automation.ClearCacheVerifications
 import eu.darken.sdmse.appcleaner.core.forensics.ExpendablesFilter
 import eu.darken.sdmse.appcleaner.core.forensics.filter.DefaultCachesPublicFilter
 import eu.darken.sdmse.appcleaner.core.scanner.AppScanner
@@ -253,6 +254,7 @@ class ExclusionLimitedRegressionTest : BaseTest() {
             forceStopGuard = mockk<ForceStopGuard>().apply {
                 coEvery { protectedPkgs() } returns emptySet()
             },
+            verifications = ClearCacheVerifications(),
         )
     }
 

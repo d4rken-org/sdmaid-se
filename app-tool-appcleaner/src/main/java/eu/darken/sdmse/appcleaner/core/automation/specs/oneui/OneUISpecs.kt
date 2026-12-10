@@ -7,6 +7,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import eu.darken.sdmse.appcleaner.R
+import eu.darken.sdmse.appcleaner.core.automation.ClearCacheVerifications
 import eu.darken.sdmse.appcleaner.core.automation.specs.AppCleanerSpecGenerator
 import eu.darken.sdmse.appcleaner.core.automation.specs.CacheStatsReader
 import eu.darken.sdmse.appcleaner.core.automation.specs.StorageEntryFinder
@@ -54,6 +55,7 @@ class OneUISpecs @Inject constructor(
     private val stepper: Stepper,
     private val inaccessibleCacheProvider: InaccessibleCacheProvider,
     private val hiddenBarFallback: OneUIHiddenBarFallback,
+    private val verifications: ClearCacheVerifications,
 ) : AppCleanerSpecGenerator {
 
     override val tag: String = TAG
@@ -134,7 +136,11 @@ class OneUISpecs @Inject constructor(
                     // Accessibility tree, then the shell tree (ADB), then the hidden-bar pill walk.
                     val hit = withShellFallbackHit(shellBudget) { tree -> findNodeByLabel(clearCacheButtonLabels, tree) }
                     if (hit == null) {
-                        if (hiddenBar.onNoLabel(this)) return@action true
+                        // True only for a press that a cache drop verified (PressOutcome.CLEARED).
+                        if (hiddenBar.onNoLabel(this)) {
+                            verifications.markVerified(pkg.installId)
+                            return@action true
+                        }
                         // A spent budget means the shell route was tried. With the walk unable to act too, end
                         // the app now instead of retrying until the step and plan timeouts.
                         if (!shellBudget.canTry() && hiddenBar.cannotAct()) {
@@ -147,7 +153,11 @@ class OneUISpecs @Inject constructor(
                     }
                     if (hit.fromShell) {
                         val verified = clickClearCacheViaShell(hit.value, pkg, cacheStats, shellBudget, readCacheRow)
-                        if (verified) hiddenBar.onShellVerified(this)
+                        if (verified) {
+                            hiddenBar.onShellVerified(this)
+                            // A dry run reports its click as verified without one.
+                            if (!Bugs.isDryRun) verifications.markVerified(pkg.installId)
+                        }
                         return@action verified
                     }
                     var target = hit.value

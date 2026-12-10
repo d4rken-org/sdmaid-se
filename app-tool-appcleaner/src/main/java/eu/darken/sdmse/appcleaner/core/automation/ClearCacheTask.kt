@@ -14,5 +14,7 @@ class ClearCacheTask(
     data class Result(
         val successful: Collection<InstallId>,
         val failed: Map<InstallId, Exception>,
+        /** The successful targets whose clear the spec verified by a cache drop (see [ClearCacheVerifications]). */
+        val verified: Set<InstallId> = emptySet(),
     ) : AutomationTask.Result
 }
