@@ -9,6 +9,7 @@ import dagger.multibindings.IntoSet
 import eu.darken.sdmse.appcontrol.core.automation.specs.AppControlSpecGenerator
 import eu.darken.sdmse.appcontrol.core.automation.specs.aosp.AOSPLabels
 import eu.darken.sdmse.appcontrol.core.automation.specs.aosp.AOSPSpecs
+import eu.darken.sdmse.appcontrol.core.automation.specs.coloros.ColorOSLabels
 import eu.darken.sdmse.automation.core.common.ACSNodeInfo
 import eu.darken.sdmse.automation.core.common.crawl
 import eu.darken.sdmse.automation.core.common.idMatches
@@ -52,6 +53,7 @@ class OxygenOSSpecs @Inject constructor(
     private val ipcFunnel: IPCFunnel,
     private val deviceDetective: DeviceDetective,
     private val aospLabels: AOSPLabels,
+    private val colorOSLabels: ColorOSLabels,
     private val aospSpecs: AOSPSpecs,
     private val generalSettings: GeneralSettings,
     private val stepper: Stepper,
@@ -146,10 +148,11 @@ class OxygenOSSpecs @Inject constructor(
             val titleLbl = aospLabels.getForceStopDialogTitleDynamic(this) + forceStopLabels.map { "$it?" }
             val okLbl = aospLabels.getForceStopDialogOkDynamic(this)
             val cancelLbl = aospLabels.getForceStopDialogCancelDynamic(this)
+            val confirmLbl = forceStopLabels + colorOSLabels.getForceStopDialogConfirmDynamic(this)
 
             val windowCheck = windowCheck { _, root ->
                 if (root.pkgId != SETTINGS_PKG) return@windowCheck false
-                root.crawl().map { it.node }.any { it.isForceStopConfirmDialogNode(titleLbl, forceStopLabels) }
+                root.crawl().map { it.node }.any { it.isForceStopConfirmDialogNode(titleLbl, confirmLbl) }
             }
 
             val action: suspend StepContext.() -> Boolean = action@{
@@ -159,11 +162,11 @@ class OxygenOSSpecs @Inject constructor(
                 // The window check ran against an earlier root: without re-checking here, a dialog
                 // that vanished mid-retry would let us click App info's own Force stop button,
                 // reopen the dialog and report success while the app is still running.
-                if (nodes.none { it.isForceStopConfirmDialogNode(titleLbl, forceStopLabels) }) return@action false
+                if (nodes.none { it.isForceStopConfirmDialogNode(titleLbl, confirmLbl) }) return@action false
 
                 val labels = when (Bugs.isDryRun) {
                     true -> cancelLbl
-                    false -> okLbl + forceStopLabels
+                    false -> okLbl + confirmLbl
                 }
                 // The dialog title can carry the same verb as the confirm button, so prefer an
                 // actual button; COUI's own button classes are covered by the isClickable pass.
@@ -178,7 +181,7 @@ class OxygenOSSpecs @Inject constructor(
             val step = AutomationStep(
                 source = TAG,
                 descriptionInternal = "Confirm force stop for $pkg",
-                label = eu.darken.sdmse.automation.R.string.automation_progress_find_ok_confirmation.toCaString(titleLbl + okLbl + forceStopLabels),
+                label = eu.darken.sdmse.automation.R.string.automation_progress_find_ok_confirmation.toCaString(titleLbl + okLbl + confirmLbl),
                 windowCheck = windowCheck,
                 nodeAction = action,
             )
@@ -209,6 +212,6 @@ private const val DIALOG_CONFIRM_BUTTON_ID = "android:id/button1"
  */
 private fun ACSNodeInfo.isForceStopConfirmDialogNode(
     titleLabels: Collection<String>,
-    forceStopLabels: Collection<String>,
+    confirmLabels: Collection<String>,
 ): Boolean = textMatchesAny(titleLabels) ||
-        (isClickable && idMatches(DIALOG_CONFIRM_BUTTON_ID) && textMatchesAny(forceStopLabels))
+        (isClickable && idMatches(DIALOG_CONFIRM_BUTTON_ID) && textMatchesAny(confirmLabels))

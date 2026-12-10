@@ -3,6 +3,7 @@ package eu.darken.sdmse.appcontrol.core.automation.specs.oxygenos
 import android.graphics.Rect
 import eu.darken.sdmse.appcontrol.core.automation.specs.aosp.AOSPLabels
 import eu.darken.sdmse.appcontrol.core.automation.specs.aosp.AOSPSpecs
+import eu.darken.sdmse.appcontrol.core.automation.specs.coloros.ColorOSLabels
 import eu.darken.sdmse.automation.core.common.ACSNodeInfo
 import eu.darken.sdmse.automation.core.common.stepper.AutomationStep
 import eu.darken.sdmse.automation.core.common.stepper.StepContext
@@ -61,6 +62,9 @@ class OxygenOSSpecsTest : BaseTest() {
         every { getForceStopDialogOkDynamic(any()) } returns setOf("OK")
         every { getForceStopDialogCancelDynamic(any()) } returns setOf("Cancel")
     }
+    private val colorOSLabels: ColorOSLabels = mockk {
+        every { getForceStopDialogConfirmDynamic(any()) } returns setOf("Force stop")
+    }
 
     @After
     fun resetDryRun() {
@@ -71,6 +75,7 @@ class OxygenOSSpecsTest : BaseTest() {
         ipcFunnel = ipcFunnel,
         deviceDetective = deviceDetective,
         aospLabels = labels,
+        colorOSLabels = colorOSLabels,
         aospSpecs = aospSpecs,
         generalSettings = generalSettings,
         stepper = stepper,
@@ -92,10 +97,10 @@ class OxygenOSSpecsTest : BaseTest() {
     )
 
     /** App-info screen: the Force stop action is a plain clickable Button (id/middle_button). */
-    private fun appInfoScreen(): Pair<TestACSNodeInfo, TestACSNodeInfo> {
+    private fun appInfoScreen(forceStopText: String = "Force stop"): Pair<TestACSNodeInfo, TestACSNodeInfo> {
         val root = settingsRoot()
         val forceStop = TestACSNodeInfo(
-            text = "Force stop",
+            text = forceStopText,
             className = "android.widget.Button",
             viewIdResourceName = "com.android.settings:id/middle_button",
             isClickable = true,
@@ -191,6 +196,46 @@ class OxygenOSSpecsTest : BaseTest() {
         message.performedActions shouldBe emptyList()
         run.processed.size shouldBe 2
         run.processed[1].startsWith("Confirm force stop") shouldBe true
+    }
+
+    @Test
+    fun `titleless dialog whose button1 carries oplus_force_stop is recognized and clicked`() = runTest {
+        // OxygenOS 16 (CPH2621) de: App info shows `force_stop`, the dialog's button1 `oplus_force_stop`.
+        every { labels.getForceStopButtonDynamic(any()) } returns setOf("Stoppen")
+        every { labels.getForceStopDialogTitleDynamic(any()) } returns setOf("Stoppen erzwingen?")
+        every { labels.getForceStopDialogCancelDynamic(any()) } returns setOf("Abbrechen")
+        every { colorOSLabels.getForceStopDialogConfirmDynamic(any()) } returns setOf("Anhalten erzwingen")
+        val (appInfoRoot, _) = appInfoScreen(forceStopText = "Stoppen")
+
+        val dialogRoot = settingsRoot()
+        val message = TestACSNodeInfo(
+            text = "Beim erzwungenen Stoppen einer Apps können Ausnahmen auftreten.",
+            className = "android.widget.TextView",
+            viewIdResourceName = "android:id/message",
+            bounds = Rect(100, 900, 980, 1040),
+        )
+        val confirm = TestACSNodeInfo(
+            text = "Anhalten erzwingen",
+            className = "android.widget.Button",
+            viewIdResourceName = "android:id/button1",
+            isClickable = true,
+            bounds = Rect(580, 1100, 980, 1180),
+        )
+        val cancel = TestACSNodeInfo(
+            text = "Abbrechen",
+            className = "android.widget.Button",
+            viewIdResourceName = "android:id/button2",
+            isClickable = true,
+            bounds = Rect(100, 1100, 500, 1180),
+        )
+        dialogRoot.addChildren(message, confirm, cancel)
+
+        val run = runForceStopPlan(this, appInfoRoot, dialogRoot, createTestPkg())
+
+        run.confirmWindowCheckPassed shouldBe true
+        run.confirmActionResult shouldBe true
+        confirm.performedActions shouldBe listOf(ACSNodeInfo.ACTION_CLICK)
+        cancel.performedActions shouldBe emptyList()
     }
 
     @Test

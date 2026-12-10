@@ -56,11 +56,15 @@ class ColorOSSpecsTest : BaseTest() {
     private var dialogTitleLabels = setOf("Paksa berhenti")
     private var okLabels = setOf("Oke")
     private var cancelLabels = setOf("Batal")
+    private var confirmLabels = emptySet<String>()
     private val labels: AOSPLabels = mockk {
         every { getForceStopButtonDynamic(any()) } answers { forceStopLabels }
         every { getForceStopDialogTitleDynamic(any()) } answers { dialogTitleLabels }
         every { getForceStopDialogOkDynamic(any()) } answers { okLabels }
         every { getForceStopDialogCancelDynamic(any()) } answers { cancelLabels }
+    }
+    private val colorOSLabels: ColorOSLabels = mockk {
+        every { getForceStopDialogConfirmDynamic(any()) } answers { confirmLabels }
     }
 
     /** English labels, with a dialog title that differs from the force-stop verb. */
@@ -80,6 +84,7 @@ class ColorOSSpecsTest : BaseTest() {
         ipcFunnel = ipcFunnel,
         deviceDetective = deviceDetective,
         aospLabels = labels,
+        colorOSLabels = colorOSLabels,
         aospSpecs = aospSpecs,
         generalSettings = generalSettings,
         stepper = stepper,
@@ -273,6 +278,30 @@ class ColorOSSpecsTest : BaseTest() {
         message.performedActions shouldBe emptyList()
         run.processed.size shouldBe 2
         run.processed[1].startsWith("Confirm force stop") shouldBe true
+    }
+
+    @Test
+    fun `titleless dialog whose button1 carries oplus_force_stop is recognized and clicked`() = runTest {
+        // OxygenOS 16 (CPH2621) de: App info shows `force_stop`, the dialog's button1 `oplus_force_stop`.
+        forceStopLabels = setOf("Stoppen")
+        dialogTitleLabels = setOf("Stoppen erzwingen?")
+        okLabels = setOf("OK")
+        cancelLabels = setOf("Abbrechen")
+        confirmLabels = setOf("Anhalten erzwingen")
+        val (appInfoRoot, _) = appInfoScreen()
+
+        val dialogRoot = settingsRoot()
+        val message = dialogMessage("Beim erzwungenen Stoppen einer Apps können Ausnahmen auftreten.")
+        val confirm = dialogButton1("Anhalten erzwingen")
+        val cancel = dialogButton2()
+        dialogRoot.addChildren(message, confirm, cancel)
+
+        val run = runForceStopPlan(this, appInfoRoot, dialogRoot, createTestPkg())
+
+        run.confirmWindowCheckPassed shouldBe true
+        run.confirmActionResult shouldBe true
+        confirm.performedActions shouldBe listOf(ACSNodeInfo.ACTION_CLICK)
+        cancel.performedActions shouldBe emptyList()
     }
 
     @Test
