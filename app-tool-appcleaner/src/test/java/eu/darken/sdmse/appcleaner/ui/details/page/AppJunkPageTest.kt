@@ -1,5 +1,6 @@
 package eu.darken.sdmse.appcleaner.ui.details.page
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
@@ -30,6 +31,7 @@ class AppJunkPageTest : BaseComposeRobolectricTest() {
         isCurrentPage: Boolean = true,
         selected: Set<APath> = emptySet(),
         onToggleCollapse: () -> Unit = {},
+        onShowSettings: () -> Unit = {},
     ) {
         composeRule.setContent {
             PreviewWrapper {
@@ -45,6 +47,7 @@ class AppJunkPageTest : BaseComposeRobolectricTest() {
                     onDeleteCategory = {},
                     onDeleteFile = { _, _ -> },
                     onToggleCollapse = { onToggleCollapse() },
+                    onShowSettings = { onShowSettings() },
                 )
             }
         }
@@ -106,5 +109,49 @@ class AppJunkPageTest : BaseComposeRobolectricTest() {
         composeRule.onNodeWithTag(AppJunkPageTags.CATEGORY_COLLAPSE).performClick()
 
         composeRule.runOnIdle { assertEquals(1, toggles) }
+    }
+
+    @Test
+    fun `show settings is live without a selection`() {
+        setPage(wholeScopeActionsEnabled = true)
+
+        composeRule.onNodeWithText("Show settings").assertIsDisplayed()
+        composeRule.onNodeWithText("Show settings").assertIsEnabled()
+    }
+
+    @Test
+    fun `show settings stays live while a selection gates the whole-scope actions`() {
+        setPage(wholeScopeActionsEnabled = false, selected = setOf(selectedPath()))
+
+        composeRule.onNodeWithText("Exclude").assertIsNotEnabled()
+        composeRule.onNodeWithText("Show settings").assertIsEnabled()
+    }
+
+    @Test
+    fun `clicking show settings invokes the callback once and leaves live actions enabled`() {
+        var clicks = 0
+        setPage(wholeScopeActionsEnabled = true, onShowSettings = { clicks++ })
+
+        composeRule.onNodeWithText("Show settings").performClick()
+
+        composeRule.runOnIdle { assertEquals(1, clicks) }
+        composeRule.onNodeWithText("Exclude").assertIsEnabled()
+        composeRule.onNodeWithText("Delete").assertIsEnabled()
+    }
+
+    @Test
+    fun `clicking show settings during a selection invokes the callback once and keeps actions gated`() {
+        var clicks = 0
+        setPage(
+            wholeScopeActionsEnabled = false,
+            selected = setOf(selectedPath()),
+            onShowSettings = { clicks++ },
+        )
+
+        composeRule.onNodeWithText("Show settings").performClick()
+
+        composeRule.runOnIdle { assertEquals(1, clicks) }
+        composeRule.onNodeWithText("Exclude").assertIsNotEnabled()
+        composeRule.onNodeWithText("Delete").assertIsNotEnabled()
     }
 }

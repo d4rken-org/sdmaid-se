@@ -18,7 +18,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.FormatListBulleted
 import androidx.compose.material.icons.twotone.ExpandLess
 import androidx.compose.material.icons.twotone.ExpandMore
+import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,14 +57,8 @@ import eu.darken.sdmse.common.compose.layout.SdmWholeScopeActions
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.selection.SelectionState
-import eu.darken.sdmse.common.debug.logging.Logging.Priority.WARN
-import eu.darken.sdmse.common.debug.logging.log
-import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.error.localized
 import eu.darken.sdmse.common.files.APath
-import eu.darken.sdmse.common.pkgs.getSettingsIntent
-
-private val TAG = logTag("AppCleaner", "Details", "Page")
 
 /** Material's disabled-content alpha, applied by hand where explicit colours bypass the theme. */
 private const val DisabledContentAlpha = 0.38f
@@ -84,6 +80,7 @@ internal fun AppJunkPage(
     onDeleteCategory: (ExpendablesFilterIdentifier) -> Unit,
     onDeleteFile: (ExpendablesFilterIdentifier, APath) -> Unit,
     onToggleCollapse: (ExpendablesFilterIdentifier) -> Unit,
+    onShowSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val elements = remember(junk, collapsed) { buildAppJunkElements(junk, collapsed) }
@@ -102,6 +99,7 @@ internal fun AppJunkPage(
                         wholeScopeActionsEnabled = wholeScopeActionsEnabled,
                         onDeleteJunk = onDeleteJunk,
                         onExcludeJunk = onExcludeJunk,
+                        onShowSettings = onShowSettings,
                     )
                 }
 
@@ -157,6 +155,7 @@ private fun AppJunkPageHeaderCard(
     wholeScopeActionsEnabled: Boolean,
     onDeleteJunk: () -> Unit,
     onExcludeJunk: () -> Unit,
+    onShowSettings: () -> Unit,
 ) {
     val context = LocalContext.current
     val showItemCount = remember(junk.expendables) {
@@ -173,7 +172,7 @@ private fun AppJunkPageHeaderCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AppIconWithSettingsLongPress(junk = junk)
+                AppIconWithSettingsLongPress(junk = junk, onLongClick = onShowSettings)
                 Spacer(Modifier.width(16.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -251,7 +250,13 @@ private fun AppJunkPageHeaderCard(
                 )
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
+            FilledTonalButton(onClick = onShowSettings) {
+                Icon(Icons.TwoTone.Settings, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(CommonR.string.appcontrol_systemsettings_open_title))
+            }
+
             SdmWholeScopeActions(
                 enabled = wholeScopeActionsEnabled,
                 onExclude = onExcludeJunk,
@@ -285,7 +290,10 @@ private fun AppJunkExclusionLimitedCard() {
 }
 
 @Composable
-private fun AppIconWithSettingsLongPress(junk: AppJunk) {
+private fun AppIconWithSettingsLongPress(
+    junk: AppJunk,
+    onLongClick: () -> Unit,
+) {
     val context = LocalContext.current
     AsyncImage(
         model = ImageRequest.Builder(context).data(junk.pkg).build(),
@@ -294,10 +302,7 @@ private fun AppIconWithSettingsLongPress(junk: AppJunk) {
             .size(48.dp)
             .combinedClickable(
                 onClick = {},
-                onLongClick = {
-                    runCatching { context.startActivity(junk.pkg.getSettingsIntent(context)) }
-                        .onFailure { log(TAG, WARN) { "Settings intent failed for ${junk.pkg}: $it" } }
-                },
+                onLongClick = onLongClick,
             ),
     )
 }
@@ -494,6 +499,7 @@ private fun AppJunkPagePreview() {
             onDeleteCategory = {},
             onDeleteFile = { _, _ -> },
             onToggleCollapse = {},
+            onShowSettings = {},
         )
     }
 }

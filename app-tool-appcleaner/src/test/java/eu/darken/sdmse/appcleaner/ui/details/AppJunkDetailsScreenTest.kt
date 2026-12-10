@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import eu.darken.sdmse.appcleaner.core.AppJunk
@@ -21,7 +22,9 @@ import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.files.FileType
 import eu.darken.sdmse.common.files.local.LocalPath
 import eu.darken.sdmse.common.files.local.LocalPathLookup
+import eu.darken.sdmse.common.pkgs.features.InstallId
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.robolectric.annotation.Config
 import testhelpers.compose.BaseComposeRobolectricTest
@@ -32,10 +35,16 @@ import java.time.Instant
 // pager swipe interactions or tab-switching.
 class AppJunkDetailsScreenTest : BaseComposeRobolectricTest() {
 
-    private fun ComposeContentTestRule.setDetailsScreen(state: AppJunkDetailsViewModel.State) {
+    private fun ComposeContentTestRule.setDetailsScreen(
+        state: AppJunkDetailsViewModel.State,
+        onShowSettings: (InstallId) -> Unit = {},
+    ) {
         setContent {
             PreviewWrapper {
-                AppJunkDetailsScreen(stateSource = MutableStateFlow(state))
+                AppJunkDetailsScreen(
+                    stateSource = MutableStateFlow(state),
+                    onShowSettings = onShowSettings,
+                )
             }
         }
     }
@@ -155,6 +164,31 @@ class AppJunkDetailsScreenTest : BaseComposeRobolectricTest() {
             composeRule.onAllNodesWithText("Exclude")[index].assertIsNotEnabled()
             composeRule.onAllNodesWithText("Delete")[index].assertIsNotEnabled()
         }
+    }
+
+    @Test
+    @Config(qualifiers = "w720dp-h1024dp")
+    fun `show settings reports the install id of the page it was clicked on`() {
+        // Two pages render side by side, so each header button must be bound to its own page's
+        // junk rather than to the current page's.
+        val focused = junkWithOwnCacheFile(pkgName = "com.example.focused", label = "Focused")
+        val neighbour = junkWithOwnCacheFile(pkgName = "com.example.neighbour", label = "Neighbour")
+        val reported = mutableListOf<InstallId>()
+        composeRule.setDetailsScreen(
+            state = AppJunkDetailsViewModel.State(
+                items = listOf(focused, neighbour),
+                target = focused.identifier,
+            ),
+            onShowSettings = { reported.add(it) },
+        )
+
+        composeRule.onAllNodesWithText("Show settings").assertCountEquals(2)
+
+        composeRule.onAllNodesWithText("Show settings")[1].performClick()
+        composeRule.runOnIdle { assertEquals(listOf(neighbour.identifier), reported) }
+
+        composeRule.onAllNodesWithText("Show settings")[0].performClick()
+        composeRule.runOnIdle { assertEquals(listOf(neighbour.identifier, focused.identifier), reported) }
     }
 
     // NOTE: Asserting on tab/pager-only content (e.g. junk.label rendered as the tab title) is

@@ -54,16 +54,22 @@ import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.compose.progress.ProgressOverlay
 import eu.darken.sdmse.common.compose.selection.rememberSelectionState
+import eu.darken.sdmse.common.debug.logging.Logging.Priority.WARN
+import eu.darken.sdmse.common.debug.logging.log
+import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.error.ErrorEventHandler
 import eu.darken.sdmse.common.files.APath
 import eu.darken.sdmse.common.getSpanCount
 import eu.darken.sdmse.common.navigation.NavigationEventHandler
 import eu.darken.sdmse.common.pkgs.features.InstallId
+import eu.darken.sdmse.common.pkgs.getSettingsIntent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+
+private val TAG = logTag("AppCleaner", "Details", "Screen")
 
 @Composable
 fun AppJunkDetailsScreenHost(
@@ -136,6 +142,10 @@ fun AppJunkDetailsScreenHost(
         onExcludeJunk = vm::onExcludeJunk,
         onExcludeSelectedFiles = vm::onExcludeSelectedFiles,
         onToggleCollapse = vm::onToggleCategoryCollapse,
+        onShowSettings = { installId ->
+            runCatching { context.startActivity(installId.pkgId.getSettingsIntent(context)) }
+                .onFailure { log(TAG, WARN) { "Settings intent failed for $installId: $it" } }
+        },
     )
 
     pendingSpec?.let { spec ->
@@ -196,6 +206,7 @@ internal fun AppJunkDetailsScreen(
     onExcludeJunk: (InstallId) -> Unit = {},
     onExcludeSelectedFiles: (InstallId, Set<APath>) -> Unit = { _, _ -> },
     onToggleCollapse: (InstallId, ExpendablesFilterIdentifier) -> Unit = { _, _ -> },
+    onShowSettings: (InstallId) -> Unit = {},
 ) {
     val context = LocalContext.current
     val state by stateSource.collectAsStateWithLifecycle()
@@ -371,6 +382,7 @@ internal fun AppJunkDetailsScreen(
                                     onToggleCollapse = { category ->
                                         onToggleCollapse(junk.identifier, category)
                                     },
+                                    onShowSettings = { onShowSettings(junk.identifier) },
                                 )
                             }
                         }
