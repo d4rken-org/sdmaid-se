@@ -351,6 +351,20 @@ CorpseFinder and SystemCleaner find on that device, not just its planted file. I
 flavor's release credentials when they are configured locally (the upload key for gplay), otherwise with the debug
 key; an existing install signed with another key fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
 
+## Manual QA on a device
+
+- SD Maid writes its own log lines to logcat only with "Debug mode" on. A QA step that greps for them
+  needs it enabled during setup.
+- `settings put global debug.force_rtl 1` and `setprop debug.force_rtl 1` don't mirror the app over adb
+  (API 34). Use a per-app RTL locale instead, which applies in place:
+  `adb shell cmd locale set-app-locales <pkg> --user 0 --locales ar-SA`. Reset with `--locales ""` and
+  check that `get-app-locales` prints `[]`.
+- To make `MainActivity` compose without reaching RESUMED (crashes from work that waits for
+  `LifecycleEventEffect(ON_RESUME)`): open a screen that reacts to process death, press HOME,
+  `kill -9` the process (rooted adbd), send `KEYCODE_SLEEP`, `am start` the launcher intent, then wake
+  the device. The activity is recreated and paused before its first frame. Putting a translucent
+  activity on top does not reproduce it on Android 15+.
+
 ## Pitfalls
 
 ### Robolectric renders with stub font metrics

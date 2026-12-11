@@ -64,4 +64,23 @@ cache bytes drop, before falling back to the existing paths (DPAD on AOSP).
 
 To learn what the service sees, capture the app's own ACS-DEBUG dump with debug recording enabled
 during a run. Use uiautomator only for questions about platform behaviour, such as where DPAD focus
-lands.
+lands, and never while a run is in progress (see below).
+
+The framework often reports no focus change after a DPAD action. A focus read-back that still shows the
+starting node proves nothing; only a reading that differs from it carries information.
+
+## Reproducing on a device
+
+- With root usable, `AppScanner` skips inaccessible-cache detection, so the accessibility path never
+  runs. Deny root to the app first.
+- When SD Maid holds `WRITE_SECURE_SETTINGS` (granted via adb, Shizuku or root), `AutomationManager`
+  switches the service off after every run (`serviceLauncher: canToggle=true`, then
+  `writeServicesDirect([])`). That is intended. Dev devices usually hold the permission, plain users
+  don't: check `canToggle=` in a reporter's log before calling a teardown a bug, and match a plain user
+  with `pm revoke eu.darken.sdmse android.permission.WRITE_SECURE_SETTINGS`.
+- Any `UiAutomation` connection makes the framework unbind other accessibility services, about 330 ms
+  later. A `uiautomator dump`, and every UI tool built on one, kills a run mid-way with
+  `onUnbind(mCallingUid=1000)`, which is the symptom most reports describe. Drive the run with
+  `adb shell input tap/keyevent`, read the screen with `adb exec-out screencap -p`, read state with
+  `settings get secure enabled_accessibility_services`, and confirm the run's logcat has no
+  `uiautomator` lines.

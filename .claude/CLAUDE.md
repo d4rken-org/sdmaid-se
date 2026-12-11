@@ -26,6 +26,8 @@ SD Maid SE (AKA SD Maid 2) is an Android file management tool that specializes i
 ## Development Tips
 
 - Use FOSS debug flavor for local development
+- User documentation lives in `docs/`, served at https://sdmse.darken.eu/<page>#<section>. Link there from code,
+  issues and replies, never to the GitHub wiki (it only holds stubs for links in older app versions).
 
 ## Rules Loading
 
