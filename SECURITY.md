@@ -17,7 +17,9 @@ You can verify a downloaded or installed APK against the fingerprints below usin
 apksigner verify --print-certs eu.darken.sdmse-*.apk
 ```
 
-### FOSS build (GitHub Releases, Obtainium, IzzyOnDroid F-Droid)
+### FOSS build (GitHub Releases, Obtainium, IzzyOnDroid, F-Droid)
+
+F-Droid builds SD Maid SE reproducibly and publishes this developer-signed APK.
 
 ```
 SHA-256: F4:90:03:2B:E5:38:3F:55:90:04:95:FA:7F:C2:07:EC:E2:E7:86:A5:C2:C6:CC:52:02:7B:99:54:8A:9C:E9:38
@@ -32,8 +34,3 @@ SHA-256: AF:E3:7F:E1:EF:44:C1:7D:66:1E:2A:B0:4C:77:EE:72:84:FF:95:40:D5:68:BA:9A
 SHA-1:   56:57:BE:4C:D1:78:BB:CA:E6:28:0B:C7:8E:9B:2C:64:B8:08:AB:5D
 MD5:     10:E2:67:9F:4F:A3:CB:39:15:27:BA:5C:7F:48:5B:FC
 ```
-
-### F-Droid main repository
-
-The F-Droid main repository re-signs APKs with the F-Droid signing key. Use the F-Droid
-signing fingerprint to verify those installs.
