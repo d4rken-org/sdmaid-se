@@ -19,8 +19,6 @@ apksigner verify --print-certs eu.darken.sdmse-*.apk
 
 ### FOSS build (GitHub Releases, Obtainium, IzzyOnDroid, F-Droid)
 
-F-Droid builds SD Maid SE reproducibly and publishes this developer-signed APK.
-
 ```
 SHA-256: F4:90:03:2B:E5:38:3F:55:90:04:95:FA:7F:C2:07:EC:E2:E7:86:A5:C2:C6:CC:52:02:7B:99:54:8A:9C:E9:38
 SHA-1:   AC:0D:A1:8D:AB:55:FD:C5:B2:A0:99:DE:0E:BF:5C:06:94:D0:D8:54
