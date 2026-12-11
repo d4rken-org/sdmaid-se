@@ -62,7 +62,16 @@
         <item quantity="one">Bu tezlikda taxminan %d kun joy qoladi</item>
         <item quantity="other">Bu tezlikda taxminan %d kun joy qoladi</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">O‘chirish to‘liq bajarilmadi</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d ta element o‘chirib bo‘lmadi. Uning bir qismi allaqachon o‘chib ketgan bo‘lishi mumkin.</item>
+        <item quantity="other">%d ta element o‘chirib bo‘lmadi. Ularning bir qismi allaqachon o‘chib ketgan bo‘lishi mumkin.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…va yana %d ta.</item>
+        <item quantity="other">…va yana %d ta.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Birinchi element uchun xato: %s</string>
     <string name="analyzer_settings_storage_category_label">Xotira</string>
     <string name="analyzer_settings_lowstorage_title">Kam xotira chegarasi</string>
     <string name="analyzer_settings_lowstorage_desc">Bo‘sh joy ushbu chegaradan pastga tushganda, SD Maid xotirani tugab qolayotgan deb hisoblaydi.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Avtomatik</string>
     <string name="analyzer_settings_lowspace_notification_title">Kam joy haqida ogohlantirish</string>
     <string name="analyzer_settings_lowspace_notification_desc">Xotirangiz tugashidan oldin bildirishnoma oling.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Joy tugashidan hech qachon bexabar qolmang</string>
     <string name="analyzer_lowspace_hint_body">Xotirangiz tugashidan oldin ogohlantirish olish uchun yangilang, shunda ishlash uchun hali joy bor paytda tozalashingiz mumkin.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Xotirangizni haqiqatda nima to\'ldirayotganini ko\'ring. Analyzer joyingiz qayerga sarflanayotganini xaritada ko\'rsatadi. Ushbu kartalarning har biri qurilmangizdagi xotira chipini bildiradi.</string>
     <string name="tour_analyzer_storage_body">Xotirani ilovalar, media va fayllarga ajratish uchun uni oching, so\'ng eng ko\'p joy egallaganlarni topish uchun bosishda davom eting.</string>
 </resources>

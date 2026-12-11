@@ -62,6 +62,16 @@
         <item quantity="one">Selle kiirusega on jäänud umbes %d päev ruumi</item>
         <item quantity="other">Selle kiirusega on jäänud umbes %d päeva ruumi</item>
     </plurals>
+    <string name="analyzer_content_delete_incomplete_title">Kustutamine ei õnnestunud täielikult</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d üksust ei õnnestunud kustutada. Osa sellest võib olla juba kadunud.</item>
+        <item quantity="other">%d üksust ei õnnestunud kustutada. Osa neist võib olla juba kadunud.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…ja %d veel.</item>
+        <item quantity="other">…ja %d veel.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Esimese üksuse viga: %s</string>
     <string name="analyzer_settings_storage_category_label">Hoiustamisruum</string>
     <string name="analyzer_settings_lowstorage_title">Vähese hoiustamisruumi lävi</string>
     <string name="analyzer_settings_lowstorage_desc">Kui vaba ruumi on sellest vähem, käsitleb SD Maid hoiustamisruumi otsalõppevana.</string>

@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 दिन</string>
     <string name="stats_space_history_range_365d">1 साल</string>
     <string name="stats_space_history_storage_title">स्टोरेज</string>
+    <string name="stats_space_history_current_free_label">फ़िलहाल खाली</string>
     <string name="stats_space_history_current_used_label">वर्तमान उपयोग</string>
     <string name="stats_space_history_min_label">न्यूनतम उपयोग</string>
     <string name="stats_space_history_max_label">अधिकतम उपयोग</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">पूर्ण इतिहास एक Pro सुविधा है</string>
     <string name="stats_space_history_upgrade_body_v3">हर स्टोरेज डिवाइस के लिए 90 दिनों का इतिहास देखने के लिए अपग्रेड करें, या अगर आप इतिहास ज़्यादा समय तक रखते हैं तो एक साल तक का, और जगह खत्म होने से पहले चेतावनी पाएँ।</string>
     <string name="stats_space_history_marker_freed">%1$s मुक्त किया</string>
+    <string name="stats_space_history_reading_used">%1$s उपयोग में</string>
+    <string name="stats_space_history_reading_free">%1$s खाली</string>
     <string name="stats_storage_type_primary">प्रारंभिक संग्रहण</string>
     <string name="stats_storage_type_secondary">माध्यमिक संग्रहण</string>
     <string name="stats_storage_type_portable">पोर्टेबल संग्रहण</string>

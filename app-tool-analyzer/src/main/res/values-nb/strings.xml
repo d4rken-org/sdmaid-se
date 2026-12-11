@@ -62,7 +62,16 @@
         <item quantity="one">Cirka %d dag med plass igjen i dette tempoet</item>
         <item quantity="other">Cirka %d dager med plass igjen i dette tempoet</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Sletting ikke fullført</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d element kunne ikke slettes. Deler av det er kanskje allerede borte.</item>
+        <item quantity="other">%d elementer kunne ikke slettes. Deler av dem er kanskje allerede borte.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…og %d til.</item>
+        <item quantity="other">…og %d til.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Feil for det første elementet: %s</string>
     <string name="analyzer_settings_storage_category_label">Lagring</string>
     <string name="analyzer_settings_lowstorage_title">Terskel for lav lagringsplass</string>
     <string name="analyzer_settings_lowstorage_desc">Når ledig plass faller under dette, behandler SD Maid lagringsplassen som om den holder på å ta slutt.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automatisk</string>
     <string name="analyzer_settings_lowspace_notification_title">Varsel om lite lagringsplass</string>
     <string name="analyzer_settings_lowspace_notification_desc">Få et varsel før lagringsplassen din tar slutt.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Bli aldri tatt på senga av lav lagringsplass</string>
     <string name="analyzer_lowspace_hint_body">Oppgrader for å få et varsel før lagringsplassen tar slutt, slik at du kan rydde opp mens det fortsatt er plass å jobbe med.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Se hva som faktisk fyller opp lagringen din. Analyzer kartlegger hvor plassen din går. Hvert av disse kortene er en lagringsenhet på enheten din.</string>
     <string name="tour_analyzer_storage_body">Åpne en lagringsenhet for å dele den opp i apper, media og filer, og berør gjentatte ganger for å finne de største synderne.</string>
 </resources>

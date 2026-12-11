@@ -62,7 +62,16 @@
         <item quantity="one">Circa %d giorno di spazio rimasto a questo ritmo</item>
         <item quantity="other">Circa %d giorni di spazio rimasto a questo ritmo</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Eliminazione incompleta</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d elemento non può essere eliminato. Parti di esso potrebbero essere già state rimosse.</item>
+        <item quantity="other">%d elementi non possono essere eliminati. Parti di essi potrebbero essere già state rimosse.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…e altri %d.</item>
+        <item quantity="other">…e altri %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Errore per il primo elemento: %s</string>
     <string name="analyzer_settings_storage_category_label">Archiviazione</string>
     <string name="analyzer_settings_lowstorage_title">Soglia di spazio di archiviazione basso</string>
     <string name="analyzer_settings_lowstorage_desc">Quando lo spazio libero scende al di sotto di questo, SD Maid tratta l\'archiviazione come se si stesse esaurendo.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automatico</string>
     <string name="analyzer_settings_lowspace_notification_title">Avviso di spazio basso</string>
     <string name="analyzer_settings_lowspace_notification_desc">Ricevi una notifica prima che lo spazio di archiviazione si esaurisca.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Non restare mai senza spazio</string>
     <string name="analyzer_lowspace_hint_body">Effettua l\'upgrade per ricevere un avviso prima che lo spazio di archiviazione si esaurisca, così puoi ripulire mentre c\'è ancora spazio per lavorare.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Scopri cosa sta effettivamente riempiendo la tua archiviazione. Analyzer mostra dove va il tuo spazio. Ognuna di queste schede è un chip di archiviazione sul tuo dispositivo.</string>
     <string name="tour_analyzer_storage_body">Apri un’archiviazione per suddividerla in app, contenuti multimediali e file, quindi continua a toccare per trovare i responsabili più grandi.</string>
 </resources>

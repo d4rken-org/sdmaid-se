@@ -62,7 +62,16 @@
         <item quantity="one">ଏ ହାର ଅନୁଯାୟୀ ପ୍ରାୟ %d ଦିନର ସ୍ଥାନ ବାକି ଅଛି</item>
         <item quantity="other">ଏ ହାର ଅନୁଯାୟୀ ପ୍ରାୟ %d ଦିନର ସ୍ଥାନ ବାକି ଅଛି</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">ମୋଚନ ଅସମ୍ପୂର୍ଣ୍ଣ</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d ଟି ଆଇଟମ୍ ମୋଚନ କରାଯାଇପାରିଲା ନାହିଁ। ଏଥିର କିଛି ଅଂଶ ହୁଏତ ପୂର୍ବରୁ ଚାଲିଯାଇଥାଇପାରେ।</item>
+        <item quantity="other">%d ଟି ଆଇଟମ୍ ମୋଚନ କରାଯାଇପାରିଲା ନାହିଁ। ସେଗୁଡ଼ିକର କିଛି ଅଂଶ ହୁଏତ ପୂର୍ବରୁ ଚାଲିଯାଇଥାଇପାରେ।</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…ଏବଂ ଆହୁରି %d ଟି।</item>
+        <item quantity="other">…ଏବଂ ଆହୁରି %d ଟି।</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">ପ୍ରଥମ ଆଇଟମ୍ର ତ୍ରୁଟି: %s</string>
     <string name="analyzer_settings_storage_category_label">ସଂରକ୍ଷଣ</string>
     <string name="analyzer_settings_lowstorage_title">ସଂରକ୍ଷଣ ଥ୍ରେସହୋଲ୍ଡ କମ</string>
     <string name="analyzer_settings_lowstorage_desc">ମୁକ୍ତ ସ୍ଥାନ ଏହା ତଳେ ଖସିଲେ, SD Maid ସଂରକ୍ଷଣକୁ ଶେଷ ବୋଲି ବିବେଚନା କରେ।</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">ସ୍ୱୟଂଚାଳିତ</string>
     <string name="analyzer_settings_lowspace_notification_title">ସ୍ଥାନ ସତର୍କତା କମ</string>
     <string name="analyzer_settings_lowspace_notification_desc">ଆପଣଙ୍କ ସଂରକ୍ଷଣ ଶେଷ ହେବାର ଆଗରୁ ଏକ ବିଜ୍ଞପ୍ତି ପାଇନ୍ତୁ।</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">ସ୍ଥାନ ଶେଷ ହେବାର ଚିନ୍ତା ନ କରନ୍ତୁ</string>
     <string name="analyzer_lowspace_hint_body">ଆପଣଙ୍କ ସଂରକ୍ଷଣ ଶେଷ ହେବାର ଆଗରୁ ଏକ ସତର୍କତା ପାଇବାକୁ ଅପଗ୍ରେଡ୍ କରନ୍ତୁ, ତେଣୁ ଆପଣ ଏଥିରେ ଯଥେଷ୍ଟ ସ୍ଥାନ ରହିଲାବେଳେ ସଫା କରିପାରିବେ।</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">ଆପଣଙ୍କ ସଂଗ୍ରହାଳୟକୁ ବାସ୍ତବିକ କ\'ଣ ପୂର୍ଣ କରୁଛି ତାହା ଦେଖନ୍ତୁ। Analyzer ଦେଖାଏ ଆପଣଙ୍କ ସ୍ଥାନ କେଉଞ୍ଚକୁ ୟାଏ। ଏହି ପ୍ରତ୍ୟେକ କାର୍ଡ ଆପଣଙ୍କ ଡିଭାଇସରେ ଏକ ସଂଗ୍ରହାଳୟ ଚିପ୍।</string>
     <string name="tour_analyzer_storage_body">ଏକ ସଂଗ୍ରହାଳୟ ଖୋଲନ୍ତୁ ଏବଂ ଏହାକୁ ଆପ୍ଲିକେଶନ, ମିଡିଆ ଏବଂ ଫାଇଲରେ ବିଭାଜିତ କରନ୍ତୁ, ତାପରେ ସବୁଠାରୁ ବଡ଼ ଦୋଷୀ ଖୋଜିବାକୁ ଟ୍ୟାପିଂ ଜାରୀ ରଖନ୍ତୁ।</string>
 </resources>

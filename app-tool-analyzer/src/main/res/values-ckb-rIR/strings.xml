@@ -62,7 +62,16 @@
         <item quantity="one">بە پێی ئەم ڕێژەیە نزیکەی %d ڕۆژ بۆشایی ماوە</item>
         <item quantity="other">بە پێی ئەم ڕێژەیە نزیکەی %d ڕۆژ بۆشایی ماوە</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">سڕینەوە تەواو نەبوو</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d بابەت نەتوانرا بسڕدرێتەوە. لەوانەیە بەشێک لێی پێشتر لابرابێت.</item>
+        <item quantity="other">%d بابەت نەتوانرا بسڕدرێنەوە. لەوانەیە بەشێک لێیان پێشتر لابرابن.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…و %d تری دیکە.</item>
+        <item quantity="other">…و %d تری دیکە.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">هەڵە بۆ یەکەم بابەت: %s</string>
     <string name="analyzer_settings_storage_category_label">بیرگە</string>
     <string name="analyzer_settings_lowstorage_title">سنووری کەمی بیرگە</string>
     <string name="analyzer_settings_lowstorage_desc">کاتێک بۆشایی ئازاد لەم ئاستە خوارتر بێت، SD Maid بیرگە بە تەواوبوو دادەنێت.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">ئۆتۆماتیکی</string>
     <string name="analyzer_settings_lowspace_notification_title">ئاگاداری کەمی بۆشایی</string>
     <string name="analyzer_settings_lowspace_notification_desc">پێش تەواوبوونی بیرگەکەت ئاگادارکردنەوە وەربگرە.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">هەرگیز لەناکاو بێ بۆشایی نەمێنیتەوە</string>
     <string name="analyzer_lowspace_hint_body">بەرزکردنەوە بکە بۆ وەرگرتنی ئاگاداری پێش تەواوبوونی بیرگەکەت، بۆ ئەوەی بتوانیت پاکی بکەیتەوە کاتێک هێشتا بۆشایی هەیە بۆ کارکردن.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">ببینە کە چی بە راستی بیرگەکەت پر دەکات. Analyzer نیشاندەدات کە جێگاکەت بۆ کوێ دەچێت. هەرێک لەم کارتانە تشیپێکی بیرگەیە لەسەر دەستگاکەت.</string>
     <string name="tour_analyzer_storage_body">بیرگەیەک بکەرەوە بۆ جیاکردنەوە بۆ ناو بەرنامە، مێدیا و فایلەکاندا، پاشان بەردەوام داکێشە بۆ دۆزینەوەی گەورەترین هۆکار.</string>
 </resources>

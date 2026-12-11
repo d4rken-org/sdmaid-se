@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Temps de pantalla: %1$s des de %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Darrera actualització: %s</string>
     <string name="appcontrol_item_installedat_x_label">Instal·lada a: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (base APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">S\'està calculant…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">No disponible</string>
+    <string name="appcontrol_apk_hash_split_description">Aquesta aplicació s\'instal·la mitjançant diversos fitxers APK. Només l\'APK base té un hash calculat.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 copiat al porta-retalls</string>
     <string name="shortcut_appcontrol_short">Control d\'aplicacions</string>
     <string name="shortcut_appcontrol_long">Gestioneu les aplicacions instal·lades</string>
     <string name="tour_appcontrol_search_body">Cerqueu una aplicació pel nom. Útil en dispositius amb moltes aplicacions instal·lades.</string>

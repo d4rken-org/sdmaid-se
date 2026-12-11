@@ -62,7 +62,16 @@
         <item quantity="one">በዚህ ፍጥነት %d ቀን የሚቆይ ቦታ ቀርቷል</item>
         <item quantity="other">በዚህ ፍጥነት %d ቀናት የሚቆይ ቦታ ቀርቷል</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">ስረዛው አልተጠናቀቀም</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d ንጥል ሊሰረዝ አልቻለም። ከፊሉ ቀድሞ ጠፍቶ ሊሆን ይችላል።</item>
+        <item quantity="other">%d ንጥሎች ሊሰረዙ አልቻሉም። ከፊላቸው ቀድሞ ጠፍቶ ሊሆን ይችላል።</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…እና ተጨማሪ %d።</item>
+        <item quantity="other">…እና ተጨማሪ %d።</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">ለመጀመሪያው ንጥል ስህተት፦ %s</string>
     <string name="analyzer_settings_storage_category_label">ማከማቻ</string>
     <string name="analyzer_settings_lowstorage_title">ዝቅተኛ ማከማቻ ገደብ</string>
     <string name="analyzer_settings_lowstorage_desc">ነፃ ቦታ ከዚህ በታች ሲወርድ፣ SD Maid ማከማቻውን እያለቀ እንደሆነ ይቆጥረዋል።</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">ራስ-ሰር</string>
     <string name="analyzer_settings_lowspace_notification_title">የዝቅተኛ ቦታ ማስጠንቀቂያ</string>
     <string name="analyzer_settings_lowspace_notification_desc">ማከማቻዎ ከማለቁ በፊት ማሳወቂያ ይቀበሉ።</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">ቦታ በማጣት በጭራሽ አትያዙ</string>
     <string name="analyzer_lowspace_hint_body">ማከማቻዎ ከማለቁ በፊት ማስጠንቀቂያ ለማግኘት ያሻሽሉ፣ ስለዚህም ገና የሚሰሩበት ቦታ እያለ ማጽዳት ይችላሉ።</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">የእርሳስዎን ሙሉ ሆኖ ምንኝ ነው ይመልከቱ። Analyzer የእርሳስ ቦታ ወደ ሚሄድበት ይወክሳል። እያንዳንዳቸው ካርዶች በመሳሪያ ላይ ማከመቻ ቦታ ናቸው።</string>
     <string name="tour_analyzer_storage_body">ማከመቻ ይክፈቱ ወደ ሐደግ, ሚዲያ እና ፋይሎች ለመክፈት, ከዚያ ታጠቁ ታላቁ ተጠያቂ ለማግኘት።</string>
 </resources>

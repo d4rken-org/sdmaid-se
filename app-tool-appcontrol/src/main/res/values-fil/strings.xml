@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Screen time: %1$s mula %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Huling na-update: %s</string>
     <string name="appcontrol_item_installedat_x_label">Na-install noong: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (base APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Kinakalkula…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Hindi available</string>
+    <string name="appcontrol_apk_hash_split_description">Naka-install ang app na ito bilang ilang APK file. Ang base APK lang ang hina-hash.</string>
+    <string name="appcontrol_apk_hash_copied_message">Nakopya ang SHA-256 sa clipboard</string>
     <string name="shortcut_appcontrol_short">Kontrol ng App</string>
     <string name="shortcut_appcontrol_long">Pamahalaan ang mga naka-install na app</string>
     <string name="tour_appcontrol_search_body">Maghanap ng app sa pamamagitan ng pangalan. Kapaki-pakinabang sa mga device na may maraming na-install na apps.</string>

@@ -58,7 +58,14 @@
     <plurals name="analyzer_storage_forecast_days">
         <item quantity="other">현재 속도로 약 %d일 분의 공간이 남았어요</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">삭제가 완료되지 않음</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="other">항목 %d개를 삭제할 수 없습니다. 일부는 이미 삭제되었을 수 있습니다.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="other">그 외 %d개 더...</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">첫 번째 항목의 오류: %s</string>
     <string name="analyzer_settings_storage_category_label">저장공간</string>
     <string name="analyzer_settings_lowstorage_title">저장공간 부족 기준</string>
     <string name="analyzer_settings_lowstorage_desc">여유 공간이 이 값 아래로 떨어지면 SD Maid는 저장공간이 부족한 것으로 판단해요.</string>
@@ -67,10 +74,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">자동</string>
     <string name="analyzer_settings_lowspace_notification_title">저장공간 부족 경고</string>
     <string name="analyzer_settings_lowspace_notification_desc">저장공간이 부족해지기 전에 알림을 받아보세요.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">저장공간 부족을 미리 알아채세요</string>
     <string name="analyzer_lowspace_hint_body">업그레이드하면 저장공간이 부족해지기 전에 경고를 받아서, 여유가 있을 때 미리 정리할 수 있어요.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">저장소를 실제로 어떻게 채우고 있는지 확인하세요. Analyzer는 공간이 어디로 가는지 매핑합니다. 이러한 각 카드는 기기의 저장소 칩입니다.</string>
     <string name="tour_analyzer_storage_body">저장소를 열어 앱, 미디어 및 파일로 분류한 후 계속 탭하여 가장 많은 공간을 차지하는 항목을 추적합니다.</string>
 </resources>

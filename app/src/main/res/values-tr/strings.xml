@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">Panel kartları</string>
     <string name="dashboard_card_config_desc">Hangi kartların gösterileceğini ve sıralarını yapılandırın</string>
     <string name="dashboard_card_config_header_title">Sıralamak için sürükleyin, göstermek/gizlemek için değiştirin</string>
+    <string name="dashboard_bottombar_ready_scan_hint">Taramaya hazır</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">Tek dokunuşla temizlemeye hazır</string>
     <string name="debug_debuglog_file_label">Kaydedilmiş günlük dosyası</string>
     <string name="debug_debuglog_recording_progress">Hata ayıklama günlüğü kaydediliyor</string>
     <string name="debug_debuglog_record_action">Hata ayıklama günlüğünü kaydet</string>

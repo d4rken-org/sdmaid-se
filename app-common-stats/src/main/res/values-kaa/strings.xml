@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 kun</string>
     <string name="stats_space_history_range_365d">1 yıl</string>
     <string name="stats_space_history_storage_title">Сақлау орны</string>
+    <string name="stats_space_history_current_free_label">Házir bos</string>
     <string name="stats_space_history_current_used_label">Ҳазирги пайдаланылған</string>
     <string name="stats_space_history_min_label">Минимал пайдаланылған</string>
     <string name="stats_space_history_max_label">Максимал пайдаланылған</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">Толық тарийх Pro функциясы болып табылады</string>
     <string name="stats_space_history_upgrade_body_v3">Hár bir saqlaw qurılması ushın 90 kúnlik tariyxtı kóriw ushın, yamasa uzaǵıraq saqlasań bir jılǵa shekem, jáne orın tawsılıp qalmastan aldın eskertiw alıw ushın jańalań.</string>
     <string name="stats_space_history_marker_freed">Босатылды %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s paydalanılǵan</string>
+    <string name="stats_space_history_reading_free">%1$s bos</string>
     <string name="stats_storage_type_primary">Тийкарғы сақлау орны</string>
     <string name="stats_storage_type_secondary">Қосымша сақлау орны</string>
     <string name="stats_storage_type_portable">Алмаламалы сақлау орны</string>

@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 ημέρες</string>
     <string name="stats_space_history_range_365d">1 χρόνο</string>
     <string name="stats_space_history_storage_title">Αποθηκευτικός χώρος</string>
+    <string name="stats_space_history_current_free_label">Ελεύθερο αυτή τη στιγμή</string>
     <string name="stats_space_history_current_used_label">Τρέχουσα χρήση</string>
     <string name="stats_space_history_min_label">Ελάχιστη χρήση</string>
     <string name="stats_space_history_max_label">Μέγιστη χρήση</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">Το πλήρες ιστορικό είναι λειτουργία Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Με αναβάθμιση, βλέπεις 90 ημέρες ιστορικού για κάθε συσκευή αποθήκευσης, ή έως ένα έτος αν το διατηρείς περισσότερο, και λαμβάνεις προειδοποίηση πριν εξαντληθεί ο χώρος.</string>
     <string name="stats_space_history_marker_freed">Ελευθερώθηκε %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s χρησιμοποιείται</string>
+    <string name="stats_space_history_reading_free">%1$s ελεύθερα</string>
     <string name="stats_storage_type_primary">Πρωτεύων αποθηκευτικός χώρος</string>
     <string name="stats_storage_type_secondary">Δευτερεύων αποθηκευτικός χώρος</string>
     <string name="stats_storage_type_portable">Φορητός αποθηκευτικός χώρος</string>

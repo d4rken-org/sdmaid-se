@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Isikhathi sesikrini: %1$s kusukela %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Kubuyekeziwe kokuqcina: %s</string>
     <string name="appcontrol_item_installedat_x_label">Kufakwe ngo: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (i-APK eyisisekelo)</string>
+    <string name="appcontrol_apk_hash_loading_label">Iyabala…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Akutholakali</string>
+    <string name="appcontrol_apk_hash_split_description">Le app ifakwe njengamafayela ambalwe e-APK. Kuhashwa i-APK eyisisekelo kuphela.</string>
+    <string name="appcontrol_apk_hash_copied_message">I-SHA-256 ikopishiwe ebhodini lokopisha</string>
     <string name="shortcut_appcontrol_short">Ukulawula Kohlelo</string>
     <string name="shortcut_appcontrol_long">Phatha izinhlelo zokusebenza ezifakiwe</string>
     <string name="tour_appcontrol_search_body">Hlola isicelo ngebizo. Kusiza kumathuluzi anenezingi zezicelweni ezifakwe.</string>

@@ -62,6 +62,16 @@
         <item quantity="one">Околу %d ден простор остал со оваа брзина</item>
         <item quantity="other">Околу %d денови простор остал со оваа брзина</item>
     </plurals>
+    <string name="analyzer_content_delete_incomplete_title">Бришењето не е завршено</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d ставка не можеше да се избрише. Делови од неа можеби веќе се отстранети.</item>
+        <item quantity="other">%d ставки не можеа да се избришат. Делови од нив можеби веќе се отстранети.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…и уште %d.</item>
+        <item quantity="other">…и уште %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Грешка за првата ставка: %s</string>
     <string name="analyzer_settings_storage_category_label">Складиште</string>
     <string name="analyzer_settings_lowstorage_title">Праг на низок простор</string>
     <string name="analyzer_settings_lowstorage_desc">Кога слободниот простор паѓа под оваа граница, SD Maid го третира складиштото како исцрпено.</string>

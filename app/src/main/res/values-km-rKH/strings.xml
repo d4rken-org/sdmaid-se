@@ -36,6 +36,8 @@
     <string name="dashboard_card_config_title">កាតផ្ទាំងគ្រប់គ្រង</string>
     <string name="dashboard_card_config_desc">កំណត់រចនាសម្ព័ន្ធកាតណាដែលត្រូវបានបង្ហាញ និងលំដាប់របស់វា</string>
     <string name="dashboard_card_config_header_title">អូសដើម្បីរៀបលំដាប់ឡើងវិញ បិទបើកដើម្បីបង្ហាញ/លាក់</string>
+    <string name="dashboard_bottombar_ready_scan_hint">ត្រៀមស្កេន</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">ត្រៀមសម្អាតដោយចុចតែមួយ</string>
     <string name="debug_debuglog_file_label">ឯកសារកំណត់ហេតុដែលត្រូវបានកត់ត្រា</string>
     <string name="debug_debuglog_recording_progress">កំពុងកត់ត្រាកំណត់ហេតុកែកំហុស</string>
     <string name="debug_debuglog_record_action">កត់ត្រាកំណត់ហេតុកែកំហុស</string>

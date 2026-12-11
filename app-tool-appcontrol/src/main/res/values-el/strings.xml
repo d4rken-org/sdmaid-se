@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Χρόνος χρήσης οθόνης: %1$s από %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Τελευταία ενημέρωση: %s</string>
     <string name="appcontrol_item_installedat_x_label">Εγκαταστάθηκε στις: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (βασικό APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Υπολογισμός…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Μη διαθέσιμο</string>
+    <string name="appcontrol_apk_hash_split_description">Αυτή η εφαρμογή είναι εγκατεστημένη ως πολλαπλά αρχεία APK. Υπολογίζεται μόνο το βασικό APK.</string>
+    <string name="appcontrol_apk_hash_copied_message">Το SHA-256 αντιγράφηκε στο πρόχειρο</string>
     <string name="shortcut_appcontrol_short">Έλεγχος Εφαρμογής</string>
     <string name="shortcut_appcontrol_long">Διαχείριση εγκατεστημένων εφαρμογών</string>
     <string name="tour_appcontrol_search_body">Αναζητήστε μια εφαρμογή κατά όνομα. Χρήσιμο σε συσκευές με πολλές εγκατεστημένες εφαρμογές.</string>

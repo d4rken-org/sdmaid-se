@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Pantaila-denbora: %1$s %2$s-etik</string>
     <string name="appcontrol_item_lastupdate_x_label">Azken eguneratzea: %s</string>
     <string name="appcontrol_item_installedat_x_label">Instalatuta: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (oinarrizko APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Kalkulatzen…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Ez dago erabilgarri</string>
+    <string name="appcontrol_apk_hash_split_description">Aplikazioa hainbat APK fitxategitan instalatuta dago. Oinarrizko APKaren hash-a soilik kalkulatzen da.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 arbelera kopiatu da</string>
     <string name="shortcut_appcontrol_short">App Control</string>
     <string name="shortcut_appcontrol_long">Kudeatu instalatutako aplikazioak</string>
     <string name="tour_appcontrol_search_body">Bilatu aplikazio bat izenaren bidez. Baliagarria da aplikazio asko instalatuta dituzten gailuetan.</string>

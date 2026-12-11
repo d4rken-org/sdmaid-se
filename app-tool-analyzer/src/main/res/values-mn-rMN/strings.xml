@@ -62,7 +62,16 @@
         <item quantity="one">Энэ хурдаар ойролцоогоор %d өдрийн санах ой үлдсэн</item>
         <item quantity="other">Энэ хурдаар ойролцоогоор %d өдрийн санах ой үлдсэн</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Устгал дууссангүй</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d зүйлийг устгаж чадсангүй. Үүний хэсэг нь аль хэдийн алга болсон байж магадгүй.</item>
+        <item quantity="other">%d зүйлийг устгаж чадсангүй. Тэдгээрийн хэсэг нь аль хэдийн алга болсон байж магадгүй.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…болон өөр %d.</item>
+        <item quantity="other">…болон өөр %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Эхний зүйлийн алдаа: %s</string>
     <string name="analyzer_settings_storage_category_label">Санах ой</string>
     <string name="analyzer_settings_lowstorage_title">Бага санах ойн босго</string>
     <string name="analyzer_settings_lowstorage_desc">Чөлөө орон доош унах үед SD Maid санах ойг шавхагдаж байна гэж үздэг.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Автоматаар</string>
     <string name="analyzer_settings_lowspace_notification_title">Бага санах ойн анхааруулга</string>
     <string name="analyzer_settings_lowspace_notification_desc">Таны санах ой шавхагдахаас өмнө мэдэгдэл авна уу.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Санах ойгүй болохоос сэргийлэх</string>
     <string name="analyzer_lowspace_hint_body">Таны санах ой шавхагдахаас өмнө анхааруулга авахын тулд сайжруулж аваарай, ингээснээр ажиллах орон үлдсэн байхад цэвэрлэх боломж болно.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Танай санг юу дүүргэж байгаагаа үзнэ үү. Analyzer нь танай зай хаана явж байгаагаа харуулдаг. Эдгээр карт тус бүр нь таны төхөөрөмжийн сан юм.</string>
     <string name="tour_analyzer_storage_body">Санг нээж апп, медиа ба файл болгон задалж, дараа нь хамгийн их зай эзэлсэн зүйлүүдийг олохын тулд дахин дахин дарна.</string>
 </resources>

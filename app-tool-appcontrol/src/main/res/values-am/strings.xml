@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">የማያ ጊዜ: %1$s ከ%2$s ጀምሮ</string>
     <string name="appcontrol_item_lastupdate_x_label">በመጨረሻ ተዘምኗል: %s</string>
     <string name="appcontrol_item_installedat_x_label">የተጫነበት: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (መሠረታዊ APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">በማስላት ላይ…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">አይገኝም</string>
+    <string name="appcontrol_apk_hash_split_description">ይህ መተግበሪያ በበርካታ APK ፋይሎች ተጭኗል። የሚሰላው መሠረታዊው APK ብቻ ነው።</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 ወደ ክሊፕቦርድ ተቀድቷል</string>
     <string name="shortcut_appcontrol_short">የመተግበሪያ ቁጥጥር</string>
     <string name="shortcut_appcontrol_long">የተጫኑ መተግበሪያዎችን ያስተዳድሩ</string>
     <string name="tour_appcontrol_search_body">ፕሮግራም በስም ለመፈለግ። ብዙ ተተከሉ ፕሮግራሞች ያሉበት ዲቫይስ ላይ ጠቃሚ።</string>

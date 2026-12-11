@@ -145,6 +145,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Čas obrazovky: %1$s od %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Naposledy aktualizované: %s</string>
     <string name="appcontrol_item_installedat_x_label">Nainštalované: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (základný APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Výpočet…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Nie je k dispozícii</string>
+    <string name="appcontrol_apk_hash_split_description">Táto aplikácia je nainštalovaná ako viacero súborov APK. Hashuje sa iba základný APK.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 bol skopírovaný do schránky</string>
     <string name="shortcut_appcontrol_short">Kontrola aplikácií</string>
     <string name="shortcut_appcontrol_long">Správa nainštalovaných aplikácií</string>
     <string name="tour_appcontrol_search_body">Vyhľadajte aplikáciu podľa názvu. Užitočné na zariadeniach s mnohými nainštalovanými aplikáciami.</string>

@@ -60,6 +60,7 @@
     <string name="stats_space_history_range_180d">180 dni</string>
     <string name="stats_space_history_range_365d">1 leto</string>
     <string name="stats_space_history_storage_title">Shramba</string>
+    <string name="stats_space_history_current_free_label">Trenutno prosto</string>
     <string name="stats_space_history_current_used_label">Trenutno uporabljeno</string>
     <string name="stats_space_history_min_label">Najmanj uporabljeno</string>
     <string name="stats_space_history_max_label">Največ uporabljeno</string>
@@ -68,6 +69,8 @@
     <string name="stats_space_history_upgrade_title">Polna zgodovina je funkcija Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Z nadgradnjo si lahko ogledaš 90 dni zgodovine za vsako napravo za shranjevanje ali do leta, če jo hraniš dlje, in dobiš opozorilo, preden zmanjka prostora.</string>
     <string name="stats_space_history_marker_freed">Sproščeno %1$s</string>
+    <string name="stats_space_history_reading_used">Uporabljeno: %1$s</string>
+    <string name="stats_space_history_reading_free">Prosto: %1$s</string>
     <string name="stats_storage_type_primary">Primarna pomnilniška naprava</string>
     <string name="stats_storage_type_secondary">Sekundarna pomnilniška naprava</string>
     <string name="stats_storage_type_portable">Prenosna pomnilniška naprava</string>

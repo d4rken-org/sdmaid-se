@@ -42,6 +42,7 @@
     <string name="stats_space_history_range_180d">180日</string>
     <string name="stats_space_history_range_365d">1年</string>
     <string name="stats_space_history_storage_title">ストレージ</string>
+    <string name="stats_space_history_current_free_label">現在の空き容量</string>
     <string name="stats_space_history_current_used_label">現在の使用量</string>
     <string name="stats_space_history_min_label">最小使用量</string>
     <string name="stats_space_history_max_label">最大使用量</string>
@@ -50,6 +51,8 @@
     <string name="stats_space_history_upgrade_title">全履歴はプロ機能です</string>
     <string name="stats_space_history_upgrade_body_v3">アップグレードすると、ストレージデバイスごとに 90 日分の履歴を確認できます。長く保存している場合は最大 1 年分まで確認でき、空き容量が不足する前に警告を受け取れます。</string>
     <string name="stats_space_history_marker_freed">%1$s解放</string>
+    <string name="stats_space_history_reading_used">%1$s 使用中</string>
+    <string name="stats_space_history_reading_free">%1$s 空き</string>
     <string name="stats_storage_type_primary">プライマリストレージ</string>
     <string name="stats_storage_type_secondary">セカンダリストレージ</string>
     <string name="stats_storage_type_portable">ポータブルストレージ</string>

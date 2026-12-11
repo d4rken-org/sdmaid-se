@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 dies</string>
     <string name="stats_space_history_range_365d">1 any</string>
     <string name="stats_space_history_storage_title">Emmagatzematge</string>
+    <string name="stats_space_history_current_free_label">Lliure actualment</string>
     <string name="stats_space_history_current_used_label">Utilització actual</string>
     <string name="stats_space_history_min_label">Mínim utilitzat</string>
     <string name="stats_space_history_max_label">Màxim utilitzat</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">L’historial complet és una funció del Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Milloreu per veure 90 dies d\'historial de cada dispositiu d\'emmagatzematge, o fins a un any si el conserves durant més temps, i rebeu un avís abans que us quedeu sense espai.</string>
     <string name="stats_space_history_marker_freed">S\'ha alliberat %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s utilitzats</string>
+    <string name="stats_space_history_reading_free">%1$s lliures</string>
     <string name="stats_storage_type_primary">Emmagatzematge primari</string>
     <string name="stats_storage_type_secondary">Emmagatzematge secundari</string>
     <string name="stats_storage_type_portable">Emmagatzematge portàtil</string>

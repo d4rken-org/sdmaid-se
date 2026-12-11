@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">ഡാഷ്ബോർഡ് കാർഡുകൾ</string>
     <string name="dashboard_card_config_desc">ഏത് കാർഡുകൾ കാണിക്കണമെന്നും അവയുടെ ക്രമവും കൊൺഫിഗർ ചെയ്യുക</string>
     <string name="dashboard_card_config_header_title">പുനർക്രമീകരിക്കാൻ വലിച്ചിടുക, കാണിക്കാൻ/മറയ്ക്കാൻ ടോഗ്ഗൽ ചെയ്യുക</string>
+    <string name="dashboard_bottombar_ready_scan_hint">സ്കാൻ ചെയ്യാൻ തയ്യാറാണ്</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">ഒറ്റ ടാപ്പിൽ വൃത്തിയാക്കാൻ തയ്യാറാണ്</string>
     <string name="debug_debuglog_file_label">രേഖപ്പെടുത്തിയ ലോഗ് ഫയൽ</string>
     <string name="debug_debuglog_recording_progress">ഡീബഗ് ലോഗ് രേഖപ്പെടുത്തുന്നു</string>
     <string name="debug_debuglog_record_action">ഡീബഗ് ലോഗ് രേഖപ്പെടുത്തുക</string>

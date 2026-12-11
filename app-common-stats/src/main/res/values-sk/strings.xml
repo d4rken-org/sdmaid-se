@@ -60,6 +60,7 @@
     <string name="stats_space_history_range_180d">180 dní</string>
     <string name="stats_space_history_range_365d">1 rok</string>
     <string name="stats_space_history_storage_title">Úložisko</string>
+    <string name="stats_space_history_current_free_label">Momentálne voľné</string>
     <string name="stats_space_history_current_used_label">Aktuálne použité</string>
     <string name="stats_space_history_min_label">Minimálne použité</string>
     <string name="stats_space_history_max_label">Maximálne použité</string>
@@ -68,6 +69,8 @@
     <string name="stats_space_history_upgrade_title">Plná história je funkcia Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Vyššia verzia zobrazí históriu úložia za 90 dní pre každé úložné zariadenie, alebo až za rok, ak ju uchovávate dlhšie, a upozorní vás, skôr než dôjde miesto.</string>
     <string name="stats_space_history_marker_freed">Uvoľnené %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s použitých</string>
+    <string name="stats_space_history_reading_free">%1$s voľných</string>
     <string name="stats_storage_type_primary">Primárne úložisko</string>
     <string name="stats_storage_type_secondary">Sekundárne úložisko</string>
     <string name="stats_storage_type_portable">Prenosné úložisko</string>

@@ -62,7 +62,16 @@
         <item quantity="one">ఈ రేటుతో సుమారు %d రోజు నిల్వ మిగిలి ఉంది</item>
         <item quantity="other">ఈ రేటుతో సుమారు %d రోజుల నిల్వ మిగిలి ఉంది</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">తొలగింపు పూర్తికాలేదు</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d అంశాన్ని తొలగించలేకపోయాం. దానిలో కొంత భాగం ఇప్పటికే తొలగిపోయి ఉండవచ్చు.</item>
+        <item quantity="other">%d అంశాలను తొలగించలేకపోయాం. వాటిలో కొన్ని భాగాలు ఇప్పటికే తొలగిపోయి ఉండవచ్చు.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…మరో %d.</item>
+        <item quantity="other">…మరో %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">మొదటి అంశం కోసం లోపం: %s</string>
     <string name="analyzer_settings_storage_category_label">నిల్వ</string>
     <string name="analyzer_settings_lowstorage_title">తక్కువ నిల్వ థ్రెషోల్డ్</string>
     <string name="analyzer_settings_lowstorage_desc">ఖాళీ స్థలం దీని కంటే తగ్గినప్పుడు, SD Maid నిల్వ అయిపోతున్నట్లు పరిగణిస్తుంది.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">ఆటోమేటిక్</string>
     <string name="analyzer_settings_lowspace_notification_title">తక్కువ స్థల హెచ్చరిక</string>
     <string name="analyzer_settings_lowspace_notification_desc">మీ నిల్వ అయిపోయే ముందు నోటిఫికేషన్ పొందండి.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">ఎప్పుడూ స్థలం లేకుండా చిక్కుకోకండి</string>
     <string name="analyzer_lowspace_hint_body">మీ నిల్వ అయిపోయే ముందు హెచ్చరిక పొందడానికి అప్‌గ్రేడ్ చేయండి, తద్వారా ఇంకా పని చేయడానికి స్థలం ఉన్నప్పుడే మీరు క్లీన్ చేసుకోవచ్చు.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">మీ నిల్వ ఏ విధంగా నిండుతున్నదో చూడండి. విశ్లేషకం మీ స్థలం ఎక్కడకు వెళ్లిందో మ్యాప్ చేస్తుంది. ఈ ప్రతిఒక్క కార్డు మీ పరికరంలో ఒక నిల్వ చిప్.</string>
     <string name="tour_analyzer_storage_body">నిల్వను తెరిచి దానిని యాప్‌లు, మీడియా మరియు ఫైల్‌లుగా విభజించండి, ఆపై నిల్వను ఎక్కువగా ఆక్రమించిన వాటిని ట్రాక్ చేయడానికి నొక్కడం కొనసాగించండి.</string>
 </resources>

@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">سکرین ٹائم: %1$s بعد %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">آخری اپڈیٹ: %s</string>
     <string name="appcontrol_item_installedat_x_label">انسٹال کی تاریخ: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (بنیادی APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">حساب ہو رہا ہے…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">دستیاب نہیں</string>
+    <string name="appcontrol_apk_hash_split_description">یہ ایپ کئی APK فائلوں کے طور پر انسٹال ہے۔ صرف بنیادی APK کا ہیش بنایا جاتا ہے۔</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 کلپ بورڈ پر کاپی ہو گیا</string>
     <string name="shortcut_appcontrol_short">ایپ کنٹرول</string>
     <string name="shortcut_appcontrol_long">انسٹال شدہ ایپس کا انتظام</string>
     <string name="tour_appcontrol_search_body">نام کی بنیاد پر ایک ایپ تلاش کریں۔ بہت سی انسٹال شدہ ایپوں والے آلات پر مفید۔</string>

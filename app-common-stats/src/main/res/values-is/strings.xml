@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 dagar</string>
     <string name="stats_space_history_range_365d">1 ár</string>
     <string name="stats_space_history_storage_title">Geymsla</string>
+    <string name="stats_space_history_current_free_label">Laust núna</string>
     <string name="stats_space_history_current_used_label">Núverandi not</string>
     <string name="stats_space_history_min_label">Lægsta not</string>
     <string name="stats_space_history_max_label">Hæsta not</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">Full saga er Pro eiginleiki</string>
     <string name="stats_space_history_upgrade_body_v3">Uppfærðu til að sjá 90 daga sögu fyrir hvert geymslutæki, eða allt að ári ef þú geymir hana lengur, og fá viðvörun áður en plássið klárast.</string>
     <string name="stats_space_history_marker_freed">Frelsadði %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s í notkun</string>
+    <string name="stats_space_history_reading_free">%1$s laust</string>
     <string name="stats_storage_type_primary">Aðalgeymsla</string>
     <string name="stats_storage_type_secondary">Aukaleg geymsla</string>
     <string name="stats_storage_type_portable">Flætanleg geymsla</string>

@@ -62,7 +62,16 @@
         <item quantity="one">Aproximadamente %d día de espazo a este ritmo</item>
         <item quantity="other">Aproximadamente %d días de espazo a este ritmo</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Borrado incompleto</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">Non se puido borrar %d elemento. É posible que parte del xa non exista.</item>
+        <item quantity="other">Non se puideron borrar %d elementos. É posible que parte deles xa non exista.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…e %d máis.</item>
+        <item quantity="other">…e %d máis.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Erro do primeiro elemento: %s</string>
     <string name="analyzer_settings_storage_category_label">Almacenamento</string>
     <string name="analyzer_settings_lowstorage_title">Limiares de almacenamento baixo</string>
     <string name="analyzer_settings_lowstorage_desc">Cando o espazo libre cae por debaixo disto, SD Maid trata o almacenamento como se estivese a rematar.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automático</string>
     <string name="analyzer_settings_lowspace_notification_title">Aviso de espazo baixo</string>
     <string name="analyzer_settings_lowspace_notification_desc">Recibe unha notificación antes de que o teu almacenamento se remata.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Nunca te quedes sen espazo</string>
     <string name="analyzer_lowspace_hint_body">Actualiza para recibir un aviso antes de que o teu almacenamento se remata, para que poidas limpiar mentres aínda hai espazo para traballar.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Mira que é o que realmente está enchendo o teu almacenamento. Analyzer amosa onde vai o teu espazo. Cada unha destas tarxetas é un chip de almacenamento no teu dispositivo.</string>
     <string name="tour_analyzer_storage_body">Abre un almacenamento para desglosalo en aplicacións, multimedia e ficheiros, logo segue tocando para atopar os maiores culpables.</string>
 </resources>

@@ -1,49 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="squeezer_explanation_short">Compresser les images et vidéos pour réduire l’espace utilisé.</string>
+    <string name="squeezer_explanation_short">Compresser les images et les vidéos pour libérer de l’espace.</string>
     <plurals name="squeezer_result_x_images_found">
         <item quantity="one">%d élément a été trouvé</item>
         <item quantity="other">%d éléments ont été trouvés</item>
     </plurals>
     <plurals name="squeezer_result_x_estimated_savings">
-        <item quantity="one">~%s en moins</item>
-        <item quantity="other">~%s en moins</item>
+        <item quantity="one">~%s de gain</item>
+        <item quantity="other">~%s de gain</item>
     </plurals>
     <plurals name="squeezer_result_x_images_compressed">
         <item quantity="one">%d élément a été compressé</item>
         <item quantity="other">%d éléments ont été compressés</item>
     </plurals>
     <plurals name="squeezer_result_x_items_failed">
-        <item quantity="one">%d en échec</item>
-        <item quantity="other">%d en échec</item>
+        <item quantity="one">%d échec</item>
+        <item quantity="other">%d échecs</item>
     </plurals>
     <plurals name="squeezer_result_x_metadata_unpreservable">
-        <item quantity="one">%d conservé inchangé (les métadonnées n’ont pas pu être préservées)</item>
-        <item quantity="other">%d conservés inchangés (les métadonnées n’ont pas pu être préservées)</item>
+        <item quantity="one">%d fichier intact (métadonnées impossibles à conserver)</item>
+        <item quantity="other">%d fichiers intacts (métadonnées impossibles à conserver)</item>
     </plurals>
     <plurals name="squeezer_result_x_skipped_inaccessible">
-        <item quantity="one">%d fichier ignoré (non accessible)</item>
-        <item quantity="other">%d fichiers ignorés (non accessibles)</item>
+        <item quantity="one">%d fichier ignoré (inaccessible)</item>
+        <item quantity="other">%d fichiers ignorés (inaccessibles)</item>
     </plurals>
     <plurals name="squeezer_result_x_skipped_lossy_aux">
-        <item quantity="one">%d ignoré (HDR/profondeur préservés)</item>
-        <item quantity="other">%d ignorés (HDR/profondeur préservés)</item>
+        <item quantity="one">%d photo ignorée (données HDR/de profondeur préservées)</item>
+        <item quantity="other">%d photos ignorées (données HDR/de profondeur préservées)</item>
     </plurals>
     <plurals name="squeezer_result_x_skipped_motion_photo">
-        <item quantity="one">%d ignoré (Motion Photo)</item>
-        <item quantity="other">%d ignorés (Motion Photos)</item>
+        <item quantity="one">%d photo avec mouvement ignorée</item>
+        <item quantity="other">%d photos avec mouvement ignorées</item>
     </plurals>
     <plurals name="squeezer_result_x_skipped_oversized">
-        <item quantity="one">%d ignoré (photo très volumineuse)</item>
-        <item quantity="other">%d ignorés (photos très volumineuses)</item>
+        <item quantity="one">%d photo de très grandes dimensions ignorée</item>
+        <item quantity="other">%d photos de très grandes dimensions ignorées</item>
     </plurals>
     <plurals name="squeezer_result_x_skipped_protected">
-        <item quantity="one">%d ignoré (protégé)</item>
-        <item quantity="other">%d ignorés (protégés)</item>
+        <item quantity="one">%d fichier ignoré (protégé)</item>
+        <item quantity="other">%d fichiers ignorés (protégés)</item>
     </plurals>
     <plurals name="squeezer_result_x_unchanged_not_smaller">
-        <item quantity="one">%d inchangé (pas plus petit)</item>
-        <item quantity="other">%d inchangés (pas plus petits)</item>
+        <item quantity="one">%d fichier intact (aucun gain de taille)</item>
+        <item quantity="other">%d fichiers intacts (aucun gain de taille)</item>
     </plurals>
     <plurals name="squeezer_preview_x_images">
         <item quantity="one">%d élément choisi</item>
@@ -52,47 +52,47 @@
     <string name="squeezer_min_size_title">Taille minimale des fichiers</string>
     <string name="squeezer_min_size_description">Ignorer les fichiers plus petits que cette taille.</string>
     <string name="squeezer_min_age_title">Âge minimal des fichiers</string>
-    <string name="squeezer_min_age_description">N\'inclure que les fichiers plus anciens que cet âge.</string>
-    <string name="squeezer_compression_settings_label">Général</string>
-    <string name="squeezer_quality_description">Une qualité inférieure implique une taille de fichier plus petite, mais une qualité visuelle moindre.</string>
-    <string name="squeezer_types_category_label">Paramètres d\'image</string>
-    <string name="squeezer_protected_category_label">Ce qui est perdu</string>
+    <string name="squeezer_min_age_description">N’inclure que les fichiers dont l’âge dépasse ce seuil.</string>
+    <string name="squeezer_compression_settings_label">Généralités</string>
+    <string name="squeezer_quality_description">Une valeur plus faible réduit davantage la taille des fichiers, mais dégrade leur qualité visuelle.</string>
+    <string name="squeezer_types_category_label">Paramètres des images</string>
+    <string name="squeezer_protected_category_label">Données perdues à la compression</string>
     <string name="squeezer_video_settings_category_label">Paramètres vidéo</string>
     <string name="squeezer_type_jpeg_title">JPEG</string>
-    <string name="squeezer_type_jpeg_description">Inclut les images JPEG (.jpg, .jpeg). Le réencodage utilise l\'encodeur JPEG intégré à Android. La date, la position et les autres métadonnées EXIF sont conservées.</string>
+    <string name="squeezer_type_jpeg_description">Inclure les images JPEG (.jpg, .jpeg). Le réencodage utilise l’encodeur JPEG intégré à Android. La date, les données de localisation et les autres métadonnées EXIF sont conservées.</string>
     <string name="squeezer_type_webp_title">WebP</string>
-    <string name="squeezer_type_webp_description">Inclut les images WebP (.webp). Le réencodage utilise l\'encodeur WebP intégré à Android. La date, la position et les autres métadonnées EXIF sont conservées.</string>
+    <string name="squeezer_type_webp_description">Inclure les images WebP (.webp). Le réencodage utilise l’encodeur WebP intégré à Android. La date, les données de localisation et les autres métadonnées EXIF sont conservées.</string>
     <string name="squeezer_type_heic_title">HEIC/HEIF</string>
-    <string name="squeezer_type_heic_description">Inclure les images HEIC/HEIF (.heic, .heif). La date, l’emplacement et les autres métadonnées EXIF sont conservés. Les cartes de gain HDR, les données de profondeur et les photos Live/Motion associées ne peuvent pas être préservées ; les fichiers multi-images sont ignorés.</string>
+    <string name="squeezer_type_heic_description">Inclure les images HEIC/HEIF (.heic, .heif). La date, les données de localisation et les autres métadonnées EXIF sont conservées. Les cartes de gain HDR, les données de profondeur et les fichiers associés aux Live Photos et aux photos avec mouvement ne peuvent pas être conservés. Les fichiers à plusieurs images sont ignorés.</string>
     <string name="squeezer_type_video_title">Vidéo MP4</string>
-    <string name="squeezer_type_video_description">Inclut les fichiers vidéo MP4 (.mp4). La piste vidéo est réencodée à un débit plus faible par l\'encodeur vidéo de l\'appareil, la piste audio est copiée sans modification, et le fichier reste au format MP4.</string>
-    <string name="squeezer_skip_compressed_title">Ignorer les images déjà compressées</string>
+    <string name="squeezer_type_video_description">Inclure les fichiers vidéo MP4 (.mp4). L’encodeur vidéo de l’appareil réencode la piste vidéo à un débit plus faible. La piste audio est copiée sans modification et le fichier reste au format MP4.</string>
+    <string name="squeezer_skip_compressed_title">Ignorer les fichiers déjà compressés</string>
     <string name="squeezer_skip_compressed_description">Ignorer les fichiers déjà compressés par SD Maid.</string>
-    <string name="squeezer_exif_marker_title">Écrire le marqueur EXIF</string>
-    <string name="squeezer_exif_marker_description">Ajouter un marqueur au champ de commentaire utilisateur EXIF de l’image pour empêcher la recompression, même si l’historique de compression est effacé.</string>
-    <string name="squeezer_include_lossy_aux_title">Compresser les photos HDR et de profondeur</string>
-    <string name="squeezer_include_lossy_aux_description">Inclut les photos avec des données HDR ou de profondeur. La compression les supprime : les photos HDR deviennent des photos normales, les photos en mode portrait perdent les données utilisées pour le flou d\'arrière-plan. Les fichiers HEIC multi-images restent ignorés.</string>
-    <string name="squeezer_include_motion_photos_title">Compresser les Motion Photos</string>
-    <string name="squeezer_include_motion_photos_description">Inclut les Motion Photos. La compression conserve l\'image fixe et supprime le clip vidéo.</string>
-    <string name="squeezer_include_oversized_title">Compresser les photos très volumineuses</string>
-    <string name="squeezer_include_oversized_description">Inclure les photos dont la largeur ou la hauteur est d’au moins 8192 pixels. La compression divise leur largeur et leur hauteur par deux, et les divise à nouveau si nécessaire, jusqu’à ce que les deux soient inférieures à 8192 pixels.</string>
-    <string name="squeezer_estimated_savings_format">~%s en moins</string>
-    <string name="squeezer_no_savings_expected">Économies limitées</string>
+    <string name="squeezer_exif_marker_title">Ajouter un marqueur EXIF</string>
+    <string name="squeezer_exif_marker_description">Ajouter un marqueur au champ de commentaire utilisateur des métadonnées EXIF de l’image pour empêcher une nouvelle compression, même si l’historique de compression est effacé.</string>
+    <string name="squeezer_include_lossy_aux_title">Compresser les photos HDR ou avec données de profondeur</string>
+    <string name="squeezer_include_lossy_aux_description">Inclure les photos qui contiennent des données HDR ou de profondeur. La compression supprime ces données : les photos HDR deviennent des photos ordinaires et les photos en mode portrait perdent les données de profondeur utilisées pour le flou d’arrière-plan. Les fichiers HEIC à plusieurs images restent ignorés.</string>
+    <string name="squeezer_include_motion_photos_title">Compresser les photos avec mouvement</string>
+    <string name="squeezer_include_motion_photos_description">Inclure les photos avec mouvement. La compression conserve l’image fixe et supprime la séquence vidéo.</string>
+    <string name="squeezer_include_oversized_title">Compresser les photos de très grandes dimensions</string>
+    <string name="squeezer_include_oversized_description">Inclure les photos dont la largeur ou la hauteur atteint au moins 8 192 pixels. La compression divise leur largeur et leur hauteur par deux autant de fois que nécessaire, jusqu’à ce que ces deux dimensions soient inférieures à 8 192 pixels.</string>
+    <string name="squeezer_estimated_savings_format">~%s de gain</string>
+    <string name="squeezer_no_savings_expected">Gain limité</string>
     <string name="squeezer_current_size_format">Taille : %s</string>
-    <string name="squeezer_chip_compressed_before">Compressée</string>
+    <string name="squeezer_chip_compressed_before">Compressé</string>
     <string name="squeezer_chip_hdr_depth">HDR/profondeur</string>
-    <string name="squeezer_chip_motion_photo">Motion Photo</string>
-    <string name="squeezer_chip_downscaled">Réduite</string>
-    <string name="squeezer_markers_dialog_title">À propos de ces indicateurs</string>
-    <string name="squeezer_markers_compressed_before_description">SD Maid a déjà compressé ce fichier. Le compresser à nouveau réduit la qualité pour un gain minime.</string>
-    <string name="squeezer_markers_hdr_depth_description">Cette photo contient des données HDR ou de profondeur que la compression ne peut pas conserver. Une photo HDR redevient une photo normale, et une photo en mode portrait perd les données de profondeur utilisées pour le flou d\'arrière-plan.</string>
-    <string name="squeezer_markers_motion_photo_description">Il s\'agit d\'une Motion Photo. La compression conserve l\'image fixe et supprime le clip vidéo.</string>
-    <string name="squeezer_markers_downscaled_description">Cette photo a une largeur ou une hauteur d’au moins 8192 pixels. La compression divise sa largeur et sa hauteur par deux, et les divise à nouveau si nécessaire, jusqu’à ce que les deux soient inférieures à 8192 pixels.</string>
+    <string name="squeezer_chip_motion_photo">Photo avec mouvement</string>
+    <string name="squeezer_chip_downscaled">Résolution à réduire</string>
+    <string name="squeezer_markers_dialog_title">À propos de ces marqueurs</string>
+    <string name="squeezer_markers_compressed_before_description">SD Maid a déjà compressé ce fichier. Une nouvelle compression réduit sa qualité pour un gain d’espace minime.</string>
+    <string name="squeezer_markers_hdr_depth_description">Cette photo contient des données HDR ou de profondeur que la compression ne peut pas conserver. Une photo HDR devient une photo ordinaire et une photo en mode portrait perd les données de profondeur utilisées pour le flou d’arrière-plan.</string>
+    <string name="squeezer_markers_motion_photo_description">Il s’agit d’une photo avec mouvement. La compression conserve l’image fixe et supprime la séquence vidéo.</string>
+    <string name="squeezer_markers_downscaled_description">La largeur ou la hauteur de cette photo atteint au moins 8 192 pixels. La compression divise sa largeur et sa hauteur par deux autant de fois que nécessaire, jusqu’à ce que ces deux dimensions soient inférieures à 8 192 pixels.</string>
     <string name="squeezer_compress_action">Compresser</string>
     <string name="squeezer_compress_all_action">Tout compresser</string>
     <string name="squeezer_preview_dialog_title">Confirmer la compression</string>
     <string name="squeezer_preview_total_size">Taille totale</string>
-    <string name="squeezer_preview_estimated_savings">Économies probables</string>
+    <string name="squeezer_preview_estimated_savings">Gain d’espace estimé</string>
     <string name="squeezer_history_title">Historique de compression</string>
     <plurals name="squeezer_history_summary">
         <item quantity="one">%1$d élément (%2$s)</item>
@@ -100,47 +100,47 @@
     </plurals>
     <string name="squeezer_history_empty">Aucun historique de compression</string>
     <string name="squeezer_history_clear_title">Effacer l’historique de compression</string>
-    <string name="squeezer_history_clear_message">Les fichiers déjà compressés pourront être compressés de nouveau. Les fichiers eux-mêmes ne sont pas affectés.</string>
+    <string name="squeezer_history_clear_message">Les fichiers déjà compressés pourront être compressés de nouveau. Cette opération ne modifie pas les fichiers eux-mêmes.</string>
     <string name="squeezer_onboarding_original_label">Originale</string>
     <string name="squeezer_onboarding_compressed_label">Après compression</string>
-    <string name="squeezer_onboarding_video_original_label">Image de la vidéo</string>
+    <string name="squeezer_onboarding_video_original_label">Image de la vidéo originale</string>
     <string name="squeezer_onboarding_video_compressed_label">Aperçu (approximatif)</string>
     <string name="squeezer_onboarding_video_quality_disclaimer">La qualité réelle de la vidéo peut différer</string>
     <string name="squeezer_compare_action">Afficher la comparaison</string>
-    <string name="squeezer_no_example_found">Aucune image n’a été trouvée dans les chemins définis.</string>
-    <string name="squeezer_result_empty_message">Aucun média compressible n’a été trouvé.</string>
-    <string name="squeezer_result_empty_protected">Rien à compresser. Ignorés : %s. Active l\'option correspondante dans les paramètres pour les inclure.</string>
+    <string name="squeezer_no_example_found">Aucune image n’a été trouvée dans les dossiers choisis.</string>
+    <string name="squeezer_result_empty_message">Aucun fichier multimédia compressible n’a été trouvé.</string>
+    <string name="squeezer_result_empty_protected">Rien à compresser. Éléments ignorés : %s. Activez l’option correspondante dans les paramètres pour les inclure.</string>
     <plurals name="squeezer_result_empty_x_lossy_aux">
-        <item quantity="one">%d photo HDR/profondeur</item>
-        <item quantity="other">%d photos HDR/profondeur</item>
+        <item quantity="one">%d photo HDR ou avec données de profondeur</item>
+        <item quantity="other">%d photos HDR ou avec données de profondeur</item>
     </plurals>
     <plurals name="squeezer_result_empty_x_motion_photo">
-        <item quantity="one">%d Motion Photo</item>
-        <item quantity="other">%d Motion Photos</item>
+        <item quantity="one">%d photo avec mouvement</item>
+        <item quantity="other">%d photos avec mouvement</item>
     </plurals>
     <plurals name="squeezer_result_empty_x_oversized">
-        <item quantity="one">%d photo très volumineuse</item>
-        <item quantity="other">%d photos très volumineuses</item>
+        <item quantity="one">%d photo de très grandes dimensions</item>
+        <item quantity="other">%d photos de très grandes dimensions</item>
     </plurals>
     <plurals name="squeezer_setup_path_dropped_message">
-        <item quantity="one">%d emplacement ne peut pas être utilisé pour la compression et a été supprimé. La compression nécessite un accès direct à la mémoire interne.</item>
-        <item quantity="other">%d emplacements ne peuvent pas être utilisés pour la compression et ont été supprimés. La compression nécessite un accès direct à la mémoire interne.</item>
+        <item quantity="one">%d emplacement incompatible avec la compression a été retiré de la liste des emplacements choisis. La compression nécessite un accès direct à la mémoire interne.</item>
+        <item quantity="other">%d emplacements incompatibles avec la compression ont été retirés de la liste des emplacements choisis. La compression nécessite un accès direct à la mémoire interne.</item>
     </plurals>
-    <string name="squeezer_setup_explanation">La compression des médias réduit la taille des images et des vidéos afin de libérer l\'espace de stockage. Cela réduit irrémédiablement la qualité. Cette opération est irréversible. Confirmez vos paramètres avant de commencer.</string>
+    <string name="squeezer_setup_explanation">La compression des médias réduit la taille des fichiers image et vidéo pour libérer de l’espace. La dégradation de leur qualité est irréversible. Vérifiez soigneusement vos paramètres avant de commencer.</string>
     <string name="squeezer_setup_paths_title">Emplacements de recherche</string>
     <string name="squeezer_setup_paths_default">Choisir les dossiers à explorer</string>
     <string name="squeezer_setup_quality_title">Qualité de compression</string>
     <string name="squeezer_setup_age_title">Âge minimal</string>
     <string name="squeezer_setup_start_action">Lancer l’analyse</string>
-    <string name="squeezer_quality_hint_very_low" formatted="false">Une qualité inférieure à 40 % peut créer des images inutilisables.</string>
-    <string name="squeezer_quality_hint_low">Une qualité inférieure permet d’économiser l’espace, mais peut entraîner des distortions visuelles.</string>
-    <string name="squeezer_quality_hint_high">Une qualité très élevée réduit peu la taille du fichier.</string>
-    <string name="squeezer_quality_hint_normal">Ratio équilibré qualité/espace.</string>
+    <string name="squeezer_quality_hint_very_low" formatted="false">Une qualité inférieure à 40 % risque de rendre les images inutilisables.</string>
+    <string name="squeezer_quality_hint_low">Une qualité moindre permet de libérer davantage d’espace, mais risque de produire des défauts visuels.</string>
+    <string name="squeezer_quality_hint_high">Une qualité très élevée offre un gain d’espace minime.</string>
+    <string name="squeezer_quality_hint_normal">Bon compromis entre qualité et gain d’espace.</string>
     <plurals name="squeezer_min_age_x_days">
         <item quantity="one">Au moins %d jour</item>
         <item quantity="other">Au moins %d jours</item>
     </plurals>
-    <string name="squeezer_estimated_savings_percent">Économie probable de %d %% pour les fichiers JPEG</string>
-    <string name="tour_squeezer_intro_body">Squeezer re-compresse vos photos et vidéos pour qu’elles prennent moins de place. Vous échangez un peu de qualité contre l’espace que vous gagnez. Chaque élément affiche ses économies estimées, vous pouvez donc décider ce qui en vaut la peine.</string>
-    <string name="tour_squeezer_compress_body">Compressez tout d’un coup ici, ou appuyez sur un élément unique pour ne réduire que celui-ci. Appui long pour en sélectionner plusieurs. Vous verrez toujours un aperçu avant que quelque chose change.</string>
+    <string name="squeezer_estimated_savings_percent">Gain d’espace estimé à %d %% pour les fichiers JPEG</string>
+    <string name="tour_squeezer_intro_body">L’outil de compression des médias compresse de nouveau vos photos et vidéos pour qu’elles occupent moins d’espace. Vous gagnez de l’espace au prix d’une légère perte de qualité. Chaque élément indique le gain d’espace estimé pour vous aider à décider si cela en vaut la peine.</string>
+    <string name="tour_squeezer_compress_body">Compressez tous les fichiers à la fois ici ou touchez un fichier pour ne compresser que celui-ci. Touchez un fichier de façon prolongée pour en choisir plusieurs. Vous verrez toujours un aperçu avant toute modification.</string>
 </resources>

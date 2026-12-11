@@ -58,7 +58,14 @@
     <plurals name="analyzer_storage_forecast_days">
         <item quantity="other">按此速度，空间还能维持约 %d 天</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">删除未完成</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="other">有 %d 项无法删除，其中部分内容可能已被移除。</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="other">……另有 %d 项。</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">第一项的错误：%s</string>
     <string name="analyzer_settings_storage_category_label">存储空间</string>
     <string name="analyzer_settings_lowstorage_title">低存储阈值</string>
     <string name="analyzer_settings_lowstorage_desc">当可用空间低于此值时，SD Maid 会将存储空间视为即将耗尽。</string>
@@ -67,10 +74,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">自动</string>
     <string name="analyzer_settings_lowspace_notification_title">低空间警告</string>
     <string name="analyzer_settings_lowspace_notification_desc">在存储空间耗尽前收到通知。</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">永远不会措手不及</string>
     <string name="analyzer_lowspace_hint_body">升级以在存储空间耗尽前获得警告，让你能在仍有余地时及时清理。</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">了解实际占用您存储空间的内容。Analyzer 会显示您的存储空间分布情况。这些卡片中的每一个都代表您设备上的一个存储标签。</string>
     <string name="tour_analyzer_storage_body">打开存储位置以将其细分为应用、媒体和文件，然后继续点击以找出最大的占用者。</string>
 </resources>

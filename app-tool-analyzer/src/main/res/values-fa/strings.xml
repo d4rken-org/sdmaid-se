@@ -62,7 +62,16 @@
         <item quantity="one">با این روند حدود %d روز فضا باقی مانده است</item>
         <item quantity="other">با این روند حدود %d روز فضا باقی مانده است</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">حذف کامل نشد</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d مورد حذف نشد. ممکن است بخشی از آن از بین رفته باشد.</item>
+        <item quantity="other">%d مورد حذف نشد. ممکن است بخشی از آن‌ها از بین رفته باشد.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">و %d مورد دیگر…</item>
+        <item quantity="other">و %d مورد دیگر…</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">خطا برای اولین مورد: %s</string>
     <string name="analyzer_settings_storage_category_label">فضای ذخیره‌سازی</string>
     <string name="analyzer_settings_lowstorage_title">آستانه فضای کم</string>
     <string name="analyzer_settings_lowstorage_desc">وقتی فضای آزاد از این مقدار کمتر شود، SD Maid فضای ذخیره‌سازی را رو به اتمام در نظر می‌گیرد.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">خودکار</string>
     <string name="analyzer_settings_lowspace_notification_title">هشدار فضای کم</string>
     <string name="analyzer_settings_lowspace_notification_desc">پیش از اتمام فضای ذخیره‌سازی، اعلان دریافت کنید.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">هرگز غافلگیر کمبود فضای ذخیره‌سازی نشوید</string>
     <string name="analyzer_lowspace_hint_body">ارتقا دهید تا پیش از اتمام فضای ذخیره‌سازی هشدار دریافت کنید و بتوانید در حالی که هنوز فضایی برای کار کردن دارید، پاک‌سازی کنید.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">ببینید واقعاً چه چیزی حافظه شما را پر می‌کند. Analyzer نشان می‌دهد فضای شما کجا می‌رود. هر کدام از این کارت‌ها یک چیپ حافظه روی دستگاه شما است.</string>
     <string name="tour_analyzer_storage_body">یک حافظه را باز کنید تا آن را به برنامه‌ها، رسانه و فایل‌ها تقسیم کنید، سپس به ضربه زدن ادامه دهید تا بزرگ‌ترین عوامل را پیدا کنید.</string>
 </resources>

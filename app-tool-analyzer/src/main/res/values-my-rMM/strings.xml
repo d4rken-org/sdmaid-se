@@ -58,7 +58,14 @@
     <plurals name="analyzer_storage_forecast_days">
         <item quantity="other">ယခုနှုန်းအတိုင်းဆိုလျှင် နေရာလွတ် ခန့်မှန်းရက် %d ရက် ကျန်ရှိပါသည်</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">ဖျက်ခြင်း မပြီးစီးပါ</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="other">ပစ္စည်း %d ခုကို ဖျက်၍ မရခဲ့ပါ။ အစိတ်အပိုင်းအချို့ ပျောက်သွားပြီဖြစ်နိုင်သည်။</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="other">…နှင့် နောက်ထပ် %d ခု။</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">ပထမဆုံးပစ္စည်းအတွက် အမှား: %s</string>
     <string name="analyzer_settings_storage_category_label">သိုလှောင်ခန်း</string>
     <string name="analyzer_settings_lowstorage_title">သိုလှောင်ခန်း နည်းသည့် အကန့်အသတ်</string>
     <string name="analyzer_settings_lowstorage_desc">နေရာလွတ်သည် ဤအဆင့်အောက် ကျဆင်းသွားပါက SD Maid သည် သိုလှောင်ခန်း ကုန်သွားပြီဟု ယူဆပါမည်။</string>
@@ -67,10 +74,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">အလိုအလျောက်</string>
     <string name="analyzer_settings_lowspace_notification_title">နေရာလွတ်နည်းသော သတိပေးချက်</string>
     <string name="analyzer_settings_lowspace_notification_desc">သင့်သိုလှောင်ခန်း မကုန်ခင် အကြောင်းကြားချက်ရယူပါ။</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">နေရာလွတ်ကုန်တာကို ရုတ်တရက် မကြုံတွေ့ရတော့ပါ</string>
     <string name="analyzer_lowspace_hint_body">သင့်သိုလှောင်ခန်း မကုန်ခင် သတိပေးချက်ရယူရန် အဆင့်မြှင့်ပါ၊ သို့မှသာ နေရာလွတ်ရှိသေးစဉ် ရှင်းလင်းနိုင်ပါမည်။</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">သင်၏သိုလှောင်ခန်းအားအမှန်တကယ်ဖြည့်သွင်းစေသည့်အရာများကိုကြည့်ပါ။ Analyzer သည်သင်၏နေရာကြေးခြင်းအားမြေပုံဆွဲသည်။ ဤကဒ်များတစ်ခုစီသည်သင်၏စက်ပစ္စည်းတွင်သိုလှောင်ခန်းခွဲခြင်းတစ်ခုဖြစ်သည်။</string>
     <string name="tour_analyzer_storage_body">သိုလှောင်ခန်းတစ်ခုကိုဖွင့်၍အက်ပ်များ၊ မီဒီယာ နှင့်ဖိုင်များဖြင့်ခွဲခြမ်းစိတ်ဖြာပါ။ ထို့နောက်နေရာအများဆုံးခွဲခြုံစုံလင်သောအရာများရှာဖွေရန်အဆက်အစပ်ထိုးတွန်းပါ။</string>
 </resources>

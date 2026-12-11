@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">Kartat e panelit</string>
     <string name="dashboard_card_config_desc">Konfiguroni cilat karta shfaqen dhe renditja e tyre</string>
     <string name="dashboard_card_config_header_title">Zvarritni për të rirenditur, ndërroni për të shfaqur/fshehur</string>
+    <string name="dashboard_bottombar_ready_scan_hint">Gati për skanim</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">Gati për pastrim me një prekje</string>
     <string name="debug_debuglog_file_label">Skedari i regjistrit të regjistruar</string>
     <string name="debug_debuglog_recording_progress">Inçizimi i regjistrit të korrigjimit</string>
     <string name="debug_debuglog_record_action">Inçizimi i regjistrit të korrigjimit</string>

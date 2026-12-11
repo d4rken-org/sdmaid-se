@@ -54,6 +54,7 @@
     <string name="stats_space_history_range_180d">180 дана</string>
     <string name="stats_space_history_range_365d">1 година</string>
     <string name="stats_space_history_storage_title">Складиште</string>
+    <string name="stats_space_history_current_free_label">Тренутно слободно</string>
     <string name="stats_space_history_current_used_label">Тренутно коришћено</string>
     <string name="stats_space_history_min_label">Минимално коришћено</string>
     <string name="stats_space_history_max_label">Максимално коришћено</string>
@@ -62,6 +63,8 @@
     <string name="stats_space_history_upgrade_title">Пуна историја је Pro функција</string>
     <string name="stats_space_history_upgrade_body_v3">Надоградња омогућава преглед историје од 90 дана за сваки уређај за складиштење, или до годину дана ако се чува дуже, и упозорење пре него што понестане простора.</string>
     <string name="stats_space_history_marker_freed">Ослобођено %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s искоришћено</string>
+    <string name="stats_space_history_reading_free">%1$s слободно</string>
     <string name="stats_storage_type_primary">Примарно складиште</string>
     <string name="stats_storage_type_secondary">Секундарно складиште</string>
     <string name="stats_storage_type_portable">Преносиво складиште</string>

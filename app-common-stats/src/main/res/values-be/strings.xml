@@ -60,6 +60,7 @@
     <string name="stats_space_history_range_180d">180 дзён</string>
     <string name="stats_space_history_range_365d">1 год</string>
     <string name="stats_space_history_storage_title">Сховішча</string>
+    <string name="stats_space_history_current_free_label">Зараз вольна</string>
     <string name="stats_space_history_current_used_label">Выкарыстоўваецца зараз</string>
     <string name="stats_space_history_min_label">Мінімальнае выкарыстанне</string>
     <string name="stats_space_history_max_label">Максімальнае выкарыстанне</string>
@@ -68,6 +69,8 @@
     <string name="stats_space_history_upgrade_title">Поўная гісторыя — гэта функцыя Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Абнаві тарыф, каб бачыць гісторыю за 90 дзён для кожнай прылады захоўвання, а пры даўжэйшым захаванні да года, і атрымліваць папярэджанне, перш чым скончыцца месца.</string>
     <string name="stats_space_history_marker_freed">Вызвалена %1$s</string>
+    <string name="stats_space_history_reading_used">Выкарыстана %1$s</string>
+    <string name="stats_space_history_reading_free">Даступна %1$s</string>
     <string name="stats_storage_type_primary">Асноўнае сховішча</string>
     <string name="stats_storage_type_secondary">Дадатковае сховішча</string>
     <string name="stats_storage_type_portable">Партатыўнае сховішча</string>

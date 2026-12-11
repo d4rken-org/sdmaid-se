@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">Cartas de su pannellu</string>
     <string name="dashboard_card_config_desc">Cunfigura cales cartas si mustrant e s\'òrdine insoro</string>
     <string name="dashboard_card_config_header_title">Traga pro torrare a ordinare, cumuda pro mustrare/cuare</string>
+    <string name="dashboard_bottombar_ready_scan_hint">Prontu pro iscansionare</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">Prontu pro pulire cun unu tocu</string>
     <string name="debug_debuglog_file_label">Documentu de registru registradu</string>
     <string name="debug_debuglog_recording_progress">Registrende su registru de debug</string>
     <string name="debug_debuglog_record_action">Registrare su registru de debug</string>

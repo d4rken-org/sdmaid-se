@@ -62,7 +62,16 @@
         <item quantity="one">Körülbelül %d nap szabad hely van ezzel a sebességgel</item>
         <item quantity="other">Körülbelül %d nap szabad hely van ezzel a sebességgel</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">A törlés nem fejeződött be</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d elem nem törölhető. Egy része már lehet, hogy eltűnt.</item>
+        <item quantity="other">%d elem nem törölhető. Részeik már eltűnhettek.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…és még %d.</item>
+        <item quantity="other">…és még %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Az első elem hibája: %s</string>
     <string name="analyzer_settings_storage_category_label">Tárterület</string>
     <string name="analyzer_settings_lowstorage_title">Alacsony tárterület küszöbértéke</string>
     <string name="analyzer_settings_lowstorage_desc">Ha a szabad tárterület ez alá csökken, az SD Maid kifogyónak kezeli azt.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automatikus</string>
     <string name="analyzer_settings_lowspace_notification_title">Alacsony tárterület figyelmeztetés</string>
     <string name="analyzer_settings_lowspace_notification_desc">Kapj értesítést, mielőtt kifogyóban lenne a tárhely.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Soha ne maradj tárhely nélkül</string>
     <string name="analyzer_lowspace_hint_body">Frissítsd, hogy figyelmeztetést kapj a tárterület kifogyása előtt, így még tudsz tisztítani, amíg van szabad terület.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Tekintse meg, mi tölti meg valójában a tárolóhelyét. Az Analyzer feltérképezi, hová megy a helye. Ezek a kártyák a készülék tárolási chipjei.</string>
     <string name="tour_analyzer_storage_body">Nyisson meg egy tárolást az alkalmazásokra, médiára és fájlokra való felosztásához, majd folytassa az érintéseket, hogy nyomon kövesse a legnagyobb helyfoglalókat.</string>
 </resources>

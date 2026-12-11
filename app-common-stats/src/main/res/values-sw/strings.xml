@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">Siku 180</string>
     <string name="stats_space_history_range_365d">Mwaka 1</string>
     <string name="stats_space_history_storage_title">Hifadhi</string>
+    <string name="stats_space_history_current_free_label">Inapatikana kwa sasa</string>
     <string name="stats_space_history_current_used_label">Inayotumiwa sasa</string>
     <string name="stats_space_history_min_label">Kiwango cha chini kilichotumiwa</string>
     <string name="stats_space_history_max_label">Kiwango cha juu kilichotumiwa</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">Historia kamili ni kipengele cha Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Boresha ili kuona historia ya siku 90 kwa kila kifaa cha hifadhi, au hadi mwaka mmoja ikiwa unaihifadhi kwa muda mrefu zaidi, na upate onyo kabla nafasi haijaisha.</string>
     <string name="stats_space_history_marker_freed">Iliyoachiliwa %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s imetumika</string>
+    <string name="stats_space_history_reading_free">%1$s zimesalia</string>
     <string name="stats_storage_type_primary">Hifadhi ya msingi</string>
     <string name="stats_storage_type_secondary">Hifadhi ya pili</string>
     <string name="stats_storage_type_portable">Hifadhi ya kubeba</string>

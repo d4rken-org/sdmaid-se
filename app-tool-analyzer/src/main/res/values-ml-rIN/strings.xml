@@ -62,7 +62,16 @@
         <item quantity="one">ഈ നിരക്കിൽ ഏകദേശം %d ദിവസത്തെ സ്ഥലം ബാക്കിയുണ്ട്</item>
         <item quantity="other">ഈ നിരക്കിൽ ഏകദേശം %d ദിവസങ്ങളുടെ സ്ഥലം ബാക്കിയുണ്ട്</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">ഇല്ലാതാക്കൽ പൂർത്തിയായില്ല</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d ഇനം ഇല്ലാതാക്കാൻ കഴിഞ്ഞില്ല. അതിന്റെ ഭാഗങ്ങൾ ഇതിനകം നീക്കം ചെയ്യപ്പെട്ടിരിക്കാം.</item>
+        <item quantity="other">%d ഇനങ്ങൾ ഇല്ലാതാക്കാൻ കഴിഞ്ഞില്ല. അവയുടെ ഭാഗങ്ങൾ ഇതിനകം നീക്കം ചെയ്യപ്പെട്ടിരിക്കാം.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…കൂടാതെ %d എണ്ണം കൂടി.</item>
+        <item quantity="other">…കൂടാതെ %d എണ്ണം കൂടി.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">ആദ്യ ഇനത്തിലെ പിശക്: %s</string>
     <string name="analyzer_settings_storage_category_label">സ്റ്റോറേജ്</string>
     <string name="analyzer_settings_lowstorage_title">കുറഞ്ഞ സ്റ്റോറേജ് പരിധി</string>
     <string name="analyzer_settings_lowstorage_desc">ബാക്കിയുള്ള സ്ഥലം ഇതിനു താഴെയായാൽ, SD Maid സ്റ്റോറേജ് തീരുന്നതായി കണക്കാക്കും.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">ഓട്ടോമാറ്റിക്</string>
     <string name="analyzer_settings_lowspace_notification_title">കുറഞ്ഞ സ്ഥലം മുന്നറിയിപ്പ്</string>
     <string name="analyzer_settings_lowspace_notification_desc">നിങ്ങളുടെ സ്റ്റോറേജ് തീരുന്നതിന് മുമ്പ് ഒരു അറിയിപ്പ് നേടുക.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">ഒരിക്കലും സ്ഥലമില്ലാതെ കുടുങ്ങരുത്</string>
     <string name="analyzer_lowspace_hint_body">നിങ്ങളുടെ സ്റ്റോറേജ് തീരുന്നതിന് മുമ്പ് ഒരു മുന്നറിയിപ്പ് ലഭിക്കാൻ അപ്ഗ്രേഡ് ചെയ്യുക, അതുവഴി ഇനിയും ഇടം ബാക്കിയുള്ളപ്പോൾ തന്നെ ക്ലീൻ ചെയ്യാം.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">നിങ്ങളുടെ സ്റ്റോറേജിൽ ശരിക്കും എന്താണ് നിറയിക്കുന്നതെന്ന് കാണുക. അനലൈസർ നിങ്ങളുടെ സ്ഥലം എങ്ങൊട്ട് പോകുന്നുവെന്ന് ദൃശ്യമാക്കുന്നു. ഈ കാർഡുകളിൽ ഓരോന്നും നിങ്ങളുടെ ഉപകരണത്തിലെ സ്റ്റോറേജ് ചിപ്പാണ്.</string>
     <string name="tour_analyzer_storage_body">സ്റ്റോറേജ് തുറന്ന് ആപ്പുകൾ, മീഡിയ, ഫയലുകൾ എന്നിങ്ങനെ വിഭജിക്കുക, പിന്നെ ഏറ്റവും വലിയ ഇനങ്ങൾ കണ്ടെത്തുന്നതിന് ടാപ് ചെയ്യുന്നത് തുടരുക.</string>
 </resources>

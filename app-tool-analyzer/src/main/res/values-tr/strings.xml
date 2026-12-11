@@ -62,7 +62,16 @@
         <item quantity="one">Bu hızla yaklaşık %d gün alan kaldı</item>
         <item quantity="other">Bu hızla yaklaşık %d gün alan kaldı</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Silme tamamlanamadı</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d öğe silinemedi. Parçaları zaten silinmiş olabilir.</item>
+        <item quantity="other">%d öğe silinemedi. Parçaları zaten silinmiş olabilir.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…ve %d tane daha.</item>
+        <item quantity="other">…ve %d tane daha.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">İlk öğenin hatası: %s</string>
     <string name="analyzer_settings_storage_category_label">Depolama</string>
     <string name="analyzer_settings_lowstorage_title">Düşük depolama eşiği</string>
     <string name="analyzer_settings_lowstorage_desc">Boş alan bu miktarın altına düştüğünde, SD Maid depolama alanının bittiğini varsayar.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Otomatik</string>
     <string name="analyzer_settings_lowspace_notification_title">Düşük alan uyarısı</string>
     <string name="analyzer_settings_lowspace_notification_desc">Depolama tükenmeden bir uyarı al.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Depolama bitme durumunda asla yakalanma</string>
     <string name="analyzer_lowspace_hint_body">Depolama tükenmeden uyarı almak için yükselt, böylece çalışılacak yer varken temizleyebilirsin.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Depolama alanınızı gerçekte neyin doldurduğunu görün. Analyzer alanınızın nereye gittiğini gösterir. Bu kartların her biri cihazınızdaki bir depolama çipi.</string>
     <string name="tour_analyzer_storage_body">Depolamayı açarak uygulamalar, medya ve dosyalara ayırın, ardından en büyük suçluları bulmak için dokunmaya devam edin.</string>
 </resources>

@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 дни</string>
     <string name="stats_space_history_range_365d">1 година</string>
     <string name="stats_space_history_storage_title">Съхранение</string>
+    <string name="stats_space_history_current_free_label">Понастоящем свободно</string>
     <string name="stats_space_history_current_used_label">Текущо използвано</string>
     <string name="stats_space_history_min_label">Минимално използвано</string>
     <string name="stats_space_history_max_label">Максимално използвано</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">Пълната история е функция Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Надстройката показва история от 90 дни за всяко устройство за съхранение или до една година, ако я пазите по-дълго, и предупреждава, преди да свърши мястото.</string>
     <string name="stats_space_history_marker_freed">Освободено %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s използвани</string>
+    <string name="stats_space_history_reading_free">%1$s свободни</string>
     <string name="stats_storage_type_primary">Основно хранилище</string>
     <string name="stats_storage_type_secondary">Вторично хранилище</string>
     <string name="stats_storage_type_portable">Преносимо хранилище</string>

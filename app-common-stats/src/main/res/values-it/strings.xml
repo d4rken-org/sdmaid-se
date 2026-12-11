@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 giorni</string>
     <string name="stats_space_history_range_365d">1 anno</string>
     <string name="stats_space_history_storage_title">Archiviazione</string>
+    <string name="stats_space_history_current_free_label">Attualmente libero</string>
     <string name="stats_space_history_current_used_label">Attualmente usato</string>
     <string name="stats_space_history_min_label">Minimo usato</string>
     <string name="stats_space_history_max_label">Massimo usato</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">La cronologia completa è una funzionalità Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Passa alla versione completa per vedere 90 giorni di cronologia per ogni dispositivo di archiviazione, o fino a un anno se la conservi più a lungo, e ricevi un avviso prima di esaurire lo spazio.</string>
     <string name="stats_space_history_marker_freed">Liberati %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s utilizzati</string>
+    <string name="stats_space_history_reading_free">%1$s liberi</string>
     <string name="stats_storage_type_primary">Archivio principale</string>
     <string name="stats_storage_type_secondary">Archivio secondario</string>
     <string name="stats_storage_type_portable">Archiviazione portatile</string>

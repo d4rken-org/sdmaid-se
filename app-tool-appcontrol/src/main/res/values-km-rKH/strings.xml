@@ -112,6 +112,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">ពេលវេលាប្រើ: %1$s តាំងពី %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ: %s</string>
     <string name="appcontrol_item_installedat_x_label">បានដំឡើងនៅ: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (APK មូលដ្ឋាន)</string>
+    <string name="appcontrol_apk_hash_loading_label">កំពុងគណនា…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">មិនអាចប្រើបាន</string>
+    <string name="appcontrol_apk_hash_split_description">កម្មវិធីនេះត្រូវបានដំឡើងជាឯកសារ APK ជាច្រើន។ មានតែ APK មូលដ្ឋានប៉ុណ្ណោះដែលត្រូវបានគណនា hash។</string>
+    <string name="appcontrol_apk_hash_copied_message">បានចម្លង SHA-256 ទៅក្ដារតម្បៀតខ្ទាស់</string>
     <string name="shortcut_appcontrol_short">ការគ្រប់គ្រងកម្មវិធី</string>
     <string name="shortcut_appcontrol_long">គ្រប់គ្រងកម្មវិធីដែលបានដំឡើង</string>
     <string name="tour_appcontrol_search_body">ស្វែងរកកម្មវិធីតាមឈ្មោះ។ មានប្រយោជន៍នៅលើឧបករណ៍ដែលមានកម្មវិធីដែលបានដំឡើងច្រើន។</string>

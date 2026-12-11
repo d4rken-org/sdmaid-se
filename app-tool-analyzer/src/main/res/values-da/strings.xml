@@ -62,7 +62,16 @@
         <item quantity="one">Der er ca. %d dag tilbage med den nuværende hastighed</item>
         <item quantity="other">Der er ca. %d dage tilbage med den nuværende hastighed</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Sletning ikke fuldført</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d element kunne ikke slettes. Dele af det er muligvis allerede væk.</item>
+        <item quantity="other">%d elementer kunne ikke slettes. Dele af dem er muligvis allerede væk.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…og %d mere.</item>
+        <item quantity="other">…og %d mere.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Fejl for det første element: %s</string>
     <string name="analyzer_settings_storage_category_label">Lagerplads</string>
     <string name="analyzer_settings_lowstorage_title">Tærskel for lav lagerplads</string>
     <string name="analyzer_settings_lowstorage_desc">Når ledig plads falder under dette, betragter SD Maid lagerpladsen som ved at være opbrugt.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automatisk</string>
     <string name="analyzer_settings_lowspace_notification_title">Advarsel om lav lagerplads</string>
     <string name="analyzer_settings_lowspace_notification_desc">Få en notifikation, før din lagerplads bliver opbrugt.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Bliv aldrig overrasket af pladsmangel</string>
     <string name="analyzer_lowspace_hint_body">Opgrader for at få en advarsel, før din lagerplads løber tør, så du kan rydde op, mens der stadig er plads at arbejde med.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Se hvad der reelt fylder dit lager op. Analyzer kortlægger, hvor din plads går hen. Hvert af disse kort er en lagerenhed på din enhed.</string>
     <string name="tour_analyzer_storage_body">Åbn et lager for at opdele det i apps, medier og filer, og fortsæt derefter med at trykke for at finde de største synderne.</string>
 </resources>

@@ -70,6 +70,20 @@
         <item quantity="many">Przy tym tempie miejsce wystarczy na około %1$d dni.</item>
         <item quantity="other">Przy tym tempie miejsce wystarczy na około %1$d dni.</item>
     </plurals>
+    <string name="analyzer_content_delete_incomplete_title">Usuwanie niekompletne</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">Nie udało się usunąć %d elementu. Jego części mogły już zniknąć.</item>
+        <item quantity="few">Nie udało się usunąć %d elementów. Ich części mogły już zniknąć.</item>
+        <item quantity="many">Nie udało się usunąć %d elementów. Ich części mogły już zniknąć.</item>
+        <item quantity="other">Nie udało się usunąć %d elementów. Ich części mogły już zniknąć.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…i %d więcej.</item>
+        <item quantity="few">…i %d więcej.</item>
+        <item quantity="many">…i %d więcej.</item>
+        <item quantity="other">…i %d więcej.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Błąd dla pierwszego elementu: %s</string>
     <string name="analyzer_settings_storage_category_label">Pamięć wewnętrzna</string>
     <string name="analyzer_settings_lowstorage_title">Próg małej ilości miejsca na pamięci wewnętrznej</string>
     <string name="analyzer_settings_lowstorage_desc">Gdy ilość wolnego miejsca spadnie poniżej tej wartości, SD Maid uznaje, że miejsce na pamięci wewnętrznej się kończy.</string>

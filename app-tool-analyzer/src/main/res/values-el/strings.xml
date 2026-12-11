@@ -62,6 +62,16 @@
         <item quantity="one">Απομένει περίπου %d ημέρα χώρου με αυτόν τον ρυθμό</item>
         <item quantity="other">Απομένουν περίπου %d ημέρες χώρου με αυτόν τον ρυθμό</item>
     </plurals>
+    <string name="analyzer_content_delete_incomplete_title">Η διαγραφή δεν ολοκληρώθηκε</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d στοιχείο δεν μπόρεσε να διαγραφεί. Μέρη του μπορεί ήδη να έχουν χαθεί.</item>
+        <item quantity="other">%d στοιχεία δεν μπόρεσαν να διαγραφούν. Μέρη τους μπορεί ήδη να έχουν χαθεί.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…και %d ακόμη.</item>
+        <item quantity="other">…και %d ακόμη.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Σφάλμα για το πρώτο στοιχείο: %s</string>
     <string name="analyzer_settings_storage_category_label">Αποθηκευτικός χώρος</string>
     <string name="analyzer_settings_lowstorage_title">Όριο χαμηλού αποθηκευτικού χώρου</string>
     <string name="analyzer_settings_lowstorage_desc">Όταν ο ελεύθερος χώρος πέσει κάτω από αυτό το όριο, το SD Maid θεωρεί ότι ο αποθηκευτικός χώρος εξαντλείται.</string>

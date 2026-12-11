@@ -70,7 +70,20 @@
         <item quantity="many">Приблизно %d днів місця на диску за цим темпом</item>
         <item quantity="other">Приблизно %d днів місця на диску за цим темпом</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Видалення не завершено</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">Не вдалося видалити %d елемент. Його частини, можливо, вже зникли.</item>
+        <item quantity="few">Не вдалося видалити %d елементи. Їхні частини, можливо, вже зникли.</item>
+        <item quantity="many">Не вдалося видалити %d елементів. Їхні частини, можливо, вже зникли.</item>
+        <item quantity="other">Не вдалося видалити %d елементів. Їхні частини, можливо, вже зникли.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…і ще %d.</item>
+        <item quantity="few">…і ще %d.</item>
+        <item quantity="many">…і ще %d.</item>
+        <item quantity="other">…і ще %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Помилка для першого елемента: %s</string>
     <string name="analyzer_settings_storage_category_label">Сховище</string>
     <string name="analyzer_settings_lowstorage_title">Поріг низького сховища</string>
     <string name="analyzer_settings_lowstorage_desc">Коли вільне місце впадає нижче цього значення, SD Maid вважає сховище таким, що закінчується.</string>
@@ -79,10 +92,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Автоматично</string>
     <string name="analyzer_settings_lowspace_notification_title">Попередження про мало місце</string>
     <string name="analyzer_settings_lowspace_notification_desc">Отримуйте повідомлення до того, як вам закінчиться місце на диску.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Ніколи не залишайтеся без місця на диску</string>
     <string name="analyzer_lowspace_hint_body">Оновіть, щоб отримати попередження до того, як закінчиться місце на диску, й мати час прибирати, поки ще є місце.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Дивіться, що насправді займає місце у вашому сховищі. Analyzer показує, куди йде ваш простір. Кожна з цих карток — це розділ сховища на вашому пристрої.</string>
     <string name="tour_analyzer_storage_body">Відкрийте сховище, щоб розбити його на додатки, медіа та файли, потім продовжуйте торкатися, щоб знайти найбільших винуватців.</string>
 </resources>

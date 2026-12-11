@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 dies</string>
     <string name="stats_space_history_range_365d">1 annu</string>
     <string name="stats_space_history_storage_title">Memorizamentu</string>
+    <string name="stats_space_history_current_free_label">Como lìberu</string>
     <string name="stats_space_history_current_used_label">Uzadu atuale</string>
     <string name="stats_space_history_min_label">Uzadu mínimo</string>
     <string name="stats_space_history_max_label">Uzadu màssimu</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">Sa cronologia cumpleta est una funtzionalidade Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Passa a Pro pro bider 90 dies de cronologia pro cada dispositivu de archiviatzione, o finas a un\'annu si la conservas prus a longu, e ricives un\'avisu in antis de restare sena ispàtziu.</string>
     <string name="stats_space_history_marker_freed">Liberadu %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s impreadu</string>
+    <string name="stats_space_history_reading_free">%1$s lìberu</string>
     <string name="stats_storage_type_primary">Archìviu primàriu</string>
     <string name="stats_storage_type_secondary">Archìviu secundàriu</string>
     <string name="stats_storage_type_portable">Archìviu portàbile</string>

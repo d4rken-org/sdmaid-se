@@ -66,7 +66,18 @@
         <item quantity="few">Mai ai spațiu pentru aproximativ %d zile în acest ritm</item>
         <item quantity="other">Mai ai spațiu pentru aproximativ %d de zile în acest ritm</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Ștergere incompletă</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d element nu a putut fi șters. Este posibil ca o parte din el să fi dispărut deja.</item>
+        <item quantity="few">%d elemente nu au putut fi șterse. Este posibil ca părți din ele să fi dispărut deja.</item>
+        <item quantity="other">%d de elemente nu au putut fi șterse. Este posibil ca părți din ele să fi dispărut deja.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…și încă %d.</item>
+        <item quantity="few">…și încă %d.</item>
+        <item quantity="other">…și încă %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Eroare pentru primul element: %s</string>
     <string name="analyzer_settings_storage_category_label">Stocare</string>
     <string name="analyzer_settings_lowstorage_title">Prag de stocare redusă</string>
     <string name="analyzer_settings_lowstorage_desc">Când spațiul liber scade sub acest prag, SD Maid consideră că stocarea se epuizează.</string>
@@ -75,10 +86,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automat</string>
     <string name="analyzer_settings_lowspace_notification_title">Avertisment privind spațiul redus</string>
     <string name="analyzer_settings_lowspace_notification_desc">Primești o notificare înainte ca spațiul de stocare să se epuizeze.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Nu te mai lăsa surprins fără spațiu de stocare</string>
     <string name="analyzer_lowspace_hint_body">Fă upgrade pentru a primi un avertisment înainte ca stocarea să se epuizeze, ca să poți face curățenie cât încă mai ai loc de manevră.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Vezi ce umple de fapt stocarea ta. Analyzer-ul arată unde merge spațiul tău. Fiecare dintre aceste carduri este un cip de stocare pe dispozitivul tău.</string>
     <string name="tour_analyzer_storage_body">Deschide o stocare pentru a o descompune în aplicații, media și fișiere, apoi continuă să apeși pentru a găsi cei mai mari vinovați.</string>
 </resources>

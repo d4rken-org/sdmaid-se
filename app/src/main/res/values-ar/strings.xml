@@ -5,7 +5,7 @@
     <string name="dashboard_hero_freed_headline">تم تحرير %1$s</string>
     <plurals name="dashboard_hero_freeable_x_items">
         <item quantity="zero">لا يمكن إزالة أي عناصر</item>
-        <item quantity="one">يمكن إزالة %d عنصر</item>
+        <item quantity="one">يمكن إزالة عنصرٍ واحد</item>
         <item quantity="two">يمكن إزالة %d عنصرين</item>
         <item quantity="few">يمكن إزالة %d عناصر</item>
         <item quantity="many">يمكن إزالة %d عنصراً</item>
@@ -51,6 +51,8 @@
     <string name="dashboard_card_config_title">بطاقات لوحة التحكم</string>
     <string name="dashboard_card_config_desc">تكوين البطاقات المعروضة وترتيبها</string>
     <string name="dashboard_card_config_header_title">اسحب لإعادة الترتيب، بدّل للإظهار/الإخفاء</string>
+    <string name="dashboard_bottombar_ready_scan_hint">جاهز للفحص</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">جاهز للتنظيف بنقرة واحدة</string>
     <string name="debug_debuglog_file_label">الكتابة إلى ملف السجل</string>
     <string name="debug_debuglog_recording_progress">تسجيل سجل التصحيح</string>
     <string name="debug_debuglog_record_action">تسجيل سجل التصحيح</string>

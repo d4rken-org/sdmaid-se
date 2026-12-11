@@ -58,7 +58,14 @@
     <plurals name="analyzer_storage_forecast_days">
         <item quantity="other">ຍັງເຫຼືອພື້ນທີ່ປະມານ %d ມື້ໃນອັດຕານີ້</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">ການລຶບຍັງບໍ່ສຳເລັດ</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="other">ບໍ່ສາມາດລຶບ %d ລາຍການໄດ້. ບາງສ່ວນຂອງລາຍການເຫຼົ່ານັ້ນອາດຖືກລຶບໄປແລ້ວ</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="other">…ແລະອີກ %d ລາຍການ</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">ຂໍ້ຜິດພາດຂອງລາຍການທຳອິດ: %s</string>
     <string name="analyzer_settings_storage_category_label">ພື້ນທີ່ຈັດເກັບ</string>
     <string name="analyzer_settings_lowstorage_title">ຂີດຈຳກັດພື້ນທີ່ຈັດເກັບຕໍ່າ</string>
     <string name="analyzer_settings_lowstorage_desc">ເມື່ອພື້ນທີ່ວ່າງຫຼຸດລົງຕໍ່າກວ່ານີ້, SD Maid ຈະຖືວ່າພື້ນທີ່ຈັດເກັບກຳລັງໝົດ.</string>
@@ -67,10 +74,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">ອັດຕະໂນມັດ</string>
     <string name="analyzer_settings_lowspace_notification_title">ການແຈ້ງເຕືອນພື້ນທີ່ໜ້ອຍ</string>
     <string name="analyzer_settings_lowspace_notification_desc">ຮັບການແຈ້ງເຕືອນກ່ອນທີ່ພື້ນທີ່ຈັດເກັບຂອງທ່ານຈະໝົດ.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">ຢ່າໃຫ້ພື້ນທີ່ໝົດແບບບໍ່ທັນຮູ້ຕົວ</string>
     <string name="analyzer_lowspace_hint_body">ອັບເກຣດເພື່ອຮັບການແຈ້ງເຕືອນກ່ອນທີ່ພື້ນທີ່ຈັດເກັບຈະໝົດ, ເພື່ອໃຫ້ທ່ານສາມາດທຳຄວາມສະອາດໄດ້ໃນຂະນະທີ່ຍັງມີພື້ນທີ່ເຫຼືອ.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">ເບິ່ງວ່າມີຫຍັງຕື່ມໃສ່ບ່ອນເກັບຂໍ້ມູນຂອງທ່ານ. ຕົວວິເຄາະສະແດງບ່ອນທີ່ພື້ນທີ່ຂອງທ່ານໄປ. ບັດແຕ່ລະໃບເປັນຊິບບ່ອນເກັບຂໍ້ມູນໃນອຸປະກອນຂອງທ່ານ.</string>
     <string name="tour_analyzer_storage_body">ເປີດບ່ອນເກັບຂໍ້ມູນເພື່ອແບ່ງມັນອອກເປັນແອັບ, ສື່ ແລະ ໄຟລ໌, ຈາກນັ້ນສືບຕໍ່ແຕະເພື່ອຫາສາເຫດໃຫຍ່ທີ່ສຸດ.</string>
 </resources>

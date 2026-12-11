@@ -62,7 +62,16 @@
         <item quantity="one">இந்த வேகத்தில் இன்னும் %d நாள் இடம் மீதம் உள்ளது</item>
         <item quantity="other">இந்த வேகத்தில் இன்னும் %d நாட்கள் இடம் மீதம் உள்ளது</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">நீக்கம் முழுமையடையவில்லை</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d உருப்படியை நீக்க முடியவில்லை. அதன் பகுதிகள் ஏற்கனவே நீங்கியிருக்கலாம்.</item>
+        <item quantity="other">%d உருப்படிகளை நீக்க முடியவில்லை. அவற்றின் பகுதிகள் ஏற்கனவே நீங்கியிருக்கலாம்.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">மேலும் %d…</item>
+        <item quantity="other">மேலும் %d…</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">முதல் உருப்படிக்கான பிழை: %s</string>
     <string name="analyzer_settings_storage_category_label">சேமிப்பகம்</string>
     <string name="analyzer_settings_lowstorage_title">குறைந்த சேமிப்பக வரம்பு</string>
     <string name="analyzer_settings_lowstorage_desc">காலி இடம் இதற்குக் கீழே குறையும்போது, SD Maid சேமிப்பகம் தீர்ந்துவிட்டதாகக் கருதும்.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">தானியங்கி</string>
     <string name="analyzer_settings_lowspace_notification_title">குறைந்த இட எச்சரிக்கை</string>
     <string name="analyzer_settings_lowspace_notification_desc">உங்கள் சேமிப்பகம் தீர்வதற்கு முன் அறிவிப்பு பெறுங்கள்.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">இட நெருக்கடியில் ஒருபோதும் மாட்டிக் கொள்ளாதீர்கள்</string>
     <string name="analyzer_lowspace_hint_body">உங்கள் சேமிப்பகம் தீர்வதற்கு முன் எச்சரிக்கை பெற மேம்படுத்துங்கள், இதனால் இன்னும் வேலை செய்ய இடம் இருக்கும்போதே சுத்தம் செய்யலாம்.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">உங்கள் சேமிப்பகத்தை உண்மையில் நிருப்புவது என்ன என்பதைக் காணுங்கள். Analyzer உங்கள் இடம் எங்கு செல்கிறது என்பதை வரைபடமாக்குகிறது. இந்தக் கார்டுகள் ஒவ்வொன்றும் உங்கள் சாதனத்தில் சேமிப்பக சிப் ஆகும்.</string>
     <string name="tour_analyzer_storage_body">சேமிப்பகத்தைத் திறந்து பயன்பாடுகள், மீடியா மற்றும் கோப்புக்களாக பிரிக்கவும், பின்னர் மிகப்பெரிய குற்றவாளிகளைக் கண்டறிய தொடர்ந்து தட்டவும்.</string>
 </resources>

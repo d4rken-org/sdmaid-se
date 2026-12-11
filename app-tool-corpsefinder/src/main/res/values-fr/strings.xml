@@ -1,44 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="corpsefinder_explanation_short">Données qui appartiennent à des applis déjà supprimées.</string>
+    <string name="corpsefinder_explanation_short">Données résiduelles d’applis désinstallées.</string>
     <string name="corpsefinder_settings_summary">Régler les filtres d’analyse et les niveaux de risque.</string>
-    <string name="corpsefinder_settings_risk_keeper_title">Inclure les résidus souhaitables</string>
-    <string name="corpsefinder_settings_risk_keeper_summary">Fichiers que vous pourriez conserver, même si l’appli est désinstallée, p. ex. des photos que vous avez prises ou des sauvegardes que vous avez créées.</string>
+    <string name="corpsefinder_settings_risk_keeper_title">Inclure les résidus utiles</string>
+    <string name="corpsefinder_settings_risk_keeper_summary">Fichiers que vous pourriez vouloir conserver malgré la désinstallation de l’appli, p. ex. vos photos ou vos sauvegardes.</string>
     <string name="corpsefinder_settings_risk_common_title">Inclure les noms courants</string>
-    <string name="corpsefinder_settings_risk_common_summary">Données avec des noms utilisés couramment, p. ex. un dossier « Notes » appartient à trop d’applis inconnues.</string>
-    <string name="corpsefinder_watcher_title">Contrôleur de désinstallation</string>
-    <string name="corpsefinder_watcher_summary">Rechercher automatiquement les résidus quand une appli est supprimée.</string>
+    <string name="corpsefinder_settings_risk_common_summary">Données dont le nom est courant, p. ex. un dossier « Notes » qui pourrait appartenir à trop d’applis différentes pour en déterminer l’origine.</string>
+    <string name="corpsefinder_watcher_title">Surveillance des désinstallations</string>
+    <string name="corpsefinder_watcher_summary">Rechercher automatiquement les résidus après la désinstallation d’une appli.</string>
     <string name="corpsefinder_watcher_autodelete_title">Suppression automatique</string>
-    <string name="corpsefinder_watcher_autodelete_summary">Supprimer automatiquement tous les résidus associés à l\'appli désinstallée.</string>
+    <string name="corpsefinder_watcher_autodelete_summary">Supprimer automatiquement tous les résidus associés à l’appli désinstallée.</string>
     <plurals name="corpsefinder_watcher_notification_scan_result">
-        <item quantity="one">%1$d résidu a été trouvé après désinstallation de %2$s.</item>
-        <item quantity="other">%1$d résidus ont été trouvés après désinstallation de %2$s.</item>
+        <item quantity="one">%1$d résidu a été trouvé après désinstallation de %2$s.</item>
+        <item quantity="other">%1$d résidus ont été trouvés après désinstallation de %2$s.</item>
     </plurals>
     <plurals name="corpsefinder_watcher_notification_delete_result">
-        <item quantity="one">Le nettoyage est réussi (%1$s) : %2$s libéré et %3$d élément supprimé.</item>
-        <item quantity="other">Le nettoyage est réussi (%1$s) : %2$s libérés et %3$d éléments supprimés.</item>
+        <item quantity="one">Le nettoyage a réussi (%1$s) : %2$s d’espace libéré et %3$d élément supprimé.</item>
+        <item quantity="other">Le nettoyage a réussi (%1$s) : %2$s d’espace libéré et %3$d éléments supprimés.</item>
     </plurals>
     <string name="corpsefinder_watcher_notification_delete_action">Supprimer les résidus</string>
-    <string name="corpsefinder_filter_publicmedia_label">Médias publics</string>
+    <string name="corpsefinder_filter_publicmedia_label">Fichiers multimédias publics</string>
     <string name="corpsefinder_filter_publicmedia_summary">Fichiers multimédias publics, p. ex. les fichiers reçus dans les applis de messagerie.</string>
     <string name="corpsefinder_filter_publicobb_label">Ressources OBB</string>
     <string name="corpsefinder_filter_publicobb_summary">Ressources supplémentaires des applis, p. ex. des éléments de jeux.</string>
-    <string name="corpsefinder_filter_publicdata_label">Données publiques d’applis</string>
+    <string name="corpsefinder_filter_publicdata_label">Données publiques des applis</string>
     <string name="corpsefinder_filter_publicdata_summary">Données non sensibles d’applis, p. ex. les caches de cartes.</string>
     <string name="corpsefinder_filter_sdcard_label">Carte SD</string>
     <string name="corpsefinder_filter_sdcard_summary">Mémoire publique générale, interne et externe (p. ex. des cartes SD).</string>
-    <string name="corpsefinder_filter_privatedata_label">Données privées d’applis</string>
+    <string name="corpsefinder_filter_privatedata_label">Données privées des applis</string>
     <string name="corpsefinder_filter_privatedata_summary">Données privées d’applis, p. ex. les identifiants, les paramètres des applis, mais aussi le cache des navigateurs.</string>
     <string name="corpsefinder_filter_dalvik_label">Cache Dalvik</string>
-    <string name="corpsefinder_filter_dalvik_summary">Données mises en cache d\'exécution des applis.</string>
+    <string name="corpsefinder_filter_dalvik_summary">Données d’exécution des applis mises en cache.</string>
     <string name="corpsefinder_filter_artprofiles_label">Profils ART</string>
     <string name="corpsefinder_filter_artprofiles_summary">Les profils ART sont utilisés par Android pour optimiser les performances des applis.</string>
     <string name="corpsefinder_filter_applib_label">Bibliothèques des applis</string>
-    <string name="corpsefinder_filter_applib_summary">Données de bibliothèques associés aux applis.</string>
-    <string name="corpsefinder_filter_appsource_label">Sources d’applis</string>
-    <string name="corpsefinder_filter_appsource_summary">Données d’installation des applis, c.-à-d. là où les APK vont.</string>
-    <string name="corpsefinder_filter_appsource_private_label">Sources privées d’applis</string>
-    <string name="corpsefinder_filter_appsource_private_summary">Données restreintes d\'installation des applis , p. ex. les applis tierces protégées.</string>
+    <string name="corpsefinder_filter_applib_summary">Données des bibliothèques associées aux applis.</string>
+    <string name="corpsefinder_filter_appsource_label">Paquets des applis</string>
+    <string name="corpsefinder_filter_appsource_summary">Données d’installation des applis, c.-à-d. l’emplacement des fichiers APK.</string>
+    <string name="corpsefinder_filter_appsource_private_label">Paquets privés des applis</string>
+    <string name="corpsefinder_filter_appsource_private_summary">Données d’installation des applis dont l’accès est restreint, p. ex. celles des applis tierces protégées.</string>
     <string name="corpsefinder_filter_appasec_label">Ressources chiffrées d’applis</string>
     <string name="corpsefinder_filter_appasec_summary">Ressources chiffrées d’applis, p. ex. des éléments de jeu.</string>
     <plurals name="corpsefinder_result_x_corpses_deleted">
@@ -46,20 +46,19 @@
         <item quantity="other">%d résidus d’appli ont été supprimés</item>
     </plurals>
     <plurals name="corpsefinder_result_x_corpses_found">
-        <item quantity="one">%d résidu d’appli a été découvert</item>
-        <item quantity="other">%d résidus d’appli ont été découverts</item>
+        <item quantity="one">%d résidu d’appli a été découvert</item>
+        <item quantity="other">%d résidus d’appli ont été découverts</item>
     </plurals>
     <string name="corpsefinder_delete_all_confirmation_message">Supprimer tous les résidus d’applis ?</string>
     <string name="corpsefinder_owners_label">Propriétaires</string>
     <string name="corpsefinder_owner_unknown">Propriétaire inconnu</string>
-    <string name="corpsefinder_corpse_hint_keeper">Cet élément pourrait contenir des données que vous souhaitez conserver malgré la désinstallation de l’appli propriétaire, p. ex. des photos ou des sauvegardes.</string>
-    <string name="corpsefinder_corpse_hint_common">Le nom de cet élément est très courant et pourrait appartenir à des applis encore installées que SD Maid ne connaît pas.</string>
-    <string name="corpsefinder_risk_keeper_chip">Souhaitable</string>
+    <string name="corpsefinder_corpse_hint_keeper">Cet élément pourrait contenir des données que vous souhaitez conserver malgré la désinstallation de l’appli à laquelle elles appartenaient, p. ex. des photos ou des sauvegardes.</string>
+    <string name="corpsefinder_corpse_hint_common">Cet élément porte un nom très courant et pourrait appartenir à des applis encore installées que SD Maid ne connaît pas.</string>
+    <string name="corpsefinder_risk_keeper_chip">Utile</string>
     <string name="corpsefinder_risk_common_chip">Courant</string>
     <string name="corpsefinder_markers_dialog_title">À propos de ces marqueurs</string>
     <string name="corpsefinder_markers_dialog_normal_label">Aucun marqueur</string>
-    <string name="corpsefinder_markers_dialog_normal_description">Résidu standard. Généralement sûr à supprimer — ces fichiers appartiennent à des applis qui ne sont plus installées.</string>
-    <!-- Guided tour -->
+    <string name="corpsefinder_markers_dialog_normal_description">Résidu ordinaire. Sa suppression ne présente généralement pas de risque : ces fichiers appartiennent à des applis qui ne sont plus installées.</string>
     <string name="tour_corpsefinder_intro_body">CorpseFinder trouve les données laissées par les applis que vous avez déjà désinstallées. Cela n’appartient plus à rien d’installé, donc le supprimer libère de l’espace. La plupart peut être supprimée en toute sécurité, mais vérifiez l’indicateur si vous n’êtes pas sûr.</string>
-    <string name="tour_corpsefinder_row_body">Chaque élément est une donnée restante et l’appli dont elle provient. Le marqueur indique le degré de confiance de SD Maid que la suppression est sûre — appuyez sur le ⓘ en haut pour savoir ce que les marqueurs signifient.</string>
+    <string name="tour_corpsefinder_row_body">Chaque élément représente des données résiduelles et indique de quelle appli elles proviennent. Le marqueur indique à quel point SD Maid estime que leur suppression est sans risque. Touchez ⓘ en haut pour connaître la signification des marqueurs.</string>
 </resources>

@@ -70,6 +70,20 @@
         <item quantity="many">Каля %d дзён месца, што засталася, пры такім тэмпе</item>
         <item quantity="other">Каля %d дзён месца, што засталася, пры такім тэмпе</item>
     </plurals>
+    <string name="analyzer_content_delete_incomplete_title">Выдаленне не завершана</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">Не ўдалося выдаліць %d элемент. Яго часткі, магчыма, ужо знікі.</item>
+        <item quantity="few">Не ўдалося выдаліць %d элементы. Іх часткі, магчыма, ужо знікулі.</item>
+        <item quantity="many">Не ўдалося выдаліць %d элементаў. Іх часткі, магчыма, ужо знікулі.</item>
+        <item quantity="other">Не ўдалося выдаліць %d элементаў. Іх часткі, магчыма, ужо знікулі.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…і яшчэ %d элемент.</item>
+        <item quantity="few">…і яшчэ %d элементы.</item>
+        <item quantity="many">…і яшчэ %d элементаў.</item>
+        <item quantity="other">…і яшчэ %d элементаў.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Памылка для першага элемента: %s</string>
     <string name="analyzer_settings_storage_category_label">Сховішча</string>
     <string name="analyzer_settings_lowstorage_title">Порог нізкага сховішча</string>
     <string name="analyzer_settings_lowstorage_desc">Калі свабоднае месца ўпадае ніжэй гэтага, SD Maid будзе лічыць, што сховішча скончваецца.</string>

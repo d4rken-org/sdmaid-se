@@ -1,64 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <plurals name="stats_dash_body_size">
-        <item quantity="one">%s a été libéré.</item>
-        <item quantity="other">%s ont été libérés.</item>
+        <item quantity="one">Espace libéré : %s.</item>
+        <item quantity="other">Espace libéré : %s.</item>
     </plurals>
     <plurals name="stats_dash_body_count">
         <item quantity="one">%s élément a été traité depuis que vous avez installé SD Maid sur votre appareil.</item>
         <item quantity="other">%s éléments ont été traités depuis que vous avez installé SD Maid sur votre appareil.</item>
     </plurals>
     <plurals name="stats_dash_since_days">
-        <item quantity="one">Ton invité depuis %d jour.</item>
-        <item quantity="other">Ton invité depuis %d jours.</item>
+        <item quantity="one">À vos côtés depuis %d jour.</item>
+        <item quantity="other">À vos côtés depuis %d jours.</item>
     </plurals>
     <plurals name="stats_dash_since_weeks">
-        <item quantity="one">Ton invité depuis %d semaine.</item>
-        <item quantity="other">Ton invité depuis %d semaines.</item>
+        <item quantity="one">À vos côtés depuis %d semaine.</item>
+        <item quantity="other">À vos côtés depuis %d semaines.</item>
     </plurals>
     <plurals name="stats_dash_since_months">
-        <item quantity="one">Ton invité depuis %d mois.</item>
-        <item quantity="other">Ton invité depuis %d mois.</item>
+        <item quantity="one">À vos côtés depuis %d mois.</item>
+        <item quantity="other">À vos côtés depuis %d mois.</item>
     </plurals>
     <plurals name="stats_dash_since_years">
-        <item quantity="one">Ton invité depuis %d an.</item>
-        <item quantity="other">Ton invité depuis %d ans.</item>
+        <item quantity="one">À vos côtés depuis %d an.</item>
+        <item quantity="other">À vos côtés depuis %d ans.</item>
     </plurals>
     <string name="stats_report_status_partial_success">Réussite partielle</string>
     <string name="stats_report_status_partial_failure">Échec</string>
     <string name="stats_settings_desc">Configurez les statistiques, les relevés et la conservation des données de SD Maid.</string>
     <string name="stats_settings_retention_category">Conservation</string>
     <string name="stats_settings_retention_reports_label">Relevés généraux</string>
-    <string name="stats_settings_retention_reports_desc">Nombre de jours avant suppression des relevés d’opération de base de SD Maid.</string>
+    <string name="stats_settings_retention_reports_desc">Nombre de jours de conservation des relevés de base des opérations de SD Maid.</string>
     <string name="stats_settings_retention_paths_label">Renseignements détaillés sur les chemins d’accès</string>
-    <string name="stats_settings_retention_paths_desc">Nombre de jours de conservation des renseignements détaillés sur les chemins affectés par SD Maid.</string>
-    <string name="stats_settings_retention_snapshots_label">Historique du stockage</string>
-    <string name="stats_settings_retention_snapshots_desc">Nombre de jours pour conserver les instantanés d\'utilisation du stockage pour le graphique Tendances du stockage. Les plus anciens sont supprimés.</string>
+    <string name="stats_settings_retention_paths_desc">Nombre de jours de conservation des renseignements détaillés sur les chemins concernés par les opérations de SD Maid.</string>
+    <string name="stats_settings_retention_snapshots_label">Historique d’utilisation de la mémoire</string>
+    <string name="stats_settings_retention_snapshots_desc">Nombre de jours de conservation des instantanés d’utilisation de la mémoire pour le graphique « Évolution de l’utilisation de la mémoire ». Les instantanés plus anciens sont supprimés.</string>
     <string name="stats_settings_reset_all_label">Tout réinitialiser</string>
     <string name="stats_settings_reset_all_desc">Supprimer tous les relevés et mettre toutes les statistiques à zéro.</string>
-    <string name="stats_affected_paths_label">Chemins affectés</string>
-    <string name="stats_affected_pkgs_label">Applis affectées</string>
-    <string name="stats_dash_body_snapshots_only">Suivi de l’historique de votre stockage.</string>
-    <string name="stats_storage_trend_action">Tendance de stockage</string>
-    <string name="stats_space_history_title">Tendance de stockage</string>
-    <string name="stats_space_history_range_title">Plage</string>
-    <string name="stats_space_history_range_7d">7 jours</string>
-    <string name="stats_space_history_range_30d">30 jours</string>
-    <string name="stats_space_history_range_90d">90 jours</string>
-    <string name="stats_space_history_range_180d">180 jours</string>
-    <string name="stats_space_history_range_365d">1 an</string>
-    <string name="stats_space_history_storage_title">Stockage</string>
-    <string name="stats_space_history_current_used_label">Utilisé actuellement</string>
-    <string name="stats_space_history_min_label">Minimum utilisé</string>
-    <string name="stats_space_history_max_label">Maximum utilisé</string>
-    <string name="stats_space_history_delta_label">Delta</string>
+    <string name="stats_affected_paths_label">Chemins concernés</string>
+    <string name="stats_affected_pkgs_label">Applis concernées</string>
+    <string name="stats_dash_body_snapshots_only">SD Maid suit l’évolution de l’utilisation de votre mémoire.</string>
+    <string name="stats_storage_trend_action">Évolution de l’utilisation de la mémoire</string>
+    <string name="stats_space_history_title">Évolution de l’utilisation de la mémoire</string>
+    <string name="stats_space_history_range_title">Période</string>
+    <string name="stats_space_history_range_7d">7 jours</string>
+    <string name="stats_space_history_range_30d">30 jours</string>
+    <string name="stats_space_history_range_90d">90 jours</string>
+    <string name="stats_space_history_range_180d">180 jours</string>
+    <string name="stats_space_history_range_365d">1 an</string>
+    <string name="stats_space_history_storage_title">Mémoire</string>
+    <string name="stats_space_history_current_free_label">Actuellement libre</string>
+    <string name="stats_space_history_current_used_label">Espace occupé actuellement</string>
+    <string name="stats_space_history_min_label">Espace occupé minimal</string>
+    <string name="stats_space_history_max_label">Espace occupé maximal</string>
+    <string name="stats_space_history_delta_label">Variation</string>
     <string name="stats_space_history_delta_in_x">%1$s en %2$s</string>
-    <string name="stats_space_history_upgrade_title">L’historique complet est une fonctionnalité Pro</string>
-    <string name="stats_space_history_upgrade_body_v3">Mettez à niveau pour voir 90 jours d’historique pour chaque périphérique de stockage, ou jusqu’à un an si vous le conservez plus longtemps, et recevoir un avertissement avant de manquer d’espace.</string>
-    <string name="stats_space_history_marker_freed">Espace libéré %1$s</string>
+    <string name="stats_space_history_upgrade_title">L’historique complet est une fonction Pro</string>
+    <string name="stats_space_history_upgrade_body_v3">Surclassez l’appli pour consulter 90 jours d’historique par périphérique de stockage, ou jusqu’à un an si vous conservez cet historique plus longtemps, et pour recevoir un avertissement avant de manquer d’espace libre.</string>
+    <string name="stats_space_history_marker_freed">Espace libéré : %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s d’espace occupé</string>
+    <string name="stats_space_history_reading_free">%1$s d’espace libre</string>
     <string name="stats_storage_type_primary">Mémoire principale</string>
     <string name="stats_storage_type_secondary">Mémoire secondaire</string>
     <string name="stats_storage_type_portable">Unité de stockage amovible</string>
-    <string name="stats_space_history_delete_storage_title">Supprimer l’historique de stockage ?</string>
-    <string name="stats_space_history_delete_storage_desc">Toutes les données de tendance pour ce stockage seront supprimées irrémédiablement.</string>
+    <string name="stats_space_history_delete_storage_title">Supprimer l’historique d’utilisation de la mémoire ?</string>
+    <string name="stats_space_history_delete_storage_desc">Tout l’historique d’utilisation de cette mémoire sera irrémédiablement supprimé.</string>
 </resources>

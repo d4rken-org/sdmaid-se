@@ -58,7 +58,14 @@
     <plurals name="analyzer_storage_forecast_days">
         <item quantity="other">以目前速度計算，大約還可用%d天</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">刪除未完成</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="other">有 %d 個項目無法刪除，部分內容可能已被移除。</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="other">…另有 %d 個。</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">第一個項目的錯誤：%s</string>
     <string name="analyzer_settings_storage_category_label">儲存空間</string>
     <string name="analyzer_settings_lowstorage_title">低儲存空間閾值</string>
     <string name="analyzer_settings_lowstorage_desc">當剩餘空間低於此數值時，SD Maid會視為儲存空間即將耗盡。</string>
@@ -67,10 +74,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">自動</string>
     <string name="analyzer_settings_lowspace_notification_title">儲存空間不足警告</string>
     <string name="analyzer_settings_lowspace_notification_desc">在儲存空間耗盡前收到通知。</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">儲存空間不再措手不及</string>
     <string name="analyzer_lowspace_hint_body">升級即可在儲存空間耗盡前收到警告，讓你在還有空間可用時及早清理。</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">查看實際上填滿您儲存空間的內容。Analyzer 會顯示您的空間流向何處。這些卡片中的每一張都代表您裝置上的一個儲存晶片。</string>
     <string name="tour_analyzer_storage_body">開啟儲存空間以將其分解為應用程式、媒體和檔案，然後持續點選以追蹤最大的佔用者。</string>
 </resources>

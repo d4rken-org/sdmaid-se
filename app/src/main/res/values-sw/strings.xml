@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">Kadi za dashibodi</string>
     <string name="dashboard_card_config_desc">Sanidi kadi zipi zinaonyeshwa na mpangilio wao</string>
     <string name="dashboard_card_config_header_title">Buruta kupanga upya, geuza kuonyesha/kuficha</string>
+    <string name="dashboard_bottombar_ready_scan_hint">Tayari kuchanganua</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">Tayari kusafisha kwa mguso mmoja</string>
     <string name="debug_debuglog_file_label">Faili la rekodi lililoandikwa</string>
     <string name="debug_debuglog_recording_progress">Inaandika rekodi ya marekebisho</string>
     <string name="debug_debuglog_record_action">Andika rekodi ya marekebisho</string>

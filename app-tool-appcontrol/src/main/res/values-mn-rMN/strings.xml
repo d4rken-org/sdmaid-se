@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Дэлгэцээний цаг: %2$s-аас %1$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Сүүлийн шинэчлэлт: %s</string>
     <string name="appcontrol_item_installedat_x_label">Суулгасан огно: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (үндсэн APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Тооцоолж байна…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Боломжгүй</string>
+    <string name="appcontrol_apk_hash_split_description">Энэ аппыг хэд хэдэн APK файлаар суулгасан байна. Зөвхөн үндсэн APK-ийн хэш тооцно.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 клипбордод хуулагдлаа</string>
     <string name="shortcut_appcontrol_short">Апп удирдлага</string>
     <string name="shortcut_appcontrol_long">Суулгасан аппуудыг удирдах</string>
     <string name="tour_appcontrol_search_body">Апп-ыг нэрээр хайх. Олон апп суулгасан төхөөрөмжид ашиглахад хэрэгтэй.</string>

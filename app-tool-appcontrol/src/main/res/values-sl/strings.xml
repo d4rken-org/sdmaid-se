@@ -145,6 +145,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Čas zaslona: %1$s od %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Nazadnje posodobljeno: %s</string>
     <string name="appcontrol_item_installedat_x_label">Nameščeno dne: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (osnovni APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Izračunavanje…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Ni na voljo</string>
+    <string name="appcontrol_apk_hash_split_description">Ta aplikacija je nameščena kot več datotek APK. Zgoščena je le osnovna APK.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 kopiran v odložišče</string>
     <string name="shortcut_appcontrol_short">Nadzor programov</string>
     <string name="shortcut_appcontrol_long">Upravljaj z nameščenimi programi</string>
     <string name="tour_appcontrol_search_body">Poiščite programe po imenu.  Uporabno na napravah z veliko nameščenimi programi.</string>

@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">১৮০ দিন</string>
     <string name="stats_space_history_range_365d">১ বছর</string>
     <string name="stats_space_history_storage_title">স্টোরেজ</string>
+    <string name="stats_space_history_current_free_label">বর্তমানে খালি</string>
     <string name="stats_space_history_current_used_label">বর্তমানে ব্যবহৃত</string>
     <string name="stats_space_history_min_label">ন্যূনতম ব্যবহৃত</string>
     <string name="stats_space_history_max_label">সর্বোচ্চ ব্যবহৃত</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">সম্পূর্ণ ইতিহাস একটি Pro বৈশিষ্ট্য</string>
     <string name="stats_space_history_upgrade_body_v3">প্রতিটি স্টোরেজ ডিভাইসের ৯০ দিনের ইতিহাস দেখতে আপগ্রেড করুন, অথবা আপনি আরও বেশি সময় রাখলে এক বছর পর্যন্ত, এবং জায়গা শেষ হওয়ার আগে সতর্কতা পান।</string>
     <string name="stats_space_history_marker_freed">%1$s মুক্ত করা হয়েছে</string>
+    <string name="stats_space_history_reading_used">%1$s ব্যবহার করা হয়েছে</string>
+    <string name="stats_space_history_reading_free">%1$s উপলব্ধ</string>
     <string name="stats_storage_type_primary">প্রাথমিক স্টোরেজ</string>
     <string name="stats_storage_type_secondary">সেকেন্ডারি স্টোরেজ</string>
     <string name="stats_storage_type_portable">পোর্টেবল স্টোরেজ</string>

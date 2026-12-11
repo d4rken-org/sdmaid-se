@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">Dashboard Karten</string>
     <string name="dashboard_card_config_desc">Lege fest, welche Karten angezeigt werden und in welcher Reihenfolge</string>
     <string name="dashboard_card_config_header_title">Ziehen, um die Reihenfolge zu ändern, ein-/ausschalten zum Anzeigen oder Ausblenden</string>
+    <string name="dashboard_bottombar_ready_scan_hint">Bereit zum Scannen</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">Bereit für die Bereinigung mit einem Tipp</string>
     <string name="debug_debuglog_file_label">Aufgezeichnete Protokolldatei</string>
     <string name="debug_debuglog_recording_progress">Debug-Protokoll wird aufgezeichnet</string>
     <string name="debug_debuglog_record_action">Debug-Protokoll aufzeichnen</string>

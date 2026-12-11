@@ -60,6 +60,7 @@
     <string name="stats_space_history_range_180d">180 dni</string>
     <string name="stats_space_history_range_365d">1 rok</string>
     <string name="stats_space_history_storage_title">Pamięć</string>
+    <string name="stats_space_history_current_free_label">Obecnie wolne</string>
     <string name="stats_space_history_current_used_label">Aktualnie użycie</string>
     <string name="stats_space_history_min_label">Minimalne użycie</string>
     <string name="stats_space_history_max_label">Maksymalne użycie</string>
@@ -68,6 +69,8 @@
     <string name="stats_space_history_upgrade_title">Pełna historia jest funkcją Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Zaktualizuj, aby zobaczyć 90 dni historii dla każdego nośnika pamięci, a jeśli chcesz zachować ją dłużej, nawet rok, i dostawać ostrzeżenie, zanim zabraknie miejsca.</string>
     <string name="stats_space_history_marker_freed">Zwolniono %1$s</string>
+    <string name="stats_space_history_reading_used">Zajęte: %1$s</string>
+    <string name="stats_space_history_reading_free">Wolne: %1$s</string>
     <string name="stats_storage_type_primary">Pamięć podstawowa</string>
     <string name="stats_storage_type_secondary">Pamięć dodatkowa</string>
     <string name="stats_storage_type_portable">Pamięć przenośna</string>

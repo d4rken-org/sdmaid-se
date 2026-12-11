@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">Cartões do painel</string>
     <string name="dashboard_card_config_desc">Configurar os cartões apresentados e a respetiva ordem</string>
     <string name="dashboard_card_config_header_title">Arraste para reordenar e use o interruptor para mostrar ou ocultar</string>
+    <string name="dashboard_bottombar_ready_scan_hint">Pronto para analisar</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">Pronto para limpeza com um toque</string>
     <string name="debug_debuglog_file_label">Ficheiro de registo gravado</string>
     <string name="debug_debuglog_recording_progress">A gravar registo de depuração</string>
     <string name="debug_debuglog_record_action">Gravar registo de depuração</string>

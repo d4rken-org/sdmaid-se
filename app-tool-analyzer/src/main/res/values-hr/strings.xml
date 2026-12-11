@@ -66,7 +66,18 @@
         <item quantity="few">Uz ovu potrošnju preostala su otprilike %d dana prostora</item>
         <item quantity="other">Uz ovu potrošnju preostalo je otprilike %d dana prostora</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Brisanje nije dovršeno</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d stavka nije mogla biti obrisana. Dijelovi nje možda su već nestali.</item>
+        <item quantity="few">%d stavke nisu mogle biti obrisane. Dijelovi njih možda su već nestali.</item>
+        <item quantity="other">%d stavki nije moglo biti obrisano. Dijelovi njih možda su već nestali.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…i još %d.</item>
+        <item quantity="few">…i još %d.</item>
+        <item quantity="other">…i još %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Greška za prvu stavku: %s</string>
     <string name="analyzer_settings_storage_category_label">Pohrana</string>
     <string name="analyzer_settings_lowstorage_title">Prag niske razine pohrane</string>
     <string name="analyzer_settings_lowstorage_desc">Kada slobodan prostor padne ispod ove razine, SD Maid smatra da pohrana ponestaje.</string>
@@ -75,10 +86,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automatski</string>
     <string name="analyzer_settings_lowspace_notification_title">Upozorenje o niskom prostoru</string>
     <string name="analyzer_settings_lowspace_notification_desc">Primi obavijest prije nego što pohrana ponestane.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Nikad te ne iznenadi nestanak prostora</string>
     <string name="analyzer_lowspace_hint_body">Nadogradi kako bi dobio upozorenje prije nego što ti ponestane prostora, tako da možeš počistiti dok još ima prostora za rad.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Pogledajte što zapravo popunjava vašu pohranu. Analyzer mapira kamo ide vaš prostor. Svaka od ovih kartica je čip za pohranu na vašem uređaju.</string>
     <string name="tour_analyzer_storage_body">Otvorite pohranu da je razložite na aplikacije, medije i datoteke, zatim nastavite dodirivati da pronađete najveće krivce.</string>
 </resources>

@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">የዳሽቦርድ ካርዶች</string>
     <string name="dashboard_card_config_desc">የትኞቹ ካርዶች እንደሚታዩና ቅደም ተከተላቸውን ያዋቅሩ</string>
     <string name="dashboard_card_config_header_title">እንደገና ለማዘዝ ይጎትቱ፣ ለማሳየት/ለመደበቅ ይቀያይሩ</string>
+    <string name="dashboard_bottombar_ready_scan_hint">ለመቃኘት ዝግጁ</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">በአንድ ንክኪ ለማጽዳት ዝግጁ</string>
     <string name="debug_debuglog_file_label">የተቀዳ ምዝግብ ማስታወሻ ፋይል</string>
     <string name="debug_debuglog_recording_progress">የመለያ ምዝግብ ማስታወሻ በመቅዳት ላይ</string>
     <string name="debug_debuglog_record_action">የመለያ ምዝግብ ማስታወሻ ቅዳ</string>

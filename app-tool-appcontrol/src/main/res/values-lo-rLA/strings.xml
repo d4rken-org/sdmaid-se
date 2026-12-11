@@ -112,6 +112,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">ເວລາຫນ້າຈອ: %1$s ຕັ້ງແຕ່ %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">ອັບເດດລ່າສຸດ: %s</string>
     <string name="appcontrol_item_installedat_x_label">ຕິດຕັ້ງໃນວັນທີ່: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (base APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">ກຳລັງຄຳນວນ…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">ບໍ່ມີໃຫ້ນຳໃຊ້</string>
+    <string name="appcontrol_apk_hash_split_description">ແອັບນີ້ຖືກຕິດຕັ້ງເປັນຫຼາຍໄຟລ໌ APK. ມີແຕ່ base APK ເທົ່ານັ້ນທີ່ຖືກຄິດໄລ່ hash</string>
+    <string name="appcontrol_apk_hash_copied_message">ສຳເນົາ SHA-256 ໄປໃສ່ຄລິບບອດແລ້ວ</string>
     <string name="shortcut_appcontrol_short">ການຄວບຄຸມແອບ</string>
     <string name="shortcut_appcontrol_long">ຈັດການແອບທີ່ຕິດຕັ້ງ</string>
     <string name="tour_appcontrol_search_body">ຄໍ້ນຫາແອັບໂດຍຊື່. ເປັນປະໂຫຍດໃນອຸປະກອນທີ່ມີແອັບຕິດຕັ້ງຫລາຍ.</string>

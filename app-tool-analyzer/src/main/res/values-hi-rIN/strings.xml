@@ -62,7 +62,16 @@
         <item quantity="one">इस दर पर लगभग %d दिन की जगह बची है</item>
         <item quantity="other">इस दर पर लगभग %d दिन की जगह बची है</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">हटाना अधूरा रहा</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d आइटम हटाया नहीं जा सका। उसके कुछ हिस्से शायद पहले ही हट चुके हैं।</item>
+        <item quantity="other">%d आइटम हटाए नहीं जा सके। उनके कुछ हिस्से शायद पहले ही हट चुके हैं।</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…और %d और।</item>
+        <item quantity="other">…और %d और।</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">पहले आइटम की त्रुटि: %s</string>
     <string name="analyzer_settings_storage_category_label">स्टोरेज</string>
     <string name="analyzer_settings_lowstorage_title">कम स्टोरेज सीमा</string>
     <string name="analyzer_settings_lowstorage_desc">जब खाली स्थान इससे कम हो जाता है, तो SD Maid स्टोरेज को खत्म मान लेता है।</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">स्वचालित</string>
     <string name="analyzer_settings_lowspace_notification_title">कम जगह की चेतावनी</string>
     <string name="analyzer_settings_lowspace_notification_desc">अपने स्टोरेज के खत्म होने से पहले एक सूचना प्राप्त करें।</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">जगह की कमी से कभी न फंसें</string>
     <string name="analyzer_lowspace_hint_body">अपग्रेड करें ताकि स्टोरेज खत्म होने से पहले चेतावनी मिले, और आप सफ़ाई कर सकें जबकि अभी काम की जगह बची हो।</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">देखें कि आपके स्टोरेज को वास्तव में क्या भर रहा है। Analyzer दिखाता है कि आपकी जगह कहां जाती है। इनमें से प्रत्येक कार्ड आपके डिवाइस पर एक स्टोरेज चिप है।</string>
     <string name="tour_analyzer_storage_body">इसे ऐप्स, मीडिया और फ़ाइलों में विभाजित करने के लिए किसी स्टोरेज को खोलें, फिर सबसे बड़ी समस्याओं को ढूंढने के लिए लगातार टैप करते रहें।</string>
 </resources>

@@ -62,7 +62,16 @@
         <item quantity="one">Aproximadamente %d dia de espaço restante a este ritmo</item>
         <item quantity="other">Aproximadamente %d dias de espaço restante a este ritmo</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Eliminação incompleta</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">Não foi possível eliminar %d item. Parte dele pode já ter desaparecido.</item>
+        <item quantity="other">Não foi possível eliminar %d itens. Partes deles podem já ter desaparecido.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…e mais %d.</item>
+        <item quantity="other">…e mais %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Erro do primeiro item: %s</string>
     <string name="analyzer_settings_storage_category_label">Armazenamento</string>
     <string name="analyzer_settings_lowstorage_title">Limite de armazenamento baixo</string>
     <string name="analyzer_settings_lowstorage_desc">Quando o espaço livre cai abaixo disto, SD Maid trata o armazenamento como se estivesse a esgotar-se.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automático</string>
     <string name="analyzer_settings_lowspace_notification_title">Aviso de espaço baixo</string>
     <string name="analyzer_settings_lowspace_notification_desc">Recebe uma notificação antes de o teu armazenamento se esgotar.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Nunca fiques em falta de espaço</string>
     <string name="analyzer_lowspace_hint_body">Atualiza para receber um aviso antes de o teu armazenamento se esgotar, para que possas limpar enquanto ainda há espaço para trabalhar.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Veja o que está realmente a ocupar o armazenamento. O StorageAnalyzer mostra onde o espaço é utilizado. Cada um destes cartões representa um armazenamento do dispositivo.</string>
     <string name="tour_analyzer_storage_body">Abra um armazenamento para o dividir em aplicações, conteúdo multimédia e ficheiros. Continue a tocar para localizar o que ocupa mais espaço.</string>
 </resources>

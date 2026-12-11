@@ -66,7 +66,18 @@
         <item quantity="one">Ar pašreizējo patēriņu atlikusi vēl apmēram %d diena</item>
         <item quantity="other">Ar pašreizējo patēriņu atlikušas vēl apmēram %d dienas</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Dzēšana nav pabeigta</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="zero">Nevarēja izdzēst %d vienumus. Daļas no tiem, iespējams, jau ir pazudušas.</item>
+        <item quantity="one">Nevarēja izdzēst %d vienumu. Daļa no tā, iespējams, jau ir pazudusi.</item>
+        <item quantity="other">Nevarēja izdzēst %d vienumus. Daļas no tiem, iespējams, jau ir pazudušas.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="zero">…un vēl %d.</item>
+        <item quantity="one">…un vēl %d.</item>
+        <item quantity="other">…un vēl %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Kļūda pirmajam vienumam: %s</string>
     <string name="analyzer_settings_storage_category_label">Krātuve</string>
     <string name="analyzer_settings_lowstorage_title">Zema krātuves sliekšņa vērtība</string>
     <string name="analyzer_settings_lowstorage_desc">Kad brīvā vieta nokrītas zem šīs vērtības, SD Maid uzskata, ka krātuves vieta beidzas.</string>
@@ -75,10 +86,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automātiski</string>
     <string name="analyzer_settings_lowspace_notification_title">Brīdinājums par zemu krātuves vietu</string>
     <string name="analyzer_settings_lowspace_notification_desc">Saņem paziņojumu, pirms krātuves vieta beidzas.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Nekad netiec pārsteigts bez brīvas vietas</string>
     <string name="analyzer_lowspace_hint_body">Uzlabo, lai saņemtu brīdinājumu, pirms krātuves vieta beidzas, un varētu sakārtot to, kamēr vēl ir ar ko strādāt.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Apskatiet, kas patiesībā aizņem jūsu krātuvi. Analyzer parāda, kur tiek izmantota jūsu vieta. Katra no šīm kartītēm ir krātuves čips jūsu ierīcē.</string>
     <string name="tour_analyzer_storage_body">Atveriet krātuvi, lai sadalītu to lietotņu, multivides un failu kategorijās, pēc tam turpiniet pieskarties, lai atrastu lielos vietas patērētājus.</string>
 </resources>

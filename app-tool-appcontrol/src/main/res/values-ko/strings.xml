@@ -112,6 +112,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">화면 시간: %2$s부터 %1$s</string>
     <string name="appcontrol_item_lastupdate_x_label">마지막 업데이트: %s</string>
     <string name="appcontrol_item_installedat_x_label">설치일: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256(기본 APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">계산 중…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">사용할 수 없음</string>
+    <string name="appcontrol_apk_hash_split_description">이 앱은 여러 개의 APK 파일로 설치되어 있습니다. 기본 APK만 해시가 계산됩니다.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256이 클립보드에 복사됨</string>
     <string name="shortcut_appcontrol_short">앱 관리</string>
     <string name="shortcut_appcontrol_long">설치된 앱 관리</string>
     <string name="tour_appcontrol_search_body">앱을 이름으로 검색합니다. 설치된 앱이 많은 기기에서 유용합니다.</string>

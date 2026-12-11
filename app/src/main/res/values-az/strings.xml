@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">İdarəetmə paneli kartları</string>
     <string name="dashboard_card_config_desc">Hansı kartların göstəriləcəyini və onların ardıcıllığını tənzimləyin</string>
     <string name="dashboard_card_config_header_title">Yerdəyişmə üçün sürüşdürün, göstərmək/gizlətmək üçün klikləyin</string>
+    <string name="dashboard_bottombar_ready_scan_hint">Skan etməyə hazırdır</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">Bir toxunuşla təmizləməyə hazırdır</string>
     <string name="debug_debuglog_file_label">Qeydə alınmış jurnal faylı</string>
     <string name="debug_debuglog_recording_progress">Xəta aşkarlama funksiyası (debug log) işləyir</string>
     <string name="debug_debuglog_record_action">Xəta aşkarlama funksiyasını işə sal</string>

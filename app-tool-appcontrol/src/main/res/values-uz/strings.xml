@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Ekran vaqti: %1$s %2$s dan beri</string>
     <string name="appcontrol_item_lastupdate_x_label">Oxirgi yangilanish: %s</string>
     <string name="appcontrol_item_installedat_x_label">O\'rnatilgan sana: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (asosiy APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Hisoblanmoqda…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Mavjud emas</string>
+    <string name="appcontrol_apk_hash_split_description">Bu ilova bir nechta APK fayl sifatida o‘rnatilgan. Faqat asosiy APK xeshlanadi.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 buferga nusxalandi</string>
     <string name="shortcut_appcontrol_short">Ilovalarni boshqarish</string>
     <string name="shortcut_appcontrol_long">O\'rnatilgan ilovalarni boshqarish</string>
     <string name="tour_appcontrol_search_body">Ilovani nomi bo\'yicha qidiring. Ko\'p ilova o\'rnatilgan qurilmalarda foydali.</string>

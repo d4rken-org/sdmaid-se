@@ -58,7 +58,14 @@
     <plurals name="analyzer_storage_forecast_days">
         <item quantity="other">Kira-kira %d hari ruang tinggal pada kadar ini</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Pemadaman tidak lengkap</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="other">%d item tidak dapat dipadam. Sebahagian daripadanya mungkin sudah hilang.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="other">…dan %d lagi.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Ralat untuk item pertama: %s</string>
     <string name="analyzer_settings_storage_category_label">Storan</string>
     <string name="analyzer_settings_lowstorage_title">Ambang storan rendah</string>
     <string name="analyzer_settings_lowstorage_desc">Apabila ruang bebas jatuh di bawah ini, SD Maid menganggap storan semakin kehabisan.</string>
@@ -67,10 +74,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automatik</string>
     <string name="analyzer_settings_lowspace_notification_title">Amaran ruang rendah</string>
     <string name="analyzer_settings_lowspace_notification_desc">Dapatkan pemberitahuan sebelum storan kamu kehabisan.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Jangan sampai terkejut kehabisan ruang</string>
     <string name="analyzer_lowspace_hint_body">Naik taraf untuk mendapat amaran sebelum storan kamu kehabisan, supaya kamu boleh membersihkan semasa masih ada ruang untuk bekerja.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Lihat apa yang benar-benar memenuhi penyimpanan anda. Analyzer memetakan tempat ruang anda pergi. Setiap kad ini ialah cip penyimpanan pada peranti anda.</string>
     <string name="tour_analyzer_storage_body">Buka penyimpanan untuk membahagikannya kepada aplikasi, media dan fail, kemudian terus ketuk untuk mengesan penyebab terbesar.</string>
 </resources>

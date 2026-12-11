@@ -62,7 +62,16 @@
         <item quantity="one">При това темпо остава около %d ден свободно място</item>
         <item quantity="other">При това темпо остават около %d дни свободно място</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Изтриването е непълно</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d елемент не можа да бъде изтрит. Части от него може вече да са изчезнали.</item>
+        <item quantity="other">%d елемента не можаха да бъдат изтрити. Части от тях може вече да са изчезнали.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…и още %d.</item>
+        <item quantity="other">…и още %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Грешка за първия елемент: %s</string>
     <string name="analyzer_settings_storage_category_label">Хранилище</string>
     <string name="analyzer_settings_lowstorage_title">Праг за ниско свободно място</string>
     <string name="analyzer_settings_lowstorage_desc">Когато свободното място падне под тази стойност, SD Maid счита, че хранилището е на изчерпване.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Автоматично</string>
     <string name="analyzer_settings_lowspace_notification_title">Предупреждение за ниско свободно място</string>
     <string name="analyzer_settings_lowspace_notification_desc">Получавай известие, преди хранилището ти да се изчерпи.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Никога не бъди изненадан от свършило място</string>
     <string name="analyzer_lowspace_hint_body">Надгради, за да получаваш предупреждение, преди хранилището ти да се изчерпи, така че да можеш да почистиш, докато все още има място за работа.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Вижте какво действително запълва вашето хранилище. Analyzer показва къде отива вашето място. Всяка от тези карти е чип за съхранение на вашето устройство.</string>
     <string name="tour_analyzer_storage_body">Отворете хранилище, за да го разградите на приложения, медия и файлове, след което продължавайте да докосвате, за да намерите най-големите виновници.</string>
 </resources>

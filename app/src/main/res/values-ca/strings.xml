@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">Targetes del tauler</string>
     <string name="dashboard_card_config_desc">Configureu quines targetes es mostren i el seu ordre</string>
     <string name="dashboard_card_config_header_title">Arrossegueu per reordenar, commuteu per mostrar/amagar</string>
+    <string name="dashboard_bottombar_ready_scan_hint">A punt per escanejar</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">A punt per a la neteja amb un sol toc</string>
     <string name="debug_debuglog_file_label">Fitxer de registre gravat</string>
     <string name="debug_debuglog_recording_progress">Gravació del registre de depuració</string>
     <string name="debug_debuglog_record_action">Grava el registre de depuració</string>

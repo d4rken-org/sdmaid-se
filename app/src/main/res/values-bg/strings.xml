@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">Карти на таблото</string>
     <string name="dashboard_card_config_desc">Настройте кои карти се показват и реда им</string>
     <string name="dashboard_card_config_header_title">Плъзнете за пренареждане, превключете за показване/скриване</string>
+    <string name="dashboard_bottombar_ready_scan_hint">Готово за сканиране</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">Готово за почистване с едно докосване</string>
     <string name="debug_debuglog_file_label">Записан лог файл</string>
     <string name="debug_debuglog_recording_progress">Записване на дебъг лог</string>
     <string name="debug_debuglog_record_action">Записване на дебъг лог</string>

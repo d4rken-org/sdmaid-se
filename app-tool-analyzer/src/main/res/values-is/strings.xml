@@ -62,7 +62,16 @@
         <item quantity="one">Um það bil %d dagur eftir af plássi á þessum hraða</item>
         <item quantity="other">Um það bil %d dagar eftir af plássi á þessum hraða</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Eyðing ekki lokið</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">Ekki tókst að eyða %d atriði. Hluti þess kann þó að vera horfinn.</item>
+        <item quantity="other">Ekki tókst að eyða %d atriðum. Hlutar þeirra kunna þó að vera horfnir.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…og %d til viðbótar.</item>
+        <item quantity="other">…og %d til viðbótar.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Villa fyrir fyrsta atriðið: %s</string>
     <string name="analyzer_settings_storage_category_label">Geymsla</string>
     <string name="analyzer_settings_lowstorage_title">Mörk fyrir lítið geymslupláss</string>
     <string name="analyzer_settings_lowstorage_desc">Þegar laust pláss fer niður fyrir þetta lítur SD Maid svo á að geymslan sé að klárast.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Sjálfvirkt</string>
     <string name="analyzer_settings_lowspace_notification_title">Viðvörun um lítið geymslupláss</string>
     <string name="analyzer_settings_lowspace_notification_desc">Fáðu tilkynningu áður en geymslan þín klárast.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Lendu aldrei óvænt í plássleysi</string>
     <string name="analyzer_lowspace_hint_body">Uppfærðu til að fá viðvörun áður en geymslan þín klárast, svo þú getir hreinsað til á meðan enn er pláss til að vinna með.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Sjáðu hvað er í raun að fylla geymslu þína. Analyzer kortleggur hvar plássið þitt fer. Hver þessara korta er geymsluflís á tækinu þinu.</string>
     <string name="tour_analyzer_storage_body">Opnaðu geymsluna til að sundurgreina hana í forrit, miðlun og skrár, síðan haltu áfram að ýta til að rekja stærstu sökudólga.</string>
 </resources>

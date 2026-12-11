@@ -62,6 +62,16 @@
         <item quantity="one">Nog ongeveer %d dag ruimte over bij dit tempo</item>
         <item quantity="other">Nog ongeveer %d dagen ruimte over bij dit tempo</item>
     </plurals>
+    <string name="analyzer_content_delete_incomplete_title">Verwijderen onvolledig</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d item kon niet worden verwijderd. Delen ervan zijn mogelijk al weg.</item>
+        <item quantity="other">%d items konden niet worden verwijderd. Delen ervan zijn mogelijk al weg.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…en nog %d.</item>
+        <item quantity="other">…en nog %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Fout voor het eerste item: %s</string>
     <string name="analyzer_settings_storage_category_label">Opslag</string>
     <string name="analyzer_settings_lowstorage_title">Drempel voor lage opslag</string>
     <string name="analyzer_settings_lowstorage_desc">Als de vrije ruimte onder dit niveau zakt, beschouwt SD Maid de opslagruimte als vol.</string>

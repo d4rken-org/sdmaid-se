@@ -62,7 +62,16 @@
         <item quantity="one">Bu sürətlə təxminən %d gün yer qalıb</item>
         <item quantity="other">Bu sürətlə təxminən %d gün yer qalıb</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Silmə tam deyil</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d element silinə bilmədi. Onun bir hissəsi artıq silinmiş ola bilər.</item>
+        <item quantity="other">%d element silinə bilmədi. Onların bir hissəsi artıq silinmiş ola bilər.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…və daha %d.</item>
+        <item quantity="other">…və daha %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">İlk element üçün xəta: %s</string>
     <string name="analyzer_settings_storage_category_label">Yaddaş</string>
     <string name="analyzer_settings_lowstorage_title">Az yaddaş həddi</string>
     <string name="analyzer_settings_lowstorage_desc">Boş yer bu həddən aşağı düşəndə, SD Maid yaddaşı tükənmiş sayır.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Avtomatik</string>
     <string name="analyzer_settings_lowspace_notification_title">Az yer xəbərdarlığı</string>
     <string name="analyzer_settings_lowspace_notification_desc">Yaddaşın tükənmədən əvvəl bildiriş al.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Heç vaxt yersiz qalma</string>
     <string name="analyzer_lowspace_hint_body">Yaddaşın tükənmədən əvvəl xəbərdarlıq almaq üçün yüksəlt, beləliklə hələ iş üçün yer varkən təmizləyə bilərsən.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Saxlamanızın nə ilə doldurulmuş olduğunu görün. Analyzer sahənizin harada istifadə olunduğunu göstərir. Bu kartlardan hər biri cihazınızdakı saxlama çipidir.</string>
     <string name="tour_analyzer_storage_body">Bir saxlamayı açın, onu tətbiqlərə, mediaya və fayllara bölün, sonra ən böyük yer işğal edənləri tapmaq üçün toxunmağa davam edin.</string>
 </resources>

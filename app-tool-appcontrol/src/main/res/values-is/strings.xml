@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Skjátími: %1$s síðan %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Síðast uppfært: %s</string>
     <string name="appcontrol_item_installedat_x_label">Uppsett: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (grunn-APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Reiknar…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Ekki tiltækt</string>
+    <string name="appcontrol_apk_hash_split_description">Þetta forrit er uppsett sem nokkrar APK-skrár. Aðeins grunn-APK fær SHA-256 gildi.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 afritað á klippiborð</string>
     <string name="shortcut_appcontrol_short">Forritastjórnun</string>
     <string name="shortcut_appcontrol_long">Stjórna uppsettum forritum</string>
     <string name="tour_appcontrol_search_body">Leita að forriti eftir nafni. Gagnlegt á tækjum með mörg uppsett forrit.</string>

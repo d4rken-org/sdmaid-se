@@ -42,6 +42,7 @@
     <string name="stats_space_history_range_180d">180 hari</string>
     <string name="stats_space_history_range_365d">1 tahun</string>
     <string name="stats_space_history_storage_title">Storan</string>
+    <string name="stats_space_history_current_free_label">Kini kosong</string>
     <string name="stats_space_history_current_used_label">Digunakan semasa ini</string>
     <string name="stats_space_history_min_label">Minimum digunakan</string>
     <string name="stats_space_history_max_label">Maksimum digunakan</string>
@@ -50,6 +51,8 @@
     <string name="stats_space_history_upgrade_title">Sejarah penuh adalah ciri Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Naik taraf untuk melihat sejarah 90 hari bagi setiap peranti storan, atau sehingga setahun jika anda menyimpannya lebih lama, dan dapatkan amaran sebelum ruang kehabisan.</string>
     <string name="stats_space_history_marker_freed">Dibebaskan %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s digunakan</string>
+    <string name="stats_space_history_reading_free">%1$s tersedia</string>
     <string name="stats_storage_type_primary">Storan utama</string>
     <string name="stats_storage_type_secondary">Storan sekunder</string>
     <string name="stats_storage_type_portable">Storan mudah alih</string>

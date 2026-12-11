@@ -66,6 +66,13 @@
         <item quantity="two">בערך יומיים של מקום נשאר בקצב הזה</item>
         <item quantity="other">בערך %d ימים של מקום נשאר בקצב הזה</item>
     </plurals>
+    <string name="analyzer_content_delete_incomplete_title">המחיקה לא הושלמה</string>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…ועוד %d.</item>
+        <item quantity="two">…ועוד %d.</item>
+        <item quantity="other">…ועוד %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">שגיאה בפריט הראשון: %s</string>
     <string name="analyzer_settings_storage_category_label">אחסון</string>
     <string name="analyzer_settings_lowstorage_title">סף אחסון נמוך</string>
     <string name="analyzer_settings_lowstorage_desc">כאשר המקום החופשי יורד מתחת לזה, SD Maid מתייחס לאחסון כאילו הוא אוזל.</string>

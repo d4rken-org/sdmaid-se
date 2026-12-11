@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Schermtijd: %1$s sinds %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Laatst bijgewerkt: %s</string>
     <string name="appcontrol_item_installedat_x_label">Geïnstalleerd op: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (basis-APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Berekenen…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Niet beschikbaar</string>
+    <string name="appcontrol_apk_hash_split_description">Deze app is geïnstalleerd als meerdere APK-bestanden. Alleen de basis-APK wordt gehasht.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 gekopieerd naar het klembord</string>
     <string name="shortcut_appcontrol_short">App-bediening</string>
     <string name="shortcut_appcontrol_long">Geïnstalleerde apps beheren</string>
     <string name="tour_appcontrol_search_body">Zoeken naar een app op naam. Handig op apparaten met veel geïnstalleerde apps.</string>

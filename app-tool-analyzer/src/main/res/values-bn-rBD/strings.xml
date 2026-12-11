@@ -62,7 +62,16 @@
         <item quantity="one">এই হারে প্রায় %d দিনের স্থান বাকি</item>
         <item quantity="other">এই হারে প্রায় %d দিনের স্থান বাকি</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">মুছে ফেলা সম্পূর্ণ হয়নি</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d টি আইটেম মুছতে পারা যায়নি। এর কিছু অংশ হয়তো ইতিমধ্যে মুছে গেছে।</item>
+        <item quantity="other">%d টি আইটেম মুছতে পারা যায়নি। এগুলোর কিছু অংশ হয়তো ইতিমধ্যে মুছে গেছে।</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…এবং আরও %d টি।</item>
+        <item quantity="other">…এবং আরও %d টি।</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">প্রথম আইটেমের ত্রুটি: %s</string>
     <string name="analyzer_settings_storage_category_label">স্থান</string>
     <string name="analyzer_settings_lowstorage_title">কম স্থান সীমা</string>
     <string name="analyzer_settings_lowstorage_desc">যখন খালি স্থান এর নিচে চলে যায়, SD Maid স্থান শেষ হচ্ছে হিসাবে বিবেচনা করে।</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">স্বয়ংক্রিয়</string>
     <string name="analyzer_settings_lowspace_notification_title">কম স্থান সতর্কতা</string>
     <string name="analyzer_settings_lowspace_notification_desc">আপনার স্থান শেষ হওয়ার আগে একটি বিজ্ঞপ্তি পান।</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">কখনও স্থান শেষ হয়ে ধরা পড়বেন না</string>
     <string name="analyzer_lowspace_hint_body">আপনার স্থান শেষ হওয়ার আগে একটি সতর্কতা পেতে আপগ্রেড করুন, যাতে কাজ করার জায়গা থাকাকালেন আপনি পরিষ্কার করতে পারেন।</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">আপনার স্টোরেজ আসলে কী দ্বারা পূর্ণ হচ্ছে তা দেখুন। Analyzer আপনার স্পেস কোথায় যায় তা ম্যাপ করে। এই কার্ডগুলির প্রতিটি আপনার ডিভাইসের একটি স্টোরেজ চিপ।</string>
     <string name="tour_analyzer_storage_body">একটি স্টোরেজ খুলুন এটিকে অ্যাপ, মিডিয়া এবং ফাইলে ভেঙে ফেলতে, তারপর সবচেয়ে বড় অপরাধীদের ট্র্যাক করতে ট্যাপ করতে থাকুন।</string>
 </resources>

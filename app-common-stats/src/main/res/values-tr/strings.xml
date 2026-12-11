@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 gün</string>
     <string name="stats_space_history_range_365d">1 yıl</string>
     <string name="stats_space_history_storage_title">Depolama</string>
+    <string name="stats_space_history_current_free_label">Şu an boş</string>
     <string name="stats_space_history_current_used_label">Mevcut kullanılan</string>
     <string name="stats_space_history_min_label">Minimum kullanılan</string>
     <string name="stats_space_history_max_label">Maksimum kullanılan</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">Tam geçmiş bir Pro özelliğidir</string>
     <string name="stats_space_history_upgrade_body_v3">Her depolama aygıtı için 90 günlük geçmişi görmek, daha uzun saklıyorsan bir yıla kadar geçmişi görmek ve alan bitmeden uyarı almak için yükselt.</string>
     <string name="stats_space_history_marker_freed">%1$s boşaltıldı</string>
+    <string name="stats_space_history_reading_used">%1$s kullanılıyor</string>
+    <string name="stats_space_history_reading_free">%1$s boş</string>
     <string name="stats_storage_type_primary">Birincil depolama</string>
     <string name="stats_storage_type_secondary">İkincil depolama</string>
     <string name="stats_storage_type_portable">Taşınabilir depolama</string>

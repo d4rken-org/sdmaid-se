@@ -60,6 +60,7 @@
     <string name="stats_space_history_range_180d">180 dní</string>
     <string name="stats_space_history_range_365d">1 rok</string>
     <string name="stats_space_history_storage_title">Úložiště</string>
+    <string name="stats_space_history_current_free_label">Aktuálně volné</string>
     <string name="stats_space_history_current_used_label">Aktuálně použito</string>
     <string name="stats_space_history_min_label">Minimálně použito</string>
     <string name="stats_space_history_max_label">Maximálně použito</string>
@@ -68,6 +69,8 @@
     <string name="stats_space_history_upgrade_title">Celá historie je funkce Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Aktualizuj a uvidíš historii za 90 dní u každého úložiště, nebo až za rok, pokud ji necháš déle, a dostaneš upozornění, než ti dojde místo.</string>
     <string name="stats_space_history_marker_freed">Uvolněno %1$s</string>
+    <string name="stats_space_history_reading_used">Využito: %1$s</string>
+    <string name="stats_space_history_reading_free">Volné: %1$s</string>
     <string name="stats_storage_type_primary">Primární úložiště</string>
     <string name="stats_storage_type_secondary">Sekundární úložiště</string>
     <string name="stats_storage_type_portable">Přenosné úložiště</string>

@@ -62,7 +62,16 @@
         <item quantity="one">Gutxi gorabehera %d egunean biltegi libre dago ritmo honetan</item>
         <item quantity="other">Gutxi gorabehera %d egunetan biltegi libre dauden ritmo honetan</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Ezabaketa osatu gabe</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d elementu ezin izan da ezabatu. Baliteke haren zati batzuk dagoeneko desagertuta egotea.</item>
+        <item quantity="other">%d elementu ezin izan dira ezabatu. Baliteke haien zati batzuk dagoeneko desagertuta egotea.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…eta %d gehiago.</item>
+        <item quantity="other">…eta %d gehiago.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Lehen elementuaren errorea: %s</string>
     <string name="analyzer_settings_storage_category_label">Biltegia</string>
     <string name="analyzer_settings_lowstorage_title">Biltegi baxuaren ataria</string>
     <string name="analyzer_settings_lowstorage_desc">Lekua askea honen azpitik jaisten denean, SD Maid biltegian agortzen ari dela ulertzen du.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automatikoa</string>
     <string name="analyzer_settings_lowspace_notification_title">Biltegi baxuaren oharra</string>
     <string name="analyzer_settings_lowspace_notification_desc">Jaso abisu bat zure biltegian agortzen baino lehen.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Ez geratu inoiz lekurik gabe</string>
     <string name="analyzer_lowspace_hint_body">Eguneratu zure biltegian agortzen baino lehen abisu bat hartzeko, beraz garbitu dezakezu oraindik biltegi nahikoa dagoen bitartean.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Ikusi zer betetzen ari den zure biltegia benetan. Analyzer zure espazioa nora doan mapatzen du. Txartel bakoitza zure gailuko biltegiaren zatia da.</string>
     <string name="tour_analyzer_storage_body">Ireki biltegia aplikazioetan, medietan eta fitxategietan banatzeko, orduan sakatu etengabe handiena erabiltzen dituena bilatzeko.</string>
 </resources>

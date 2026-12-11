@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 egun</string>
     <string name="stats_space_history_range_365d">1 urtea</string>
     <string name="stats_space_history_storage_title">Biltegiratzea</string>
+    <string name="stats_space_history_current_free_label">Une honetan librea</string>
     <string name="stats_space_history_current_used_label">Orain erabilitakoa</string>
     <string name="stats_space_history_min_label">Gutxieneko erabilera</string>
     <string name="stats_space_history_max_label">Gehienezko erabilera</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">Historia osoa Pro ezaugarria da</string>
     <string name="stats_space_history_upgrade_body_v3">Hobetu gailu bakoitzaren 90 eguneko historia ikusteko (edo urtebetekoa, luzaroago gordetzen baduzu), eta jaso abisua lekurik gabe gelditu aurretik.</string>
     <string name="stats_space_history_marker_freed">Askatuta %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s erabilita</string>
+    <string name="stats_space_history_reading_free">%1$s libre</string>
     <string name="stats_storage_type_primary">Lehen mailako biltegiratzea</string>
     <string name="stats_storage_type_secondary">Bigarren mailako biltegiratzea</string>
     <string name="stats_storage_type_portable">Biltegiratze eramangarria</string>

@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 päeva</string>
     <string name="stats_space_history_range_365d">1 aasta</string>
     <string name="stats_space_history_storage_title">Hoiustamisruum</string>
+    <string name="stats_space_history_current_free_label">Praegu vaba</string>
     <string name="stats_space_history_current_used_label">Praegu kasutusel</string>
     <string name="stats_space_history_min_label">Kasutusel vähemalt</string>
     <string name="stats_space_history_max_label">Kasutusel kuni</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">Kogu ajalugu on tasuline</string>
     <string name="stats_space_history_upgrade_body_v3">Uuenda, et näha iga salvestusseadme 90 päeva ajalugu või kuni aasta, kui hoiad seda kauem, ning saada hoiatus enne, kui ruum otsa saab.</string>
     <string name="stats_space_history_marker_freed">Vabanes %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s kasutatud</string>
+    <string name="stats_space_history_reading_free">%1$s vaba</string>
     <string name="stats_storage_type_primary">Peamine hoiustamisruum</string>
     <string name="stats_storage_type_secondary">Teisejärguline hoiustamisruum</string>
     <string name="stats_storage_type_portable">Kaasaskantav hoiustamisruum</string>
