@@ -62,7 +62,16 @@
         <item quantity="one">Rreth %d ditë hapësirë e mbetur me këtë ritëm</item>
         <item quantity="other">Rreth %d ditë hapësirë e mbetur me këtë ritëm</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Fshirja nuk u përfundua</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d element nuk mund të fshihej. Pjesë të tij mund të jenë zhdukur tashmë.</item>
+        <item quantity="other">%d elemente nuk mund të fshiheshin. Pjesë të tyre mund të jenë zhdukur tashmë.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…dhe edhe %d tjetër.</item>
+        <item quantity="other">…dhe edhe %d të tjerë.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Gabimi për elementin e parë: %s</string>
     <string name="analyzer_settings_storage_category_label">Hapësira ruajtëse</string>
     <string name="analyzer_settings_lowstorage_title">Pragu i hapësirës së ulët</string>
     <string name="analyzer_settings_lowstorage_desc">Kur hapësira e lirë bie nën këtë vlerë, SD Maid e trajton hapësirën si po mbaron.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automatike</string>
     <string name="analyzer_settings_lowspace_notification_title">Paralajmërim për hapësirë të ulët</string>
     <string name="analyzer_settings_lowspace_notification_desc">Merr një njoftim para se hapësira jote të mbarojë.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Mos u kap kurrë pa hapësirë</string>
     <string name="analyzer_lowspace_hint_body">Përmirëso planin për të marrë një paralajmërim para se hapësira jote të mbarojë, në mënyrë që të pastrosh ndërsa ka ende hapësirë për të punuar.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Shihni se çfarë po mbush ruajtjen tuaj. Analyzer hartëzon se ku shkon hapësira juaj. Secila nga këto kartela është një çip ruajtjeje në pajisjen tuaj.</string>
     <string name="tour_analyzer_storage_body">Hapni një ruajtje për ta ndarë në aplikacione, media dhe skedarë, pastaj vazhdoni të prekni për të zbuluar më të mëdhenjtë përgjegjës.</string>
 </resources>

@@ -58,7 +58,14 @@
     <plurals name="analyzer_storage_forecast_days">
         <item quantity="other">នៅសល់ទំហំប្រហែល %d ថ្ងៃទៀតដោយអត្រានេះ</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">ការលុបមិនទាន់សម្រេច</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="other">មិនអាចលុបធាតុ %d បានទេ។ ផ្នែកខ្លះនៃធាតុទាំងនោះអាចបាត់ហើយ។</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="other">…និងទៀត %d។</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">កំហុសសម្រាប់ធាតុទីមួយ៖ %s</string>
     <string name="analyzer_settings_storage_category_label">ទំហំផ្ទុក</string>
     <string name="analyzer_settings_lowstorage_title">កម្រិតកំណត់ទំហំផ្ទុកទាប</string>
     <string name="analyzer_settings_lowstorage_desc">នៅពេលទំហំទំនេរធ្លាក់ចុះក្រោមកម្រិតនេះ SD Maid នឹងចាត់ទុកទំហំផ្ទុកជិតអស់។</string>
@@ -67,10 +74,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">ស្វ័យប្រវត្តិ</string>
     <string name="analyzer_settings_lowspace_notification_title">ការជូនដំណឹងទំហំទាប</string>
     <string name="analyzer_settings_lowspace_notification_desc">ទទួលបានការជូនដំណឹងមុនពេលទំហំផ្ទុករបស់អ្នកអស់។</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">កុំឱ្យខ្វះទំហំដោយមិនដឹងខ្លួន</string>
     <string name="analyzer_lowspace_hint_body">អាប់ក្រេតដើម្បីទទួលបានការជូនដំណឹងមុនពេលទំហំផ្ទុករបស់អ្នកអស់ ដើម្បីអ្នកអាចសម្អាតខណៈពេលនៅតែមានទំហំសម្រាប់ធ្វើការ។</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">មើលលម្អិតថាតើផ្នែកណាដែលកំពុងបំពេញឧបករណ៍ផ្ទុករបស់អ្នក។ Analyzer បង្ហាញលម្អិតថាកន្លែងណាដែលទំហំរបស់អ្នកត្រូវបានប្រើប្រាស់។ កាតនីមួយៗគឺជាឧបករណ៍ផ្ទុកមួយក្នុងឧបករណ៍របស់អ្នក។</string>
     <string name="tour_analyzer_storage_body">បើកឧបករណ៍ផ្ទុក ដើម្បីបែងចែកវាទៅកម្មវិធី ប្រព័ន្ធផ្សព្វផ្សាយ និងឯកសារ បន្ទាប់មកបន្តចុចដើម្បីរកឯកសារធំបំផុត។</string>
 </resources>

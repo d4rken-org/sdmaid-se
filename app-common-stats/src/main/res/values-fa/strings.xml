@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">۱۸۰ روز</string>
     <string name="stats_space_history_range_365d">۱ سال</string>
     <string name="stats_space_history_storage_title">ذخیره‌سازی</string>
+    <string name="stats_space_history_current_free_label">در حال حاضر آزاد</string>
     <string name="stats_space_history_current_used_label">استفاده فعلی</string>
     <string name="stats_space_history_min_label">حداقل استفاده</string>
     <string name="stats_space_history_max_label">حداکثر استفاده</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">تاریخچه کامل یک ویژگی Pro است</string>
     <string name="stats_space_history_upgrade_body_v3">ارتقا برای مشاهده تاریخچه ۹۰ روزه هر دستگاه ذخیره‌سازی، یا تا یک سال در صورت نگه‌داری بیشتر، و دریافت هشدار پیش از پر شدن فضا.</string>
     <string name="stats_space_history_marker_freed">آزاد شده %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s استفاده شده</string>
+    <string name="stats_space_history_reading_free">%1$s آزاد</string>
     <string name="stats_storage_type_primary">حافظه اصلی</string>
     <string name="stats_storage_type_secondary">حافظه ثانویه</string>
     <string name="stats_storage_type_portable">فضای ذخیره‌سازی قابل‌حمل</string>

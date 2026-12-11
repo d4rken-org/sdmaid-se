@@ -112,6 +112,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Masa skrin: %1$s sejak %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Kemaskini terakhir: %s</string>
     <string name="appcontrol_item_installedat_x_label">Dipasang pada: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (APK asas)</string>
+    <string name="appcontrol_apk_hash_loading_label">Sedang mengira…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Tidak tersedia</string>
+    <string name="appcontrol_apk_hash_split_description">Aplikasi ini dipasang sebagai beberapa fail APK. Hanya APK asas yang dihashkan.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 disalin ke papan klip</string>
     <string name="shortcut_appcontrol_short">Kawalan Aplikasi</string>
     <string name="shortcut_appcontrol_long">Urus aplikasi yang dipasang</string>
     <string name="tour_appcontrol_search_body">Cari apl mengikut nama. Berguna pada peranti dengan banyak apl yang dipasang.</string>

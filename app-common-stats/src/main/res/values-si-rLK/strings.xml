@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">දින 180</string>
     <string name="stats_space_history_range_365d">වසර 1</string>
     <string name="stats_space_history_storage_title">ගබඩාව</string>
+    <string name="stats_space_history_current_free_label">දැනට නිදහස්</string>
     <string name="stats_space_history_current_used_label">වත්මනේ භාවිතා කළ</string>
     <string name="stats_space_history_min_label">අවම භාවිතා කළ</string>
     <string name="stats_space_history_max_label">උපරිම භාවිතා කළ</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">සම්පූර්ණ ඉතිහාසය Pro විශේෂාංගයකි</string>
     <string name="stats_space_history_upgrade_body_v3">එක් ගබඩා උපාංගයක් සඳහා දින 90ක ඉතිහාසය බැලීමට උත්ශ්‍රේණි කරන්න, ඔබ එය දිගටම තබා ගන්නේ නම් වසරක් දක්වා, සහ ඉඩ අවසන් වීමට පෙර අවවාදයක් ලබා ගන්න.</string>
     <string name="stats_space_history_marker_freed">නිදහස් කළ %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s භාවිතය</string>
+    <string name="stats_space_history_reading_free">%1$s නිදහස්</string>
     <string name="stats_storage_type_primary">මුලික ආචයනය</string>
     <string name="stats_storage_type_secondary">ද්විතීය ආචයනය</string>
     <string name="stats_storage_type_portable">ජංගම ආචයනය</string>

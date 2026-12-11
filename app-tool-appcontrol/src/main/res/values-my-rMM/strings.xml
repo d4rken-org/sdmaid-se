@@ -112,6 +112,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">စကᒰမှအပြပ်ချသောအချား: %1$s မှ အစ်ခု %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">နောဆုံး အဆေးပြန်စာက်: %s</string>
     <string name="appcontrol_item_installedat_x_label">တပ်ဆိုင်ချသောတမ်း: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (အခြေခံ APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">တွက်ချက်နေသည်…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">မရရှိနိုင်ပါ</string>
+    <string name="appcontrol_apk_hash_split_description">ဤအက်ပ်ကို APK ဖိုင်များစွာဖြင့် ထည့်သွင်းထားသည်။ အခြေခံ APK ကိုသာ hash တွက်ထားသည်။</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 ကို clipboard သို့ ကူးယူပြီးပြီ</string>
     <string name="shortcut_appcontrol_short">အကြေးခြစ်ချရန်</string>
     <string name="shortcut_appcontrol_long">တပ်ဆိုင်ချပြီးသော အကြေးများကို စိုးချရန်</string>
     <string name="tour_appcontrol_search_body">app ကို နာမည်အားဖြင့် ရှာဖွေပါ။ app များစွာ ထည့်သွင်းထားသည့် ကိရိယာများတွင် အသုံးဝင်ပါသည်။</string>

@@ -62,7 +62,16 @@
         <item quantity="one">Tilaa jäljellä noin %d päivä tällä vauhdilla</item>
         <item quantity="other">Tilaa jäljellä noin %d päivää tällä vauhdilla</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Poisto jäi kesken</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d kohdetta ei voitu poistaa. Osa siitä on saattanut jo kadota.</item>
+        <item quantity="other">%d kohdetta ei voitu poistaa. Osa niistä on saattanut jo kadota.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…ja %d lisää.</item>
+        <item quantity="other">…ja %d lisää.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Ensimmäisen kohteen virhe: %s</string>
     <string name="analyzer_settings_storage_category_label">Tallennustila</string>
     <string name="analyzer_settings_lowstorage_title">Vähäisen tilan kynnysarvo</string>
     <string name="analyzer_settings_lowstorage_desc">Kun vapaa tila laskee tämän alle, SD Maid katsoo tallennustilan olevan loppumassa.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automaattinen</string>
     <string name="analyzer_settings_lowspace_notification_title">Vähäisen tilan varoitus</string>
     <string name="analyzer_settings_lowspace_notification_desc">Saat ilmoituksen ennen kuin tallennustila loppuu.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Älä jää koskaan tilan loppumisen yllättämäksi</string>
     <string name="analyzer_lowspace_hint_body">Päivitä, niin saat varoituksen ennen kuin tallennustila loppuu, jotta voit siivota vielä silloin, kun tilaa on jäljellä.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Näe, mikä täyttää tallennustilasi. Analyzer näyttää, mihin tallennustilasi kuluu. Jokainen näistä korteista on tallennustilan lohko laitteessasi.</string>
     <string name="tour_analyzer_storage_body">Avaa tallennustila jakaaksesi sen sovelluksiin, mediaan ja tiedostoihin, jatka sitten napauttamalla löytääksesi suurimmat tilankäyttäjät.</string>
 </resources>

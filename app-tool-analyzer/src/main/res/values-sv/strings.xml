@@ -62,7 +62,16 @@
         <item quantity="one">Ungefär %d dag utrymme kvar i den här takten</item>
         <item quantity="other">Ungefär %d dagar utrymme kvar i den här takten</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Borttagningen är ofullständig</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d objekt kunde inte tas bort. Delar av det kan redan vara borta.</item>
+        <item quantity="other">%d objekt kunde inte tas bort. Delar av dem kan redan vara borta.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…och %d till.</item>
+        <item quantity="other">…och %d till.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Fel för första objektet: %s</string>
     <string name="analyzer_settings_storage_category_label">Lagring</string>
     <string name="analyzer_settings_lowstorage_title">Tröskel för lågt lagringsutrymme</string>
     <string name="analyzer_settings_lowstorage_desc">När ledigt utrymme sjunker under det här värdet betraktar SD Maid lagringen som på väg att ta slut.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automatiskt</string>
     <string name="analyzer_settings_lowspace_notification_title">Varning för lågt utrymme</string>
     <string name="analyzer_settings_lowspace_notification_desc">Få en avisering innan lagringsutrymmet tar slut.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Bli aldrig överrumplad av platsbrist</string>
     <string name="analyzer_lowspace_hint_body">Uppgradera för att få en varning innan lagringsutrymmet tar slut, så att du kan städa medan det fortfarande finns utrymme att arbeta med.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Se vad som faktiskt fyller ditt lagringsutrymme. Analyzer kartlägger var ditt utrymme går. Var och en av dessa kort är ett lagringschip på din enhet.</string>
     <string name="tour_analyzer_storage_body">Öppna en lagring för att dela upp den i appar, media och filer, fortsätt sedan att trycka för att spåra de största förbrytarna.</string>
 </resources>

@@ -60,6 +60,7 @@
     <string name="stats_space_history_range_180d">180 dienų</string>
     <string name="stats_space_history_range_365d">1 metai</string>
     <string name="stats_space_history_storage_title">Saugykla</string>
+    <string name="stats_space_history_current_free_label">Dabar laisva</string>
     <string name="stats_space_history_current_used_label">Šiuo metu naudojama</string>
     <string name="stats_space_history_min_label">Minimaliai naudojama</string>
     <string name="stats_space_history_max_label">Maksimaliai naudojama</string>
@@ -68,6 +69,8 @@
     <string name="stats_space_history_upgrade_title">Visa istorija yra Pro funkcija</string>
     <string name="stats_space_history_upgrade_body_v3">Atnaujinkite, kad matytumėte 90 dienų istoriją kiekvienam saugyklos įrenginiui arba iki metų, jei ją saugote ilgiau, ir gausite įspėjimą, prieš kai baigsis vieta.</string>
     <string name="stats_space_history_marker_freed">Atlaisvinta %1$s</string>
+    <string name="stats_space_history_reading_used">Naudojama: %1$s</string>
+    <string name="stats_space_history_reading_free">Laisva: %1$s</string>
     <string name="stats_storage_type_primary">Pagrindinė saugykla</string>
     <string name="stats_storage_type_secondary">Antrinė saugykla</string>
     <string name="stats_storage_type_portable">Nešiojama saugykla</string>

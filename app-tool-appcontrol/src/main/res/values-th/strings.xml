@@ -112,6 +112,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">เวลาใช้งานหน้าจอ: %1$s ตั้งแต่ %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">อัปเดตครั้งล่าสุด: %s</string>
     <string name="appcontrol_item_installedat_x_label">ติดตั้งเมื่อ: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (APK หลัก)</string>
+    <string name="appcontrol_apk_hash_loading_label">กำลังคำนวณ…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">ไม่มีข้อมูล</string>
+    <string name="appcontrol_apk_hash_split_description">แอปนี้ติดตั้งเป็นไฟล์ APK หลายไฟล์ ระบบจะคำนวณแฮชเฉพาะ APK หลักเท่านั้น</string>
+    <string name="appcontrol_apk_hash_copied_message">คัดลอก SHA-256 ไปยังคลิปบอร์ดแล้ว</string>
     <string name="shortcut_appcontrol_short">ควบคุมแอป</string>
     <string name="shortcut_appcontrol_long">จัดการแอปที่ติดตั้ง</string>
     <string name="tour_appcontrol_search_body">ค้นหาแอปตามชื่อ มีประโยชน์บนอุปกรณ์ที่มีแอปติดตั้งจำนวนมาก</string>

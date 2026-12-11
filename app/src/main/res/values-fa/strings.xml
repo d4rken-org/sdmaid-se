@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">کارت‌های داشبورد</string>
     <string name="dashboard_card_config_desc">پیکربندی کنید که کدام کارت‌ها نمایش داده شوند و ترتیب آنها چگونه باشد</string>
     <string name="dashboard_card_config_header_title">برای مرتب‌سازی بکشید، برای نمایش/پنهان کردن، کلید را تغییر دهید</string>
+    <string name="dashboard_bottombar_ready_scan_hint">آماده برای اسکن</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">آماده برای پاک‌سازی با یک ضربه</string>
     <string name="debug_debuglog_file_label">فایل گزارش خطا ظبط شده</string>
     <string name="debug_debuglog_recording_progress">در حال ظبط کردن گزارش خطا</string>
     <string name="debug_debuglog_record_action">ضبط کردن فایل گزارش خطا</string>

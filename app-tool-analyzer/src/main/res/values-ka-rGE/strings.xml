@@ -62,7 +62,16 @@
         <item quantity="one">დაახლოებით %d დღის სივრცე დარჩა ამ ტემპით</item>
         <item quantity="other">დაახლოებით %d დღის სივრცე დარჩა ამ ტემპით</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">წაშლა არასრულია</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d ელემენტის წაშლა ვერ მოხერხდა. მათი ნაწილი შესაძლოა უკვე წაშლილი იყოს.</item>
+        <item quantity="other">%d ელემენტის წაშლა ვერ მოხერხდა. მათი ნაწილი შესაძლოა უკვე წაშლილი იყოს.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…და კიდევ %d.</item>
+        <item quantity="other">…და კიდევ %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">პირველი ელემენტის შეცდომა: %s</string>
     <string name="analyzer_settings_storage_category_label">მეხსიერება</string>
     <string name="analyzer_settings_lowstorage_title">მეხსიერების დაბალი ზღვარი</string>
     <string name="analyzer_settings_lowstorage_desc">როცა თავისუფალი სივრცე ამ ზღვარს ჩამოსცდება, SD Maid მეხსიერებას ამოწურულად მიიჩნევს.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">ავტომატური</string>
     <string name="analyzer_settings_lowspace_notification_title">დაბალი სივრცის შესახებ გაფრთხილება</string>
     <string name="analyzer_settings_lowspace_notification_desc">მიიღე შეტყობინება, სანამ შენი მეხსიერება ამოიწურება.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">აღარასდროს დარჩები მეხსიერების გარეშე</string>
     <string name="analyzer_lowspace_hint_body">განახლდი, რომ მეხსიერების ამოწურვამდე გაფრთხილება მიიღო და დროულად მოასუფთავო, სანამ სამუშაო სივრცე ჯერ კიდევ გაქვს.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">ნახეთ, რა ავსებს რეალურად თქვენს მეხსიერებას. Analyzer აჩვენებს, სად იხარჯება თქვენი ადგილი. თითოეული ეს ბარათი არის მეხსიერების ჩიპი თქვენს მოწყობილობაზე.</string>
     <string name="tour_analyzer_storage_body">გახსენით მეხსიერება, რომ დაყოთ იგი აპლიკაციებად, მედიად და ფაილებად, შემდეგ განაგრძეთ შეხება უდიდესი დამნაშავეების საძებნად.</string>
 </resources>

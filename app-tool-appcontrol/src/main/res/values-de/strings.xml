@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Bildschirmzeit: %1$s seit %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Zuletzt aktualisiert: %s</string>
     <string name="appcontrol_item_installedat_x_label">Installiert auf: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (Basis-APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Wird berechnet…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Nicht verfügbar</string>
+    <string name="appcontrol_apk_hash_split_description">Diese App ist als mehrere APK-Dateien installiert. Nur von der Basis-APK wird der Hash berechnet.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 in die Zwischenablage kopiert</string>
     <string name="shortcut_appcontrol_short">App Steuerung</string>
     <string name="shortcut_appcontrol_long">Installierte Apps verwalten</string>
     <string name="tour_appcontrol_search_body">Suche nach einer App nach Namen. Nützlich auf Geräten mit vielen installierten Apps.</string>

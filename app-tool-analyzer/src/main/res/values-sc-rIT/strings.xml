@@ -62,7 +62,16 @@
         <item quantity="one">Abarrat prus o mancu %d die de ispàtziu a custu ritmu</item>
         <item quantity="other">Abarrant prus o mancu %d dies de ispàtziu a custu ritmu</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Cantzelladura incompleta</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d elementu non at pódidu esser cantzelladu. Parte de su elementu podet esser già isparida.</item>
+        <item quantity="other">%d elementos non ant pódidu esser cantzellados. Partes de issos podent esser già isparidas.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…e %d àteru.</item>
+        <item quantity="other">…e %d àteros.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Errore pro su primu elementu: %s</string>
     <string name="analyzer_settings_storage_category_label">Archiviatzione</string>
     <string name="analyzer_settings_lowstorage_title">Sòglia de archiviatzione bassa</string>
     <string name="analyzer_settings_lowstorage_desc">Cando s\'ispàtziu lìberu falat suta de custu, SD Maid cunsiderat s\'archiviatzione comente si esserat finende.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automàticu</string>
     <string name="analyzer_settings_lowspace_notification_title">Avisu de ispàtziu bassu</string>
     <string name="analyzer_settings_lowspace_notification_desc">Retzi una notìfica prima chi s\'archiviatzione tua finit.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">No ti agàtes mai sena ispàtziu</string>
     <string name="analyzer_lowspace_hint_body">Agiorna pro retzire un\'avisu prima chi s\'archiviatzione finit, gasi podes limpiare fintzas chi b\'at galu ispàtziu pro traballare.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Vide cali cosa est pienande sa memoria. S\'Analyzer fait sa mapa de ube bàt s\'ispàtziu tuvu. Cadaunu de istos cartos est unu chip di archiviadura in su dispositibu tuvu.</string>
     <string name="tour_analyzer_storage_body">Aberi unu archiviadura pro si dividi in aplicatziones, media e archivios, apai appare a petare pro trovare is prus grandes cosas.</string>
 </resources>

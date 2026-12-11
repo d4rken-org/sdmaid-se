@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 dagen</string>
     <string name="stats_space_history_range_365d">1 jaar</string>
     <string name="stats_space_history_storage_title">Opslag</string>
+    <string name="stats_space_history_current_free_label">Momenteel vrij</string>
     <string name="stats_space_history_current_used_label">Huidig gebruik</string>
     <string name="stats_space_history_min_label">Minimaal gebruik</string>
     <string name="stats_space_history_max_label">Maximaal gebruik</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">Volledige geschiedenis is een Pro-functie</string>
     <string name="stats_space_history_upgrade_body_v3">Upgrade om de geschiedenis van elk opslagapparaat over een periode van 90 dagen te bekijken – of zelfs tot een jaar als je de gegevens langer bewaart – en ontvang een waarschuwing voordat je opslagruimte opraakt.</string>
     <string name="stats_space_history_marker_freed">%1$s vrijgemaakt</string>
+    <string name="stats_space_history_reading_used">%1$s gebruikt</string>
+    <string name="stats_space_history_reading_free">%1$s vrij</string>
     <string name="stats_storage_type_primary">Primaire opslag</string>
     <string name="stats_storage_type_secondary">Secundaire opslag</string>
     <string name="stats_storage_type_portable">Draagbare opslag</string>

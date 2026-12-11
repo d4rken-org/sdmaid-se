@@ -70,7 +70,20 @@
         <item quantity="few">Približno %d dni prostora pri tej stopnji</item>
         <item quantity="other">Približno %d dni prostora pri tej stopnji</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Brisanje ni popolno</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">Ni bilo mogoče izbrisati %d elementa. Deli tega so morda že izginili.</item>
+        <item quantity="two">Ni bilo mogoče izbrisati %d elementa. Deli so morda že izginili.</item>
+        <item quantity="few">Ni bilo mogoče izbrisati %d elemente. Deli so morda že izginili.</item>
+        <item quantity="other">Ni bilo mogoče izbrisati %d elementov. Deli so morda že izginili.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…in še %d več.</item>
+        <item quantity="two">…in še %d več.</item>
+        <item quantity="few">…in še %d več.</item>
+        <item quantity="other">…in še %d več.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Napaka pri prvem elementu: %s</string>
     <string name="analyzer_settings_storage_category_label">Prostor</string>
     <string name="analyzer_settings_lowstorage_title">Prag nizke shrambe</string>
     <string name="analyzer_settings_lowstorage_desc">Če prosti prostor pade pod to vrednost, SD Maid tretira shrambo kot skoraj polno.</string>
@@ -79,10 +92,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Samodejno</string>
     <string name="analyzer_settings_lowspace_notification_title">Opozorilo o nizkem prostoru</string>
     <string name="analyzer_settings_lowspace_notification_desc">Prejmi obvestilo, preden ti zmanjka prostora.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Nikoli ne ostani brez prostora</string>
     <string name="analyzer_lowspace_hint_body">Nadgradi se, da preješ opozorilo, preden ti zmanjka prostora, in da lahko počistiš, medtem ko je še prostor za delo.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Poglejte, kaj dejansko zapolnjuje vašo shrambo.  Analizator prikaže, kam gre vaš prostor.  Vsaka od teh kartic predstavlja čip shrambe na vaši napravi.</string>
     <string name="tour_analyzer_storage_body">Odprite shrambo, da jo razdelite na programe, predstavnost in datoteke, nato pa nadaljujte z dotikanjem, da najdete največje povzročitelje.</string>
 </resources>

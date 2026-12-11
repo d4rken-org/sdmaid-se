@@ -62,7 +62,16 @@
         <item quantity="one">Cerca de %d dia de espaço restante neste ritmo</item>
         <item quantity="other">Cerca de %d dias de espaço restante neste ritmo</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Exclusão incompleta</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">Não foi possível excluir %d item. Partes dele podem já ter sido removidas.</item>
+        <item quantity="other">Não foi possível excluir %d itens. Partes deles podem já ter sido removidas.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">...e mais %d.</item>
+        <item quantity="other">...e mais %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Erro para o primeiro item: %s</string>
     <string name="analyzer_settings_storage_category_label">Armazenamento</string>
     <string name="analyzer_settings_lowstorage_title">Limite de armazenamento baixo</string>
     <string name="analyzer_settings_lowstorage_desc">Quando o espaço livre cai abaixo disso, o SD Maid trata o armazenamento como se estivesse se esgotando.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automático</string>
     <string name="analyzer_settings_lowspace_notification_title">Aviso de espaço insuficiente</string>
     <string name="analyzer_settings_lowspace_notification_desc">Receba uma notificação antes de seu armazenamento se esgotar.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Nunca seja pego sem espaço</string>
     <string name="analyzer_lowspace_hint_body">Atualize para receber um aviso antes de seu armazenamento se esgotar, para que você possa limpá-lo enquanto ainda houver espaço para trabalhar.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Veja o que está realmente preenchendo seu armazenamento. O Analyzer mapeia para onde seu espaço vai. Cada um desses cartões é um chip de armazenamento no seu dispositivo.</string>
     <string name="tour_analyzer_storage_body">Abra um armazenamento para dividi-lo em aplicativos, mídia e arquivos, depois continue tocando para rastrear os maiores culpados.</string>
 </resources>

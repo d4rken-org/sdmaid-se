@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 dager</string>
     <string name="stats_space_history_range_365d">1 år</string>
     <string name="stats_space_history_storage_title">Lagring</string>
+    <string name="stats_space_history_current_free_label">Ledig nå</string>
     <string name="stats_space_history_current_used_label">Nåværende brukt</string>
     <string name="stats_space_history_min_label">Minimum brukt</string>
     <string name="stats_space_history_max_label">Maksimum brukt</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">Full historikk er en Pro-funksjon</string>
     <string name="stats_space_history_upgrade_body_v3">Oppgrader for å se 90 dager med historikk for hver lagringsenhet, eller opptil ett år hvis du beholder den lenger, og få et varsel før plassen går tom.</string>
     <string name="stats_space_history_marker_freed">Frigjort %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s brukt</string>
+    <string name="stats_space_history_reading_free">%1$s ledig</string>
     <string name="stats_storage_type_primary">Primærlagring</string>
     <string name="stats_storage_type_secondary">Sekundærlagring</string>
     <string name="stats_storage_type_portable">Bærbar lagring</string>

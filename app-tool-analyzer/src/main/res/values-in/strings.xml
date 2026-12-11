@@ -58,7 +58,14 @@
     <plurals name="analyzer_storage_forecast_days">
         <item quantity="other">Sekitar %d hari ruang tersisa dengan laju ini</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Penghapusan belum selesai</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="other">%d item tidak dapat dihapus. Sebagian dari item tersebut mungkin sudah hilang.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="other">…dan %d lagi.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Galat untuk item pertama: %s</string>
     <string name="analyzer_settings_storage_category_label">Penyimpanan</string>
     <string name="analyzer_settings_lowstorage_title">Ambang batas penyimpanan rendah</string>
     <string name="analyzer_settings_lowstorage_desc">Jika ruang kosong turun di bawah ini, SD Maid menganggap penyimpanan hampir habis.</string>
@@ -67,10 +74,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Otomatis</string>
     <string name="analyzer_settings_lowspace_notification_title">Peringatan ruang rendah</string>
     <string name="analyzer_settings_lowspace_notification_desc">Dapatkan pemberitahuan sebelum penyimpananmu habis.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Jangan sampai kehabisan ruang</string>
     <string name="analyzer_lowspace_hint_body">Tingkatkan untuk mendapatkan peringatan sebelum penyimpananmu habis, sehingga kamu bisa membersihkan selagi masih ada ruang untuk bekerja.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Lihat apa yang benar-benar mengisi penyimpanan Anda. Analyzer memetakan ke mana ruang Anda pergi. Setiap kartu ini adalah chip penyimpanan di perangkat Anda.</string>
     <string name="tour_analyzer_storage_body">Buka penyimpanan untuk memecahnya menjadi aplikasi, media, dan file, lalu terus ketuk untuk melacak penyebab terbesar.</string>
 </resources>

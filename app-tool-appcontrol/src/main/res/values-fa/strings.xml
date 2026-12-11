@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">مدت زمان نمایش: %1$s از %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">آخرین به‌روزرسانی: %s</string>
     <string name="appcontrol_item_installedat_x_label">نصب شده در: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (APK پایه)</string>
+    <string name="appcontrol_apk_hash_loading_label">در حال محاسبه…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">در دسترس نیست</string>
+    <string name="appcontrol_apk_hash_split_description">این برنامه به‌صورت چند فایل APK نصب شده است. فقط APK پایه هش می‌شود.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 در کلیپ‌بورد کپی شد</string>
     <string name="shortcut_appcontrol_short">کنترل برنامه</string>
     <string name="shortcut_appcontrol_long">مدیریت برنامه‌های نصبی</string>
     <string name="tour_appcontrol_search_body">برنامه‌ای را بر اساس نام جستجو کنید. در دستگاه‌هایی با برنامه‌های نصب‌شده زیاد مفید است.</string>

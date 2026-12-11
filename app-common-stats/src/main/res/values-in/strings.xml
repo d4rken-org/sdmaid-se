@@ -42,6 +42,7 @@
     <string name="stats_space_history_range_180d">180 hari</string>
     <string name="stats_space_history_range_365d">1 tahun</string>
     <string name="stats_space_history_storage_title">Penyimpanan</string>
+    <string name="stats_space_history_current_free_label">Saat ini tersedia</string>
     <string name="stats_space_history_current_used_label">Digunakan saat ini</string>
     <string name="stats_space_history_min_label">Minimum digunakan</string>
     <string name="stats_space_history_max_label">Maksimum digunakan</string>
@@ -50,6 +51,8 @@
     <string name="stats_space_history_upgrade_title">Riwayat lengkap adalah fitur Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Tingkatkan untuk melihat riwayat 90 hari untuk setiap perangkat penyimpanan, atau hingga setahun jika Anda menyimpannya lebih lama, dan dapatkan peringatan sebelum ruang penyimpanan habis.</string>
     <string name="stats_space_history_marker_freed">Dibebaskan %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s digunakan</string>
+    <string name="stats_space_history_reading_free">%1$s tersedia</string>
     <string name="stats_storage_type_primary">Penyimpanan utama</string>
     <string name="stats_storage_type_secondary">Penyimpanan cadangan</string>
     <string name="stats_storage_type_portable">Penyimpanan portabel</string>

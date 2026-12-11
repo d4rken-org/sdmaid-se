@@ -62,6 +62,16 @@
         <item quantity="one">Bei dieser Rate reicht der Platz noch etwa %d Tag</item>
         <item quantity="other">Bei dieser Rate reicht der Platz noch etwa %d Tage</item>
     </plurals>
+    <string name="analyzer_content_delete_incomplete_title">Löschung unvollständig</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d Element konnte nicht gelöscht werden. Teile davon sind möglicherweise bereits entfernt.</item>
+        <item quantity="other">%d Elemente konnten nicht gelöscht werden. Teile davon sind möglicherweise bereits entfernt.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…und %d weitere.</item>
+        <item quantity="other">…und %d weitere.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Fehler für das erste Element: %s</string>
     <string name="analyzer_settings_storage_category_label">Speicher</string>
     <string name="analyzer_settings_lowstorage_title">Schwellenwert für wenig Speicher</string>
     <string name="analyzer_settings_lowstorage_desc">Wenn der freie Speicherplatz darunter fällt, betrachtet SD Maid den Speicher als fast voll.</string>

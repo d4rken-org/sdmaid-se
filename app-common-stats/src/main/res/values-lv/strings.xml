@@ -54,6 +54,7 @@
     <string name="stats_space_history_range_180d">180 dienas</string>
     <string name="stats_space_history_range_365d">1 gads</string>
     <string name="stats_space_history_storage_title">Krātuve</string>
+    <string name="stats_space_history_current_free_label">Pašlaik brīvi</string>
     <string name="stats_space_history_current_used_label">Pašreizējais izmantotais</string>
     <string name="stats_space_history_min_label">Minimālais izmantotais</string>
     <string name="stats_space_history_max_label">Maksimālais izmantotais</string>
@@ -62,6 +63,8 @@
     <string name="stats_space_history_upgrade_title">Pilna vēsture ir Pro funkcija</string>
     <string name="stats_space_history_upgrade_body_v3">Jauninieciet, lai redzētu 90 dienu vēsturi katram krātuves diskam, vai līdz vienam gadam, ja to saglabājat ilgāk, un saņemiet brīdinājumu, pirms krātuve beidzas.</string>
     <string name="stats_space_history_marker_freed">Atbrīvots %1$s</string>
+    <string name="stats_space_history_reading_used">Izmantots: %1$s</string>
+    <string name="stats_space_history_reading_free">Brīvi: %1$s</string>
     <string name="stats_storage_type_primary">Primārā krātuve</string>
     <string name="stats_storage_type_secondary">Sekundārā krātuve</string>
     <string name="stats_storage_type_portable">Pārnēsājamā krātuve</string>

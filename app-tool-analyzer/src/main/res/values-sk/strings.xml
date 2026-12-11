@@ -70,7 +70,20 @@
         <item quantity="many">Približne %d dní voľného miesta za touto rýchlosťou</item>
         <item quantity="other">Približne %d dní voľného miesta za touto rýchlosťou</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Mazanie nebolo dokončené</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d položku sa nepodarilo vymazať. Jej časti môžu byť už preč.</item>
+        <item quantity="few">%d položky sa nepodarilo vymazať. Ich časti môžu byť už preč.</item>
+        <item quantity="many">%d položiek sa nepodarilo vymazať. Ich časti môžu byť už preč.</item>
+        <item quantity="other">%d položiek sa nepodarilo vymazať. Ich časti môžu byť už preč.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…a ešte %d.</item>
+        <item quantity="few">…a ešte %d.</item>
+        <item quantity="many">…a ešte %d.</item>
+        <item quantity="other">…a ešte %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Chyba pri prvej položke: %s</string>
     <string name="analyzer_settings_storage_category_label">Úložisko</string>
     <string name="analyzer_settings_lowstorage_title">Prah nízkeho úložiska</string>
     <string name="analyzer_settings_lowstorage_desc">Keď voľné miesto poklesne pod túto hodnotu, SD Maid považuje úložisko za vypĺňajúce sa.</string>
@@ -79,10 +92,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automaticky</string>
     <string name="analyzer_settings_lowspace_notification_title">Upozornenie na nízke úložisko</string>
     <string name="analyzer_settings_lowspace_notification_desc">Dostať upozornenie skôr, ako ti dôjde úložisko.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Nikdy ti nedôjde miesto</string>
     <string name="analyzer_lowspace_hint_body">Upgraduj, aby si dostal upozornenie skôr, ako ti dôjde úložisko, aby si mohol upratať, kým je tam ešte miesto na prácu.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Pozrite si, čo naozaj zapĺňa vaše úložisko. Analýzator mapuje, kam ide vaše miesto. Každá z týchto kariet predstavuje úložný prvok na vašom zariadení.</string>
     <string name="tour_analyzer_storage_body">Otvorte úložisko, rozložte ho na aplikácie, médiá a súbory, a poklepávajte ďalej, aby ste našli najväčších vinníkov.</string>
 </resources>

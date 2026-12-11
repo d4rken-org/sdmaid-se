@@ -42,6 +42,7 @@
     <string name="stats_space_history_range_180d">180일</string>
     <string name="stats_space_history_range_365d">1년</string>
     <string name="stats_space_history_storage_title">저장공간</string>
+    <string name="stats_space_history_current_free_label">현재 여유 공간</string>
     <string name="stats_space_history_current_used_label">현재 사용량</string>
     <string name="stats_space_history_min_label">최소 사용량</string>
     <string name="stats_space_history_max_label">최대 사용량</string>
@@ -50,6 +51,8 @@
     <string name="stats_space_history_upgrade_title">전체 기록은 Pro 기능입니다</string>
     <string name="stats_space_history_upgrade_body_v3">업그레이드하면 각 저장 장치의 90일간 기록을 볼 수 있으며, 더 오래 보관하면 최대 1년까지 확인할 수 있고, 저장 공간이 부족해지기 전에 경고도 받을 수 있습니다.</string>
     <string name="stats_space_history_marker_freed">%1$s 해제됨</string>
+    <string name="stats_space_history_reading_used">%1$s 사용 중</string>
+    <string name="stats_space_history_reading_free">%1$s 여유</string>
     <string name="stats_storage_type_primary">주 저장소</string>
     <string name="stats_storage_type_secondary">추가 저장소</string>
     <string name="stats_storage_type_portable">휴대용 저장소</string>

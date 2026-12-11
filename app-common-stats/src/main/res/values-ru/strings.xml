@@ -60,6 +60,7 @@
     <string name="stats_space_history_range_180d">180 дней</string>
     <string name="stats_space_history_range_365d">1 год</string>
     <string name="stats_space_history_storage_title">Хранилище</string>
+    <string name="stats_space_history_current_free_label">Сейчас свободно</string>
     <string name="stats_space_history_current_used_label">Текущее использование</string>
     <string name="stats_space_history_min_label">Минимальное использование</string>
     <string name="stats_space_history_max_label">Максимальное использование</string>
@@ -68,6 +69,8 @@
     <string name="stats_space_history_upgrade_title">Полная история — функция Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Обновление позволит видеть историю за 90 дней для каждого накопителя или до года, если хранить её дольше, и получать предупреждение до того, как закончится место.</string>
     <string name="stats_space_history_marker_freed">Освобождено %1$s</string>
+    <string name="stats_space_history_reading_used">Занято %1$s</string>
+    <string name="stats_space_history_reading_free">Свободно %1$s</string>
     <string name="stats_storage_type_primary">Основное хранилище</string>
     <string name="stats_storage_type_secondary">Дополнительное хранилище</string>
     <string name="stats_storage_type_portable">Съёмный накопитель</string>

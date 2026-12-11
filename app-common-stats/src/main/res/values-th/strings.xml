@@ -42,6 +42,7 @@
     <string name="stats_space_history_range_180d">180 วัน</string>
     <string name="stats_space_history_range_365d">1 ปี</string>
     <string name="stats_space_history_storage_title">พื้นที่เก็บข้อมูล</string>
+    <string name="stats_space_history_current_free_label">ว่างอยู่ในขณะนี้</string>
     <string name="stats_space_history_current_used_label">ใช้งานปัจจุบัน</string>
     <string name="stats_space_history_min_label">ใช้งานขั้นต่ำ</string>
     <string name="stats_space_history_max_label">ใช้งานสูงสุด</string>
@@ -50,6 +51,8 @@
     <string name="stats_space_history_upgrade_title">ประวัติทั้งหมดเป็นฟีเจอร์ Pro</string>
     <string name="stats_space_history_upgrade_body_v3">อัปเกรดเพื่อดูประวัติ 90 วันของอุปกรณ์จัดเก็บข้อมูลแต่ละเครื่อง หรือนานสูงสุดหนึ่งปีหากคุณเก็บไว้นานกว่านั้น และรับคำเตือนก่อนที่พื้นที่จะเต็ม</string>
     <string name="stats_space_history_marker_freed">เพิ่มพื้นที่ว่าง %1$s</string>
+    <string name="stats_space_history_reading_used">ใช้ไปแล้ว %1$s</string>
+    <string name="stats_space_history_reading_free">ว่าง %1$s</string>
     <string name="stats_storage_type_primary">พื้นที่จัดเก็บหลัก</string>
     <string name="stats_storage_type_secondary">พื้นที่จัดเก็บรอง</string>
     <string name="stats_storage_type_portable">พื้นที่จัดเก็บแบบพกพา</string>

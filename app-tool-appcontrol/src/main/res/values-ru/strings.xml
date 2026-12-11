@@ -145,6 +145,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Время экрана: %1$s с %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Последнее обновление: %s</string>
     <string name="appcontrol_item_installedat_x_label">Установлено: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (базовый APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Вычисление…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Недоступно</string>
+    <string name="appcontrol_apk_hash_split_description">Это приложение установлено как несколько APK-файлов. Хешируется только базовый APK.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 скопирован в буфер обмена</string>
     <string name="shortcut_appcontrol_short">Менеджер</string>
     <string name="shortcut_appcontrol_long">Управление установленными приложениями</string>
     <string name="tour_appcontrol_search_body">Поиск приложения по названию. Удобно на устройствах со множеством приложений.</string>

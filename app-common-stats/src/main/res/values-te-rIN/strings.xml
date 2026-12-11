@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 రోజులు</string>
     <string name="stats_space_history_range_365d">1 సంవత్సరం</string>
     <string name="stats_space_history_storage_title">స్టోరేజ్</string>
+    <string name="stats_space_history_current_free_label">ప్రస్తుతం ఖాళీగా ఉంది</string>
     <string name="stats_space_history_current_used_label">ప్రస్తుతం ఉపయోగించినది</string>
     <string name="stats_space_history_min_label">కనిష్ఠంగా ఉపయోగించినది</string>
     <string name="stats_space_history_max_label">గరిష్ఠంగా ఉపయోగించినది</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">పూర్తి చరిత్ర ఒక Pro ఫీచర్</string>
     <string name="stats_space_history_upgrade_body_v3">ప్రతి స్టోరేజ్ పరికరానికి 90 రోజుల చరిత్రను చూడటానికి అప్‌గ్రేడ్ చేయండి, లేదా మీరు ఎక్కువ కాలం ఉంచుకుంటే ఒక సంవత్సరం వరకు, అలాగే స్థలం అయిపోకముందే హెచ్చరికను పొందండి.</string>
     <string name="stats_space_history_marker_freed">%1$s విడుదల చేయబడింది</string>
+    <string name="stats_space_history_reading_used">%1$s ఉపయోగించబడింది</string>
+    <string name="stats_space_history_reading_free">%1$s ఖాళీగా ఉంది</string>
     <string name="stats_storage_type_primary">ముఖ్య స్టోరేజీ</string>
     <string name="stats_storage_type_secondary">ద్వితీయ స్టోరేజీ</string>
     <string name="stats_storage_type_portable">పోర్టేబుల్ స్టోరేజీ</string>

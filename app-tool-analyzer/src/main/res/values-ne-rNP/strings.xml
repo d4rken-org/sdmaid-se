@@ -62,7 +62,16 @@
         <item quantity="one">लगभग %d दिनको ठाउँ यस दरमा बाँकी छ</item>
         <item quantity="other">लगभग %d दिनहरूको ठाउँ यस दरमा बाँकी छ</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">मेटाइ अधुरो भयो</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d वस्तु मेटाउन सकिएन। यसका अंश पहिल्यै हटिसकेका हुन सक्छन्।</item>
+        <item quantity="other">%d वस्तुहरू मेटाउन सकिएन। यिनका अंश पहिल्यै हटिसकेका हुन सक्छन्।</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…र %d थप।</item>
+        <item quantity="other">…र %d थप।</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">पहिलो वस्तुको त्रुटि: %s</string>
     <string name="analyzer_settings_storage_category_label">भण्डारण</string>
     <string name="analyzer_settings_lowstorage_title">कम भण्डारण सीमान्त</string>
     <string name="analyzer_settings_lowstorage_desc">जब खाली ठाउँ यससँग कम हुन्छ, SD Maid भण्डारणलाई समाप्त हुँदैछ भनी मानिन्छ।</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">स्वचालित</string>
     <string name="analyzer_settings_lowspace_notification_title">कम ठाउँ चेतावनी</string>
     <string name="analyzer_settings_lowspace_notification_desc">भण्डारण समाप्त हुनु अघि एक सूचना पाउनुहोस्।</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">कहिले पनि ठाउँ नसकिनुहोस्।</string>
     <string name="analyzer_lowspace_hint_body">तिम्रो भण्डारण समाप्त हुनु अघि चेतावनी पाउन अपग्रेड गर्नुहोस्, ताकि अझै पनि काम गर्नको लागि ठाउँ छँदा सफा गर्न सक्नुहोस्।</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">देख्नुहोस् कि वास्तवमा तपाईंको भण्डारण भरिरहेको छ। Analyzer ले तपाईंको स्थान कहाँ जान्छ भन्ने नक्सा बनाउँछ। यी प्रत्येक कार्डहरू तपाईंको डिभाइसमा एक भण्डारण चिप हो।</string>
     <string name="tour_analyzer_storage_body">भण्डारणलाई एप, मिडिया र फाइलहरूमा बाँड्न खोल्नुहोस्, त्यसपछि सबैभन्दा ठूलो कारणहरू पत्ता लगाउन ट्याप गरिरहनुहोस्।</string>
 </resources>

@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 நாட்கள்</string>
     <string name="stats_space_history_range_365d">1 வருடம்</string>
     <string name="stats_space_history_storage_title">சேமிப்பகம்</string>
+    <string name="stats_space_history_current_free_label">தற்போது காலியாக உள்ளது</string>
     <string name="stats_space_history_current_used_label">தற்போது பயன்படுத்தப்பட்டது</string>
     <string name="stats_space_history_min_label">குறைந்தபட்சம் பயன்படுத்தப்பட்டது</string>
     <string name="stats_space_history_max_label">அதிகபட்சம் பயன்படுத்தப்பட்டது</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">முழு வரலாறும் Pro அம்சம்</string>
     <string name="stats_space_history_upgrade_body_v3">ஒவ்வொரு சேமிப்பகச் சாதனத்துக்கும் 90 நாட்கள் வரலாற்றைப் பார்க்க மேம்படுத்துங்கள், அல்லது நீண்ட காலம் வைத்திருந்தால் ஒரு ஆண்டு வரை, மேலும் இடம் தீர்ந்துபோவதற்கு முன் எச்சரிக்கை பெறுங்கள்.</string>
     <string name="stats_space_history_marker_freed">%1$s விடுவிக்கப்பட்டது</string>
+    <string name="stats_space_history_reading_used">%1$s பயன்படுத்தப்பட்டது</string>
+    <string name="stats_space_history_reading_free">%1$s கிடைக்கும்</string>
     <string name="stats_storage_type_primary">முதன்மை சேமிப்பு</string>
     <string name="stats_storage_type_secondary">இரண்டாம் நிலை சேமிப்பு</string>
     <string name="stats_storage_type_portable">கையடக்க சேமிப்பு</string>

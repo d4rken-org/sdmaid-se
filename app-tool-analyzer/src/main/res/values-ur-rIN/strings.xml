@@ -62,7 +62,16 @@
         <item quantity="one">اس شرح پر تقریباً %d دن کی جگہ باقی ہے</item>
         <item quantity="other">اس شرح پر تقریباً %d دن کی جگہ باقی ہے</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">حذف مکمل نہیں ہوا</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d آئٹم حذف نہیں ہو سکا۔ اس کے کچھ حصے شاید پہلے ہی جا چکے ہوں۔</item>
+        <item quantity="other">%d آئٹمز حذف نہیں ہو سکے۔ ان کے کچھ حصے شاید پہلے ہی جا چکے ہوں۔</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…اور %d مزید۔</item>
+        <item quantity="other">…اور %d مزید۔</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">پہلے آئٹم کی خرابی: %s</string>
     <string name="analyzer_settings_storage_category_label">اسٹوریج</string>
     <string name="analyzer_settings_lowstorage_title">کم اسٹوریج کی حد</string>
     <string name="analyzer_settings_lowstorage_desc">جب خالی جگہ اس سے کم ہو جائے تو SD Maid اسٹوریج کو ختم ہوتا ہوا سمجھتا ہے۔</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">خودکار</string>
     <string name="analyzer_settings_lowspace_notification_title">کم جگہ کی وارننگ</string>
     <string name="analyzer_settings_lowspace_notification_desc">آپ کا اسٹوریج ختم ہونے سے پہلے اطلاع حاصل کریں۔</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">کبھی بھی جگہ ختم ہونے پر حیران نہ ہوں</string>
     <string name="analyzer_lowspace_hint_body">اپ گریڈ کریں تاکہ اسٹوریج ختم ہونے سے پہلے آپ کو وارننگ ملے، تاکہ جب کچھ جگہ باقی ہو تبھی آپ صفائی کر سکیں۔</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">دیکھیں کہ آپ کی اسٹوریج کو اصل میں کیا بھر رہا ہے۔ Analyzer دکھاتا ہے کہ آپ کی جگہ کہاں جاتی ہے۔ ان میں سے ہر ایک کارڈ آپ کے ڈیوائس پر ایک اسٹوریج چپ ہے۔</string>
     <string name="tour_analyzer_storage_body">اسٹوریج کھولیں تاکہ اسے ایپس، میڈیا اور فائلوں میں تقسیم کریں، پھر سب سے بڑے مسائل کو ڈھونڈنے کے لیے ٹیپ کرتے رہیں۔</string>
 </resources>

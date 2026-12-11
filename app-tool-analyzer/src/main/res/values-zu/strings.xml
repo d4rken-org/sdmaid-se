@@ -62,7 +62,16 @@
         <item quantity="one">Cishe %d usuku lwesikholo olusele ngalesisiko</item>
         <item quantity="other">Cishe %d izinsuku zesikholo olusele ngalesisiko</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Ukususwa akuphelelanga</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">Into engu-%d ayikwazanga ukususwa. Ingxenye yayo kungenzeka seyisusiwe ngaphambili.</item>
+        <item quantity="other">Izinto ezingu-%d azikwazanga ukususwa. Izingxenye zazo kungenzeka sezisusiwe ngaphambili.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…nenye engu-%d.</item>
+        <item quantity="other">…nezinye ezingu-%d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Iphutha lento yokuqala: %s</string>
     <string name="analyzer_settings_storage_category_label">Isikholo</string>
     <string name="analyzer_settings_lowstorage_title">Umgodi wesikholo esiphansi</string>
     <string name="analyzer_settings_lowstorage_desc">Lapho isikholo ekhululiwe sewe phansi kwalena, u-SD Maid ubambe isikholo ngokuthi siyophela.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Yazenzawo</string>
     <string name="analyzer_settings_lowspace_notification_title">Isexwayiso se-isikholo esincane</string>
     <string name="analyzer_settings_lowspace_notification_desc">Wamukela isaziso ngaphambi kokuba isikholo sakho siyophela.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Ungaphakamelelwa ngesikholo</string>
     <string name="analyzer_lowspace_hint_body">Thuthukisa ukuze uthole isexwayiso ngaphambi kokuba isikholo sakho siyophela, ukuze unakha ikhanda ngenkathi kunasikholo esisele sokusebenza.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Bona okuzala umhlangano wesitopeji sakho. I-Analyzer ikhombisa lapho indawo sakho iyadlula. Ngulunye lwale makadi yindawo yesitholeyo kumatshini akho.</string>
     <string name="tour_analyzer_storage_body">Vula isitoreji ukuze uhlukanise ibe ama-app, amatheme nemafayela, bese uphakamisele omunye okhuluma kakhulu.</string>
 </resources>

@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 ڕۆژ</string>
     <string name="stats_space_history_range_365d">1 ساڵ</string>
     <string name="stats_space_history_storage_title">ئەنبار</string>
+    <string name="stats_space_history_current_free_label">ئێستا بەتاڵە</string>
     <string name="stats_space_history_current_used_label">ئێستا بەکارهاتووە</string>
     <string name="stats_space_history_min_label">کەمترین بەکارهاتوو</string>
     <string name="stats_space_history_max_label">زۆرترین بەکارهاتوو</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">مێژووی تەواو تایبەتمەندییەکی Pro ە</string>
     <string name="stats_space_history_upgrade_body_v3">نوێبکەرەوە بۆ بینینی مێژووی 90 ڕۆژ بۆ هەر ئامێرێکی بیرگە، یان تا یەک ساڵ ئەگەر زیاتر هەڵیدەگریت، و پێش ئەوەی بیرگەت تەواو بێت ئاگادارکردنەوەت پێدەگات.</string>
     <string name="stats_space_history_marker_freed">%1$s ئازادکراوە</string>
+    <string name="stats_space_history_reading_used">%1$s بەکارهاتووە</string>
+    <string name="stats_space_history_reading_free">%1$s بەتاڵە</string>
     <string name="stats_storage_type_primary">ئەنبارێکی سەرەکی</string>
     <string name="stats_storage_type_secondary">ئەنبارێکی دووەم</string>
     <string name="stats_storage_type_portable">ئەنبارێکی گواستانەپێز</string>

@@ -54,6 +54,7 @@
     <string name="stats_space_history_range_180d">180 dana</string>
     <string name="stats_space_history_range_365d">1 godina</string>
     <string name="stats_space_history_storage_title">Pohrana</string>
+    <string name="stats_space_history_current_free_label">Trenutačno slobodno</string>
     <string name="stats_space_history_current_used_label">Trenutno korišteno</string>
     <string name="stats_space_history_min_label">Minimalno korišteno</string>
     <string name="stats_space_history_max_label">Maksimalno korišteno</string>
@@ -62,6 +63,8 @@
     <string name="stats_space_history_upgrade_title">Potpuna povijest je Pro značajka</string>
     <string name="stats_space_history_upgrade_body_v3">Nadogradite da biste vidjeli povijest od 90 dana za svaki uređaj za pohranu, ili do godinu dana ako je dulje čuvate, i dobili upozorenje prije nego što ostanete bez prostora.</string>
     <string name="stats_space_history_marker_freed">Oslobođeno %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s iskorišteno</string>
+    <string name="stats_space_history_reading_free">%1$s slobodno</string>
     <string name="stats_storage_type_primary">Primarna pohrana</string>
     <string name="stats_storage_type_secondary">Sekundarna pohrana</string>
     <string name="stats_storage_type_portable">Prijenosna pohrana</string>

@@ -70,7 +70,20 @@
         <item quantity="many">Při tomto tempu zbývá přibližně %d dne místa</item>
         <item quantity="other">Při tomto tempu zbývá přibližně %d dní místa</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Mazání nebylo dokončeno</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">Nepodařilo se smazat %d položku. Její části mohou být už pryč.</item>
+        <item quantity="few">Nepodařilo se smazat %d položky. Jejich části mohou být už pryč.</item>
+        <item quantity="many">Nepodařilo se smazat %d položky. Jejich části mohou být už pryč.</item>
+        <item quantity="other">Nepodařilo se smazat %d položek. Jejich části mohou být už pryč.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…a %d další.</item>
+        <item quantity="few">…a %d další.</item>
+        <item quantity="many">…a %d dalších.</item>
+        <item quantity="other">…a %d dalších.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Chyba u první položky: %s</string>
     <string name="analyzer_settings_storage_category_label">Úložiště</string>
     <string name="analyzer_settings_lowstorage_title">Práh nízkého volného místa</string>
     <string name="analyzer_settings_lowstorage_desc">Když volné místo klesne pod tuto hodnotu, SD Maid považuje úložiště za docházející.</string>
@@ -79,10 +92,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automaticky</string>
     <string name="analyzer_settings_lowspace_notification_title">Upozornění na nedostatek místa</string>
     <string name="analyzer_settings_lowspace_notification_desc">Upozorníme tě, než dojde úložiště.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Ať tě nedostatek místa nikdy nezaskočí</string>
     <string name="analyzer_lowspace_hint_body">Přejdi na vyšší verzi a získej upozornění dřív, než dojde úložiště, ať máš čas uklidit, dokud je ještě prostor k práci.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Podívejte se, co ve skutečnosti zabírá místo v úložišti. Analyzátor mapuje, kam vaše místo odchází. Každá z těchto karet je paměťový čip na vašem zařízení.</string>
     <string name="tour_analyzer_storage_body">Otevřete úložiště a rozdělte jej na aplikace, média a soubory, pak pokračujte v hledání největších viníků.</string>
 </resources>

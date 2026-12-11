@@ -62,7 +62,16 @@
         <item quantity="one">Ongeveer %d dag ruimte oor teen hierdie koers</item>
         <item quantity="other">Ongeveer %d dae ruimte oor teen hierdie koers</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Verwydering onvolledig</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d item kon nie verwyder word nie. Dele daarvan is moontlik reeds weg.</item>
+        <item quantity="other">%d items kon nie verwyder word nie. Dele daarvan is moontlik reeds weg.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…en nog %d.</item>
+        <item quantity="other">…en nog %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Fout vir die eerste item: %s</string>
     <string name="analyzer_settings_storage_category_label">Berging</string>
     <string name="analyzer_settings_lowstorage_title">Lae bergingsdrempel</string>
     <string name="analyzer_settings_lowstorage_desc">Wanneer vrye ruimte onder dit val, behandel SD Maid die berging asof dit op is.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Outomaties</string>
     <string name="analyzer_settings_lowspace_notification_title">Lae ruimtewaarskuwing</string>
     <string name="analyzer_settings_lowspace_notification_desc">Kry \'n kennisgewing voordat jou berging vol raak.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Raak nooit sonder ruimte vasgevang nie</string>
     <string name="analyzer_lowspace_hint_body">Upgrade na premium om \'n waarskuwing te kry voordat jou berging vol raak, sodat jy kan opruim terwyl daar steeds ruimte is om mee te werk.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Sien wat jou opslag werklik vul. Die Analyzer toon waar jou ruimte gaan. Elkeen van hierdie kaarte is \'n opslag-chip op jou toestel.</string>
     <string name="tour_analyzer_storage_body">Open \'n opslag om dit in apps, media en lêers op te breek, en bly dan tik om die grootste skuldiges op te spoor.</string>
 </resources>

@@ -145,6 +145,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Час використання екрана: %1$s з %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Останнє оновлення: %s</string>
     <string name="appcontrol_item_installedat_x_label">Встановлено: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (базовий APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Обчислення…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Недоступно</string>
+    <string name="appcontrol_apk_hash_split_description">Цей застосунок встановлено як кілька APK-файлів. Хеш обчислюється лише для базового APK.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 скопійовано в буфер обміну</string>
     <string name="shortcut_appcontrol_short">Контроль додатків</string>
     <string name="shortcut_appcontrol_long">Керувати встановленими додатками</string>
     <string name="tour_appcontrol_search_body">Пошук програми за назвою. Корисно на пристроях з багатьма встановленими програмами.</string>

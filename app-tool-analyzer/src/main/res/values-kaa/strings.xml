@@ -62,7 +62,16 @@
         <item quantity="one">Bu tez\'de takriban %d künning saqlaw gali</item>
         <item quantity="other">Bu tez\'de takriban %d künning saqlaw gali</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Óshiriw tolıq emes</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d element óshirilmedi. Onıń bólekleri áldeqashan joq bolıwı múmkin.</item>
+        <item quantity="other">%d element óshirilmedi. Olardıń bólekleri áldeqashan joq bolıwı múmkin.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…hám taǵı %d.</item>
+        <item quantity="other">…hám taǵı %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Birinshi element ushın qátelik: %s</string>
     <string name="analyzer_settings_storage_category_label">Saqlaw</string>
     <string name="analyzer_settings_lowstorage_title">Täw saqlaw chegari</string>
     <string name="analyzer_settings_lowstorage_desc">Eger bo\'l saqlaw bu chegarining astında tusip qalsa, SD Maid saqlaw\'ı tamam bolıw\'sa qarapqan.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Avtomatli</string>
     <string name="analyzer_settings_lowspace_notification_title">Täw saqlaw habarlandiriwi</string>
     <string name="analyzer_settings_lowspace_notification_desc">Saqlaw tamam bolmastan burın habar olаl.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Hesh qachon saqlaw jexsan ashıw\'tan saqlañ</string>
     <string name="analyzer_lowspace_hint_body">Saqlaw tamam bolmastan burın olbertiwge yo\'l altıp, xazirda tazalaw qila alasıñ dep, o\'nnama tarifke o\'tüñ.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Saqlaw orınıńızdı haqıyqatında ne toltırıp atırǵanın kóriń. Analyzer orınıńız qayaqqa ketip atırǵanın kórsetedi. Bul kartalardıń hár qaysısı qurılǵańızdaǵı saqlaw chipi.</string>
     <string name="tour_analyzer_storage_body">Qosımshalarǵa, mediaǵa hám fayllarǵa bólip kóriw ushın saqlaw orının ashıń, soń eń úlken orın jewshilerdi tabıw ushın basıp barıń.</string>
 </resources>

@@ -58,7 +58,14 @@
     <plurals name="analyzer_storage_forecast_days">
         <item quantity="other">このペースだと、空き容量はあと約%d日でなくなります</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">削除が完了していません</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="other">%d 件の項目を削除できませんでした。一部はすでに消去されている可能性があります。</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="other">ほか %d 件。</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">最初の項目のエラー: %s</string>
     <string name="analyzer_settings_storage_category_label">ストレージ</string>
     <string name="analyzer_settings_lowstorage_title">低ストレージのしきい値</string>
     <string name="analyzer_settings_lowstorage_desc">空き容量がこの値を下回ると、SD Maidはストレージが不足していると判断します。</string>
@@ -67,10 +74,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">自動</string>
     <string name="analyzer_settings_lowspace_notification_title">空き容量不足の警告</string>
     <string name="analyzer_settings_lowspace_notification_desc">ストレージが不足する前に通知を受け取れます。</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">空き容量不足に慌てないために</string>
     <string name="analyzer_lowspace_hint_body">アップグレードすると、ストレージが不足する前に警告を受け取れるので、余裕があるうちに整理できます。</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">あなたのストレージを実際に埋めているものを確認しましょう。Analyzerはあなたのスペースがどこに使われているかをマップ化します。これらの各カードはあなたのデバイスのストレージチップです。</string>
     <string name="tour_analyzer_storage_body">ストレージを開いてアプリ、メディア、ファイルに分解し、タップし続けて最大の原因を突き止めます。</string>
 </resources>

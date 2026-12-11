@@ -70,7 +70,20 @@
         <item quantity="many">Tokiu tempu vietos liks maždaug %d dienos</item>
         <item quantity="other">Tokiu tempu vietos liks maždaug %d dienų</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Trynimas neužbaigtas</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d elemento nepavyko ištrinti. Dalis jo gali jau būti pašalinta.</item>
+        <item quantity="few">%d elementų nepavyko ištrinti. Jų dalys gali jau būti pašalintos.</item>
+        <item quantity="many">%d elementų nepavyko ištrinti. Jų dalys gali jau būti pašalintos.</item>
+        <item quantity="other">%d elementų nepavyko ištrinti. Jų dalys gali jau būti pašalintos.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…ir dar %d.</item>
+        <item quantity="few">…ir dar %d.</item>
+        <item quantity="many">…ir dar %d.</item>
+        <item quantity="other">…ir dar %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Pirmo elemento klaida: %s</string>
     <string name="analyzer_settings_storage_category_label">Saugykla</string>
     <string name="analyzer_settings_lowstorage_title">Mažos laisvos vietos riba</string>
     <string name="analyzer_settings_lowstorage_desc">Kai laisvos vietos kiekis nukrenta žemiau šios ribos, SD Maid laiko, kad saugyklos vietos trūksta.</string>
@@ -79,10 +92,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Automatinis</string>
     <string name="analyzer_settings_lowspace_notification_title">Įspėjimas apie mažą laisvą vietą</string>
     <string name="analyzer_settings_lowspace_notification_desc">Gauk pranešimą prieš baigiantis saugyklos vietai.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Niekada neatsidurk be laisvos vietos</string>
     <string name="analyzer_lowspace_hint_body">Atnaujink, kad gautum įspėjimą prieš baigiantis saugyklos vietai ir galėtum susitvarkyti, kol dar yra kur pasisukti.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Pažiūrėkite, kas iš tiesų užima jūsų saugyklą. Analyzer nusako, kur eina jūsų vieta. Kiekviena kortelė – jūsų įrenginio saugyklos dalis.</string>
     <string name="tour_analyzer_storage_body">Atidarykite saugyklą, kad ją suskaidytumėte į programas, mediją ir failus, tada toliau bakstelėkite, norėdami rasti didžiausius dydžio šaltinius.</string>
 </resources>

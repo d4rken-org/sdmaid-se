@@ -54,6 +54,7 @@
     <string name="stats_space_history_range_180d">180 ימים</string>
     <string name="stats_space_history_range_365d">שנה אחת</string>
     <string name="stats_space_history_storage_title">אחסון</string>
+    <string name="stats_space_history_current_free_label">פנוי כעת</string>
     <string name="stats_space_history_current_used_label">שימוש נוכחי</string>
     <string name="stats_space_history_min_label">מינימום שימוש</string>
     <string name="stats_space_history_max_label">מקסימום שימוש</string>
@@ -62,6 +63,8 @@
     <string name="stats_space_history_upgrade_title">היסטוריה מלאה היא תכונת Pro</string>
     <string name="stats_space_history_upgrade_body_v3">שדרג כדי לראות היסטוריה של 90 יום לכל התקן אחסון, או עד שנה אם אתה שומר אותה זמן רב יותר, וקבל אזהרה לפני שיגמר לך המקום.</string>
     <string name="stats_space_history_marker_freed">שוחרר %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s בשימוש</string>
+    <string name="stats_space_history_reading_free">%1$s פנוי</string>
     <string name="stats_storage_type_primary">אחסון ראשי</string>
     <string name="stats_storage_type_secondary">אחסון משני</string>
     <string name="stats_storage_type_portable">אחסון נייד</string>

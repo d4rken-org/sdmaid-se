@@ -66,7 +66,18 @@
         <item quantity="few">Отприлике %d дана простора при овој стопи</item>
         <item quantity="other">Отприлике %d дана простора при овој стопи</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Брисање није завршено</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d ставка није могла бити обрисана. Делови те ставке можда су већ нестали.</item>
+        <item quantity="few">%d ставке нису могле бити обрисане. Делови тих ставки можда су већ нестали.</item>
+        <item quantity="other">%d ставки није могло бити обрисано. Делови тих ставки можда су већ нестали.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…и још %d.</item>
+        <item quantity="few">…и још %d.</item>
+        <item quantity="other">…и још %d.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Грешка за прву ставку: %s</string>
     <string name="analyzer_settings_storage_category_label">Простор</string>
     <string name="analyzer_settings_lowstorage_title">Праг малог простора</string>
     <string name="analyzer_settings_lowstorage_desc">Када слободан простор падне испод ове вредности, SD Maid третира простор као да се завршава.</string>
@@ -75,10 +86,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Аутоматски</string>
     <string name="analyzer_settings_lowspace_notification_title">Упозорење о малом простору</string>
     <string name="analyzer_settings_lowspace_notification_desc">Добићеш обавештење пре него што твој простор стане.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Никад не останеш без простора</string>
     <string name="analyzer_lowspace_hint_body">Унапреди да добијеш упозорење пре него што твој простор стане, тако да можеш да очистиш док има још простора.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Видите шта заиста заузима ваше складиште. Анализатор показује где одлази ваш простор. Свака од ових картица је чип складишта на вашем уређају.</string>
     <string name="tour_analyzer_storage_body">Отворите складиште да га разложите на апликације, медије и датотеке, затим наставите да додирујете да пронађете највеће узроке.</string>
 </resources>

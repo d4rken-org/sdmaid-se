@@ -78,7 +78,24 @@
         <item quantity="many">بهذا المعدل، يتبقى %d يومًا من المساحة تقريبًا</item>
         <item quantity="other">بهذا المعدل، يتبقى %d يوم من المساحة تقريبًا</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">الحذف غير مكتمل</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="zero">تعذّر حذف %d من العناصر. قد تكون أجزاء منها قد اختفت بالفعل.</item>
+        <item quantity="one">تعذّر حذف %d عنصر. قد يكون جزء منه قد اختفى بالفعل.</item>
+        <item quantity="two">تعذّر حذف %d عنصرين. قد تكون أجزاء منهما قد اختفت بالفعل.</item>
+        <item quantity="few">تعذّر حذف %d عناصر. قد تكون أجزاء منها قد اختفت بالفعل.</item>
+        <item quantity="many">تعذّر حذف %d عنصراً. قد تكون أجزاء منها قد اختفت بالفعل.</item>
+        <item quantity="other">تعذّر حذف %d عنصر. قد تكون أجزاء منها قد اختفت بالفعل.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="zero">…و%d عنصر آخر.</item>
+        <item quantity="one">…و%d عنصر آخر.</item>
+        <item quantity="two">…و%d عنصرين آخرين.</item>
+        <item quantity="few">…و%d عناصر أخرى.</item>
+        <item quantity="many">…و%d عنصراً آخر.</item>
+        <item quantity="other">…و%d عنصر آخر.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">الخطأ الخاص بالعنصر الأول: %s</string>
     <string name="analyzer_settings_storage_category_label">التخزين</string>
     <string name="analyzer_settings_lowstorage_title">حد التخزين المنخفض</string>
     <string name="analyzer_settings_lowstorage_desc">عندما تنخفض المساحة الحرة عن هذا الحد، يعتبر SD Maid أن التخزين على وشك النفاد.</string>
@@ -87,10 +104,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">تلقائي</string>
     <string name="analyzer_settings_lowspace_notification_title">تنبيه انخفاض المساحة</string>
     <string name="analyzer_settings_lowspace_notification_desc">احصل على إشعار قبل نفاد مساحة التخزين لديك.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">لا تُفاجأ بنفاد المساحة أبدًا</string>
     <string name="analyzer_lowspace_hint_body">قم بالترقية للحصول على تنبيه قبل نفاد مساحة التخزين، لتتمكن من التنظيف بينما لا تزال هناك مساحة للعمل.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">انظر إلى ما يملأ التخزين فعلياً. يقوم Analyzer برسم خريطة توضح أين تذهب مساحتك. كل بطاقة من هذه البطاقات عبارة عن شريحة تخزين على جهازك.</string>
     <string name="tour_analyzer_storage_body">افتح التخزين لتقسيمه إلى تطبيقات ووسائط وملفات، ثم واصل الضغط لتتبع أكبر المسؤولين.</string>
 </resources>

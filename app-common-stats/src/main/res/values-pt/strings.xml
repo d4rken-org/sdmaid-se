@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 dias</string>
     <string name="stats_space_history_range_365d">1 ano</string>
     <string name="stats_space_history_storage_title">Armazenamento</string>
+    <string name="stats_space_history_current_free_label">Atualmente livre</string>
     <string name="stats_space_history_current_used_label">Utilizado atualmente</string>
     <string name="stats_space_history_min_label">Utilizado no mínimo</string>
     <string name="stats_space_history_max_label">Utilizado no máximo</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">O histórico completo é uma funcionalidade Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Atualize para ver 90 dias de histórico de cada dispositivo de armazenamento, ou até um ano se o mantiver durante mais tempo, e receba um aviso antes de ficar sem espaço.</string>
     <string name="stats_space_history_marker_freed">Libertado %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s utilizado</string>
+    <string name="stats_space_history_reading_free">%1$s livre</string>
     <string name="stats_storage_type_primary">Armazenamento primário</string>
     <string name="stats_storage_type_secondary">Armazenamento secundário</string>
     <string name="stats_storage_type_portable">Armazenamento portátil</string>

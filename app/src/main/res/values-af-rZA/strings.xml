@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">Kontrolekaarte</string>
     <string name="dashboard_card_config_desc">Stel in watter kaarte gewys word en hul volgorde</string>
     <string name="dashboard_card_config_header_title">Sleep om te herrangskik, wissel om te wys/verberg</string>
+    <string name="dashboard_bottombar_ready_scan_hint">Gereed om te skandeer</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">Gereed vir opruiming met een tik</string>
     <string name="debug_debuglog_file_label">Opgenome loglêer</string>
     <string name="debug_debuglog_recording_progress">Neem ontfout log op</string>
     <string name="debug_debuglog_record_action">Neem ontfout log op</string>

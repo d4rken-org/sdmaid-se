@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">Boshqaruv paneli kartalari</string>
     <string name="dashboard_card_config_desc">Qaysi kartalar ko\'rsatilishi va ularning tartibini sozlash</string>
     <string name="dashboard_card_config_header_title">Tartibni o\'zgartirish uchun surish, ko\'rsatish/yashirish uchun almashtirish</string>
+    <string name="dashboard_bottombar_ready_scan_hint">Skanerlashga tayyor</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">Bir marta bosish bilan tozalashga tayyor</string>
     <string name="debug_debuglog_file_label">Yozib olingan jurnal fayli</string>
     <string name="debug_debuglog_recording_progress">Nosozliklarni tuzatish jurnali yozilmoqda</string>
     <string name="debug_debuglog_record_action">Nosozliklarni tuzatish jurnalini yozish</string>

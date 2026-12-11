@@ -145,6 +145,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Ekrano laikas: %1$s nuo %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Paskutinis atnaujinimas: %s</string>
     <string name="appcontrol_item_installedat_x_label">įdiegta: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (pagrindinis APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Skaičiuojama…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Nepasiekiama</string>
+    <string name="appcontrol_apk_hash_split_description">Ši programa įdiegta keliais APK failais. Maiša apskaičiuojama tik pagrindiniam APK.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 nukopijuota į iškarpinę</string>
     <string name="shortcut_appcontrol_short">Programų valdymas</string>
     <string name="shortcut_appcontrol_long">Tvarkyti įdiegtas programas</string>
     <string name="tour_appcontrol_search_body">Paieškokite programos pagal pavadinimą. Naudinga įrenginiuose su daug įdiegtų programų.</string>

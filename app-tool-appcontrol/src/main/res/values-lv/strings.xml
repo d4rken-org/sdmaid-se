@@ -134,6 +134,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Ekrāna laiks: %1$s kopš %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Pēdējo reizi atjaunināts: %s</string>
     <string name="appcontrol_item_installedat_x_label">Instalēts: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (pamata APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Aprēķina…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Nav pieejams</string>
+    <string name="appcontrol_apk_hash_split_description">Šī lietotne ir instalēta kā vairāki APK faili. Hash vērtība tiek aprēķināta tikai pamata APK failam.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 nokopēts uz starpliktuvi</string>
     <string name="shortcut_appcontrol_short">Lietotniņu kontrole</string>
     <string name="shortcut_appcontrol_long">Pārvaldīt instalētās lietotnes</string>
     <string name="tour_appcontrol_search_body">Meklējiet lietotni pēc nosaukuma. Noderīgi ierīcēs ar daudzām instalētām lietotnēm.</string>

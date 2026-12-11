@@ -58,7 +58,14 @@
     <plurals name="analyzer_storage_forecast_days">
         <item quantity="other">Khoảng %d ngày bộ nhớ còn lại ở tốc độ này</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Xóa chưa hoàn tất</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="other">%d mục không thể xóa. Một phần trong số đó có thể đã bị xóa.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="other">…và %d mục khác.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Lỗi ở mục đầu tiên: %s</string>
     <string name="analyzer_settings_storage_category_label">Bộ nhớ</string>
     <string name="analyzer_settings_lowstorage_title">Ngưỡng bộ nhớ thấp</string>
     <string name="analyzer_settings_lowstorage_desc">Khi dung lượng trống giảm dưới mức này, SD Maid coi bộ nhớ đang sắp hết.</string>
@@ -67,10 +74,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Tự động</string>
     <string name="analyzer_settings_lowspace_notification_title">Cảnh báo bộ nhớ thấp</string>
     <string name="analyzer_settings_lowspace_notification_desc">Nhận thông báo trước khi bộ nhớ của bạn hết.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Không bao giờ bị bất ngờ hết dung lượng</string>
     <string name="analyzer_lowspace_hint_body">Nâng cấp để nhận cảnh báo trước khi bộ nhớ của bạn hết, để bạn có thể dọn dẹp trong khi còn chỗ để làm việc.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Xem những gì thực sự chiếm dung lượng bộ nhớ của bạn. Analyzer sẽ lập bản đồ cho bạn biết dung lượng của bạn đi đâu. Mỗi thẻ này là một chip lưu trữ trên thiết bị của bạn.</string>
     <string name="tour_analyzer_storage_body">Mở bộ nhớ để chia nó thành các ứng dụng, phương tiện và tệp, sau đó tiếp tục nhấn để tìm những người chiếm dụng lượng lớn nhất.</string>
 </resources>

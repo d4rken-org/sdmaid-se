@@ -62,7 +62,16 @@
         <item quantity="one">මෙම වේගයෙන් ඉඩ තව දින %d ක් පමණ ඉතිරිව ඇත</item>
         <item quantity="other">මෙම වේගයෙන් ඉඩ තව දින %d ක් පමණ ඉතිරිව ඇත</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">මකා දැමීම අසම්පූර්ණයි</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">අයිතම %d ක් මකා දැමිය නොහැකි විය. ඒවායේ කොටසක් දැනටමත් ඉවත් වී තිබිය හැක.</item>
+        <item quantity="other">අයිතම %d ක් මකා දැමිය නොහැකි විය. ඒවායේ කොටස් දැනටමත් ඉවත් වී තිබිය හැක.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…සහ තවත් %d ක්.</item>
+        <item quantity="other">…සහ තවත් %d ක්.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">පළමු අයිතමයේ දෝෂය: %s</string>
     <string name="analyzer_settings_storage_category_label">ගබඩාව</string>
     <string name="analyzer_settings_lowstorage_title">අඩු ගබඩා සීමාව</string>
     <string name="analyzer_settings_lowstorage_desc">නිදහස් ඉඩ මින් පහළට වැටෙන විට, SD Maid ගබඩාව අවසන් වෙමින් ඇති බව සලකයි.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">ස්වයංක්‍රීය</string>
     <string name="analyzer_settings_lowspace_notification_title">අඩු ඉඩ අනතුරු ඇඟවීම</string>
     <string name="analyzer_settings_lowspace_notification_desc">ඔබගේ ගබඩාව අවසන් වීමට පෙර දැනුම්දීමක් ලබා ගන්න.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">ඉඩකින් තොරව කිසි විටෙක අහුවෙන්න එපා</string>
     <string name="analyzer_lowspace_hint_body">ඔබගේ ගබඩාව අවසන් වීමට පෙර අනතුරු ඇඟවීමක් ලබා ගැනීමට උත්ශ්‍රේණි කරන්න, එවිට තවමත් වැඩ කිරීමට ඉඩ ඇති අතරතුර ඔබට පිරිසිදු කළ හැක.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">ඔබේ ගබඩාව ඇත්තටම පුරවමින් ඇත්තේ කුමක්ද බලන්න. Analyzer ඔබේ ඉඩ යන ස්ථානය සිතියම්ගත කරයි. මෙම කාඩ්පත් වලින් එකක් ඔබේ උපාංගයේ ගබඩා චිපයකි.</string>
     <string name="tour_analyzer_storage_body">යෙදුම්, මාධ්‍ය සහ ගොනු වශයෙන් වෙන් කර බැලීමට ගබඩාවක් විවෘත කරන්න, පසුව විශාලතම හේතු සොයාගැනීමට ටැප් කරමින් සිටින්න.</string>
 </resources>

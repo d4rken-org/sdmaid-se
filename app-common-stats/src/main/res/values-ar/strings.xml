@@ -72,6 +72,7 @@
     <string name="stats_space_history_range_180d">180 يومًا</string>
     <string name="stats_space_history_range_365d">سنة واحدة</string>
     <string name="stats_space_history_storage_title">التخزين</string>
+    <string name="stats_space_history_current_free_label">متاح حالياً</string>
     <string name="stats_space_history_current_used_label">المستخدم الحالي</string>
     <string name="stats_space_history_min_label">الحد الأدنى للاستخدام</string>
     <string name="stats_space_history_max_label">الحد الأقصى للاستخدام</string>
@@ -80,6 +81,8 @@
     <string name="stats_space_history_upgrade_title">السجل الكامل ميزة Pro</string>
     <string name="stats_space_history_upgrade_body_v3">قم بالترقية لرؤية سجل 90 يومًا لكل جهاز تخزين، أو حتى عام إذا احتفظت به لفترة أطول، واحصل على تحذير قبل نفاد المساحة.</string>
     <string name="stats_space_history_marker_freed">تم تحرير %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s مستخدم</string>
+    <string name="stats_space_history_reading_free">%1$s متاح</string>
     <string name="stats_storage_type_primary">التخزين الأساسي</string>
     <string name="stats_storage_type_secondary">التخزين الثانوي</string>
     <string name="stats_storage_type_portable">وحدة تخزين محمولة</string>

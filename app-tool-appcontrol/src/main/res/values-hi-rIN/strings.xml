@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">स्क्रीन समय: %2$s से %1$s</string>
     <string name="appcontrol_item_lastupdate_x_label">अंतिम अद्यतन: %s</string>
     <string name="appcontrol_item_installedat_x_label">इंस्टॉल किया गया: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (बेस APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">गणना हो रही है…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">उपलब्ध नहीं</string>
+    <string name="appcontrol_apk_hash_split_description">यह ऐप कई APK फ़ाइलों के रूप में इंस्टॉल है। केवल बेस APK का हैश बनाया जाता है।</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 क्लिपबोर्ड पर कॉपी किया गया</string>
     <string name="shortcut_appcontrol_short">ऐप नियंत्रण</string>
     <string name="shortcut_appcontrol_long">स्थापित ऐप्स प्रबंधित करें</string>
     <string name="tour_appcontrol_search_body">किसी ऐप को नाम से खोजें। बहुत सारे इंस्टॉल किए गए ऐप्स वाले डिवाइसों पर उपयोगी।</string>

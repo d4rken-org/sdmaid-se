@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 Tage</string>
     <string name="stats_space_history_range_365d">1 Jahr</string>
     <string name="stats_space_history_storage_title">Speicher</string>
+    <string name="stats_space_history_current_free_label">Derzeit frei</string>
     <string name="stats_space_history_current_used_label">Aktuell belegt</string>
     <string name="stats_space_history_min_label">Minimum belegt</string>
     <string name="stats_space_history_max_label">Maximum belegt</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">Vollständiger Verlauf ist eine Pro-Funktion</string>
     <string name="stats_space_history_upgrade_body_v3">Upgrade, um den Verlauf von 90 Tagen für jeden Speicher zu sehen, bzw. bis zu einem Jahr, wenn du ihn länger aufbewahrst, und eine Warnung zu erhalten, bevor der Speicher voll ist.</string>
     <string name="stats_space_history_marker_freed">%1$s freigegeben</string>
+    <string name="stats_space_history_reading_used">%1$s belegt</string>
+    <string name="stats_space_history_reading_free">%1$s frei</string>
     <string name="stats_storage_type_primary">Primärspeicher</string>
     <string name="stats_storage_type_secondary">Sekundärspeicher</string>
     <string name="stats_storage_type_portable">Tragbarer Speicher</string>

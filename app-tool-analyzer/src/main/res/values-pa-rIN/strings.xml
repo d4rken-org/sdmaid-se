@@ -62,7 +62,16 @@
         <item quantity="one">ਇਸ ਗਤਿ ਤੇ ਲਗਭਗ %d ਦਿਨ ਦੀ ਥਾਂ ਬਾਕੀ ਹੈ</item>
         <item quantity="other">ਇਸ ਗਤਿ ਤੇ ਲਗਭਗ %d ਦਿਨਾਂ ਦੀ ਥਾਂ ਬਾਕੀ ਹੈ</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">ਮਿਟਾਉਣਾ ਅਧੂਰਾ ਰਿਹਾ</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">%d ਆਈਟਮ ਮਿਟਾਈ ਨਹੀਂ ਜਾ ਸਕੀ। ਇਸਦਾ ਕੁਝ ਹਿੱਸਾ ਪਹਿਲਾਂ ਹੀ ਹਟ ਚੁੱਕਾ ਹੋ ਸਕਦਾ ਹੈ।</item>
+        <item quantity="other">%d ਆਈਟਮਾਂ ਮਿਟਾਈਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ। ਇਹਨਾਂ ਦੇ ਕੁਝ ਹਿੱਸੇ ਪਹਿਲਾਂ ਹੀ ਹਟ ਚੁੱਕੇ ਹੋ ਸਕਦੇ ਹਨ।</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…ਅਤੇ %d ਹੋਰ।</item>
+        <item quantity="other">…ਅਤੇ %d ਹੋਰ।</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">ਪਹਿਲੀ ਆਈਟਮ ਦੀ ਗਲਤੀ: %s</string>
     <string name="analyzer_settings_storage_category_label">ਸਟੋਰੇਜ</string>
     <string name="analyzer_settings_lowstorage_title">ਘੱਟ ਸਟੋਰੇਜ ਥ੍ਰੈਸ਼ਹੋਲਡ</string>
     <string name="analyzer_settings_lowstorage_desc">ਜਦੋਂ ਖਾਲੀ ਥਾਂ ਇਸ ਤੋਂ ਘੱਟ ਪੁੱਜ ਜਾਵੇ, SD Maid ਸਟੋਰੇਜ ਨੂੰ ਖਤਮ ਹੋ ਰਹੇ ਵਜੋਂ ਸਮਝਦਾ ਹੈ।</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">ਸਵੈਚਲਿਤ</string>
     <string name="analyzer_settings_lowspace_notification_title">ਘੱਟ ਸਥਾਨ ਚੇਤਾਵਨੀ</string>
     <string name="analyzer_settings_lowspace_notification_desc">ਆਪਣੀ ਸਟੋਰੇਜ ਖਤਮ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਇੱਕ ਨੋਟੀਫਿਕੇਸ਼ਨ ਪ੍ਰਾਪਤ ਕਰੋ।</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">ਕਦੇ ਵੀ ਸਥਾਨ ਤੋਂ ਬਾਹਰ ਨਾ ਰਹੋ</string>
     <string name="analyzer_lowspace_hint_body">ਅਪਗ੍ਰੇਡ ਕਰੋ ਤਾਂ ਜੋ ਆਪਣੀ ਸਟੋਰੇਜ ਖਤਮ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਇੱਕ ਚੇਤਾਵਨੀ ਪਾਓ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਕੰਮ ਕਰਨ ਲਈ ਅਜੇ ਥਾਂ ਹੋਣ ਤੇ ਸ਼ਾਫ਼ਾਈ ਕਰ ਸਕੋ।</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">ਦੇਖੋ ਕਿ ਤੁਹਾਡੀ ਸਟੋਰੇਜ ਨੂੰ ਅਸਲ ਵਿੱਚ ਕੀ ਭਰ ਰਿਹਾ ਹੈ। Analyzer ਦਿਖਾਉਂਦਾ ਹੈ ਕਿ ਤੁਹਾਡੀ ਥਾਂ ਕਿੱਥੇ ਜਾਂਦੀ ਹੈ। ਇਹਨਾਂ ਵਿੱਚੋਂ ਹਰੇਕ ਕਾਰਡ ਤੁਹਾਡੇ ਡਿਵਾਇਸ ਵਿੱਚ ਇੱਕ ਸਟੋਰੇਜ ਚਿੱਪ ਹੈ।</string>
     <string name="tour_analyzer_storage_body">ਐਪਸ, ਮੀਡੀਆ ਅਤੇ ਫਾਈਲਾਂ ਵਿੱਚ ਵੰਡਣ ਲਈ ਇੱਕ ਸਟੋਰੇਜ ਖੋਲ੍ਹੋ, ਫਿਰ ਸਭ ਤੋਂ ਵੱਡੇ ਦੋਸ਼ੀਆਂ ਦਾ ਪਤਾ ਲਾਉਣ ਲਈ ਟੈਪ ਕਰਦੇ ਰਹੋ।</string>
 </resources>

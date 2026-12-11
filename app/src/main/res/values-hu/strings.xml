@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">Irányítópult kártyák</string>
     <string name="dashboard_card_config_desc">Állítsd be, mely kártyák jelenjenek meg és milyen sorrendben</string>
     <string name="dashboard_card_config_header_title">Húzd az átrendezéshez, kapcsold be/ki a megjelenítéshez/elrejtéshez</string>
+    <string name="dashboard_bottombar_ready_scan_hint">Készen áll a vizsgálatra</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">Készen áll az egykoppintásos tisztításra</string>
     <string name="debug_debuglog_file_label">Rögzített naplófájl</string>
     <string name="debug_debuglog_recording_progress">Hibakeresési napló rögzítése</string>
     <string name="debug_debuglog_record_action">Hibakeresési napló rögzítése</string>

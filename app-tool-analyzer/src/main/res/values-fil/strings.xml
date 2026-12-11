@@ -62,7 +62,16 @@
         <item quantity="one">Humigit-kumulang %d araw na puwang sa rate na ito</item>
         <item quantity="other">Humigit-kumulang %d araw na puwang sa rate na ito</item>
     </plurals>
-    <!-- Settings -->
+    <string name="analyzer_content_delete_incomplete_title">Hindi kumpleto ang pagbura</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">Hindi mabura ang %d item. Maaaring nabura na ang ilang bahagi nito.</item>
+        <item quantity="other">Hindi mabura ang %d na item. Maaaring nabura na ang ilang bahagi ng mga ito.</item>
+    </plurals>
+    <plurals name="analyzer_content_delete_failed_more_x">
+        <item quantity="one">…at %d pa.</item>
+        <item quantity="other">…at %d pa.</item>
+    </plurals>
+    <string name="analyzer_content_delete_failed_first_reason">Error sa unang item: %s</string>
     <string name="analyzer_settings_storage_category_label">Storage</string>
     <string name="analyzer_settings_lowstorage_title">Mababang storage threshold</string>
     <string name="analyzer_settings_lowstorage_desc">Kapag bumaba ang libreng puwang sa ibaba nito, tinatrato ng SD Maid ang storage na nauubos na.</string>
@@ -71,10 +80,8 @@
     <string name="analyzer_settings_lowstorage_automatic_action">Awtomatiko</string>
     <string name="analyzer_settings_lowspace_notification_title">Babala ng mababang puwang</string>
     <string name="analyzer_settings_lowspace_notification_desc">Makatanggap ng notification bago maubos ang iyong storage.</string>
-    <!-- Device storage upgrade hint -->
     <string name="analyzer_lowspace_hint_title">Hindi kailanman matipit nang walang puwang</string>
     <string name="analyzer_lowspace_hint_body">I-upgrade upang makatanggap ng babala bago maubos ang storage, upang makapaglinis habang mayroon pang puwang.</string>
-    <!-- Guided tour -->
     <string name="tour_analyzer_intro_body">Makita kung ano ang tunay na kumukuha ng iyong storage. Ang Analyzer ay nagbibigay ng mapa kung saan napupunta ang iyong espasyo. Bawat isa sa mga cardong ito ay kumakatawan sa isang storage chip sa iyong device.</string>
     <string name="tour_analyzer_storage_body">Magbukas ng storage upang i-breakdown ito sa mga apps, media at files, pagkatapos ay magpatuloy na mag-tap upang mahanap ang pinakamalaking item.</string>
 </resources>

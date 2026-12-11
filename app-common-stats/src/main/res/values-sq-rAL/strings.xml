@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 ditë</string>
     <string name="stats_space_history_range_365d">1 vit</string>
     <string name="stats_space_history_storage_title">Hapësirë</string>
+    <string name="stats_space_history_current_free_label">Aktualisht e lirë</string>
     <string name="stats_space_history_current_used_label">E përdorur aktualisht</string>
     <string name="stats_space_history_min_label">Minimum i përdorur</string>
     <string name="stats_space_history_max_label">Maksimum i përdorur</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">Historia e plotë është një veçori Pro</string>
     <string name="stats_space_history_upgrade_body_v3">Përmirëso për të parë historikun 90-ditor për secilën pajisje ruajtjeje, ose deri në një vit nëse e mban më gjatë, dhe merr një paralajmërim para se hapësira të mbarojë.</string>
     <string name="stats_space_history_marker_freed">U lirua %1$s</string>
+    <string name="stats_space_history_reading_used">%1$s të përdorura</string>
+    <string name="stats_space_history_reading_free">%1$s të lira</string>
     <string name="stats_storage_type_primary">Magazina primare</string>
     <string name="stats_storage_type_secondary">Magazina sekondare</string>
     <string name="stats_storage_type_portable">Ruajtja e lëvizshme</string>

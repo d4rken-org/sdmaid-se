@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Време на екрана: %1$s от %2$s</string>
     <string name="appcontrol_item_lastupdate_x_label">Последно актуализирано: %s</string>
     <string name="appcontrol_item_installedat_x_label">Инсталирано на: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (базов APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Изчислява се…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Не е налично</string>
+    <string name="appcontrol_apk_hash_split_description">Това приложение е инсталирано като няколко APK файла. Хешира се само базовият APK.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 е копиран в буферната памет</string>
     <string name="shortcut_appcontrol_short">Управление на приложения</string>
     <string name="shortcut_appcontrol_long">Управление на инсталирани приложения</string>
     <string name="tour_appcontrol_search_body">Потърсете приложение по име. Полезно на устройства с много инсталирани приложения.</string>

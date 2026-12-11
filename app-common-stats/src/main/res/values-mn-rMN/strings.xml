@@ -48,6 +48,7 @@
     <string name="stats_space_history_range_180d">180 өдөр</string>
     <string name="stats_space_history_range_365d">1 жил</string>
     <string name="stats_space_history_storage_title">Хадгалалт</string>
+    <string name="stats_space_history_current_free_label">Одоогоор чөлөөтэй</string>
     <string name="stats_space_history_current_used_label">Одоогийн ашиглалт</string>
     <string name="stats_space_history_min_label">Хамгийн бага ашиглалт</string>
     <string name="stats_space_history_max_label">Хамгийн их ашиглалт</string>
@@ -56,6 +57,8 @@
     <string name="stats_space_history_upgrade_title">Бүрэн түүх нь Pro онцлог</string>
     <string name="stats_space_history_upgrade_body_v3">Дээшлүүлснээр хадгалах төхөөрөмж бүрийн 90 хоногийн түүхийг, эсвэл илүү удаан хадгалвал нэг жил хүртэлх түүхийг харж, зай дуусахаас өмнө анхааруулга авна.</string>
     <string name="stats_space_history_marker_freed">%1$s чөлөөлсөн</string>
+    <string name="stats_space_history_reading_used">%1$s ашигласан</string>
+    <string name="stats_space_history_reading_free">%1$s чөлөөтэй</string>
     <string name="stats_storage_type_primary">Үндсэн хадгалалт</string>
     <string name="stats_storage_type_secondary">Хоёрдогч хадгалалт</string>
     <string name="stats_storage_type_portable">Зөөврийн хадгалалт</string>

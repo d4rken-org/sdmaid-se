@@ -123,6 +123,11 @@
     <string name="appcontrol_item_screentime_x_since_y_label">Képernyőidő: %1$s %2$s óta</string>
     <string name="appcontrol_item_lastupdate_x_label">Utoljára frissítve: %s</string>
     <string name="appcontrol_item_installedat_x_label">Telepítve: %s</string>
+    <string name="appcontrol_apk_hash_label">SHA-256 (alap APK)</string>
+    <string name="appcontrol_apk_hash_loading_label">Számítás…</string>
+    <string name="appcontrol_apk_hash_unavailable_label">Nem érhető el</string>
+    <string name="appcontrol_apk_hash_split_description">Az alkalmazás több APK-fájlként van telepítve. Csak az alap APK kivonata készül el.</string>
+    <string name="appcontrol_apk_hash_copied_message">SHA-256 vágólapra másolva</string>
     <string name="shortcut_appcontrol_short">Alkalmazáskezelő</string>
     <string name="shortcut_appcontrol_long">Telepített alkalmazások kezelése</string>
     <string name="tour_appcontrol_search_body">Keressen meg egy alkalmazást név alapján. Hasznos az olyan eszközökön, ahol sok alkalmazás van telepítve.</string>

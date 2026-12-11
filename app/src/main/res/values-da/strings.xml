@@ -39,6 +39,8 @@
     <string name="dashboard_card_config_title">Kontrolpanelkort</string>
     <string name="dashboard_card_config_desc">Konfigurer hvilke kort der vises og deres rækkefølge</string>
     <string name="dashboard_card_config_header_title">Træk for at ændre rækkefølge, slå til/fra for at vise/skjule</string>
+    <string name="dashboard_bottombar_ready_scan_hint">Klar til scanning</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">Klar til oprydning med ét tryk</string>
     <string name="debug_debuglog_file_label">Logfil optaget</string>
     <string name="debug_debuglog_recording_progress">Optager fejlfindingslog</string>
     <string name="debug_debuglog_record_action">Optag fejlfindingslog</string>
