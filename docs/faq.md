@@ -87,24 +87,23 @@ There is currently no functional difference between the Google Play and the `FOS
 ## Google Play won't update SD Maid SE
 {: #google-play-wont-update-sd-maid-se-or-says-the-developer-is-not-verified }
 
-SD Maid SE is signed with a different key depending on where you got it:
+SD Maid SE is signed with one of two keys, depending on where you got it:
 
 * Google Play
-* GitHub Releases, Obtainium and IzzyOnDroid (the `FOSS` version)
-* The F-Droid main repository, which signs the `FOSS` version with F-Droid's own key
+* GitHub Releases, Obtainium, IzzyOnDroid and F-Droid (the `FOSS` version)
 
-Android only installs an update that is signed with the same key as the installed app, so each install can only be updated from the source it came from. Google Play can't update an install from GitHub or F-Droid, and the F-Droid main repository can't update an install from GitHub or IzzyOnDroid.
+Android only installs an update that is signed with the same key as the installed app. Google Play can't update an install of the `FOSS` version, and the `FOSS` version can't update an install from Google Play. All `FOSS` sources use the same key, so they can update each other. F-Droid publishes a version only after its own build reproduces the GitHub APK, so it can be later than GitHub or skip a version.
 
 To find out which one you have, compare its signature with the fingerprints on the [Security](/security) page, or check where you first installed it from.
 
-To switch, create a backup in *Settings > Backup & Restore* (needs Pro), uninstall SD Maid SE, install it from the other source, then restore the backup there. Without a backup, uninstalling removes your settings. A Pro upgrade bought on Google Play only applies to the Google Play version.
+To switch between Google Play and the `FOSS` version, create a backup in *Settings > Backup & Restore* (needs Pro), uninstall SD Maid SE, install it from the other source, then restore the backup there. Without a backup, uninstalling removes your settings. A Pro upgrade bought on Google Play only applies to the Google Play version.
+
+Switching between `FOSS` sources needs no uninstall. Install the APK from the new source over the existing one.
 
 ## Android says SD Maid SE is not from a verified developer
 {: #android-says-sd-maid-se-is-not-from-a-verified-developer }
 
-Android is introducing developer verification for apps installed from outside Google Play. SD Maid SE comes from a verified developer, and the signing keys used for Google Play, GitHub Releases, Obtainium and IzzyOnDroid are registered.
-
-The F-Droid main repository signs SD Maid SE with F-Droid's own key, so depending on your device and region, Android may warn about or block those installs. This doesn't mean the APK was modified. To avoid the warning, switch to the GitHub or IzzyOnDroid version, see [Google Play won't update SD Maid SE](#google-play-wont-update-sd-maid-se-or-says-the-developer-is-not-verified).
+Android is introducing developer verification for apps installed from outside Google Play. SD Maid SE comes from a verified developer, and both signing keys are registered: Google Play and the `FOSS` version (GitHub Releases, Obtainium, IzzyOnDroid and F-Droid).
 
 ## Should I use SD Maid 1 or 2?
 {: #should-i-use-sd-maid-1-or-2 }
