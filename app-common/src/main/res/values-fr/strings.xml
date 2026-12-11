@@ -209,7 +209,7 @@
     <string name="settings_category_filter">Filtre</string>
     <string name="appcontrol_systemsettings_open_title">Afficher les paramètres</string>
     <string name="ui_theme_color_sunset_label">Coucher de soleil</string>
-    <string name="ui_theme_color_amoled_label">AMOLED</string>
+    <string name="ui_theme_color_amoled_label">DELOMA</string>
     <string name="access_blocked_root_unavailable">Cette fonction nécessite l’accès superutilisateur, mais SD Maid n’a pas pu l’obtenir sur cet appareil.</string>
     <string name="access_blocked_root_declined">Cette fonction nécessite l’accès superutilisateur. Vous pouvez l’activer depuis l’écran de configuration.</string>
     <string name="access_blocked_root_or_shizuku">Cette fonction nécessite l’accès superutilisateur ou ADB, mais aucun de ces accès ne peut être utilisé sur cet appareil.</string>

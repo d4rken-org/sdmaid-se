@@ -59,6 +59,6 @@
     <string name="corpsefinder_markers_dialog_title">À propos de ces marqueurs</string>
     <string name="corpsefinder_markers_dialog_normal_label">Aucun marqueur</string>
     <string name="corpsefinder_markers_dialog_normal_description">Résidu ordinaire. Sa suppression ne présente généralement pas de risque : ces fichiers appartiennent à des applis qui ne sont plus installées.</string>
-    <string name="tour_corpsefinder_intro_body">CorpseFinder trouve les données laissées par les applis que vous avez déjà désinstallées. Cela n’appartient plus à rien d’installé, donc le supprimer libère de l’espace. La plupart peut être supprimée en toute sécurité, mais vérifiez l’indicateur si vous n’êtes pas sûr.</string>
+    <string name="tour_corpsefinder_intro_body">La Recherche de cadavres détecte les données résiduelles des applis que vous avez désinstallées. Ces données n’appartiennent plus à aucune appli installée. Leur suppression libère de l’espace. Vous pouvez généralement les supprimer sans risque, mais vérifiez le marqueur en cas de doute.</string>
     <string name="tour_corpsefinder_row_body">Chaque élément représente des données résiduelles et indique de quelle appli elles proviennent. Le marqueur indique à quel point SD Maid estime que leur suppression est sans risque. Touchez ⓘ en haut pour connaître la signification des marqueurs.</string>
 </resources>
