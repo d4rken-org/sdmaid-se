@@ -19,6 +19,7 @@ import eu.darken.sdmse.automation.core.common.tree.Trees
 import eu.darken.sdmse.automation.core.dispatchGesture
 import eu.darken.sdmse.automation.core.errors.DisabledTargetException
 import eu.darken.sdmse.automation.core.errors.UnclickableTargetException
+import eu.darken.sdmse.common.debug.Bugs
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.*
 import eu.darken.sdmse.common.debug.logging.log
 import kotlinx.coroutines.NonCancellable
@@ -97,19 +98,36 @@ suspend fun <T : Any> StepContext.withShellFallbackHit(
 
     log(tag) { "withShellFallback(): ACS miss, trying shell tree" }
     val start = TimeSource.Monotonic.markNow()
+    val snapshotTree = SingleSnapshotTree(shell)
     val result = try {
-        block(SingleSnapshotTree(shell))
+        block(snapshotTree)
     } finally {
         budget?.charge(start.elapsedNow().inWholeMilliseconds)
     }
     if (result == null) budget?.recordFailure()
     log(tag) { "withShellFallback(): shell ${if (result != null) "hit" else "miss"}, budget=$budget" }
+    if (result == null && Bugs.isDebug) logShellMissNodes(snapshotTree.snapshot)
     return result?.let { TreeHit(it, fromShell = true) }
 }
 
+// Only the snapshot the block already read: fetching one just for the log would cost another UiAutomation connection.
+private fun StepContext.logShellMissNodes(root: ACSNodeInfo?) {
+    if (root == null) {
+        log(tag, WARN) { "Shell miss, no snapshot was read" }
+        return
+    }
+    log(tag, WARN) { "Shell miss, snapshot nodes:" }
+    root.crawl(debug = false).take(SHELL_MISS_NODE_LIMIT).forEach {
+        log(tag, WARN) { "Shell ${it.infoShort}, childCount=${it.node.childCount}" }
+    }
+}
+
+private const val SHELL_MISS_NODE_LIMIT = 300
+
 private class SingleSnapshotTree(private val source: NodeTree) : NodeTree {
     private var loaded = false
-    private var snapshot: ACSNodeInfo? = null
+    var snapshot: ACSNodeInfo? = null
+        private set
 
     override val isAvailable: Boolean get() = source.isAvailable
 

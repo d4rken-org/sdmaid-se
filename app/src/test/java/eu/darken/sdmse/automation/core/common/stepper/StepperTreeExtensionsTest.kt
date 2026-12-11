@@ -8,6 +8,8 @@ import eu.darken.sdmse.automation.core.common.tree.NodeTree
 import eu.darken.sdmse.automation.core.common.tree.ShellMissBudget
 import eu.darken.sdmse.automation.core.common.tree.Trees
 import eu.darken.sdmse.automation.core.specs.AutomationExplorer
+import eu.darken.sdmse.common.debug.Bugs
+import eu.darken.sdmse.common.debug.logging.Logging
 import eu.darken.sdmse.common.progress.Progress
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -23,6 +25,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 import testhelpers.TestACSNodeInfo
+import java.util.concurrent.CopyOnWriteArrayList
 
 class StepperTreeExtensionsTest : BaseTest() {
 
@@ -310,6 +313,76 @@ class StepperTreeExtensionsTest : BaseTest() {
             findNodeByLabel(listOf("Clear cache"), tree) ?: findNodeByContentDesc(listOf("Clear cache"), tree)
         }
         shell.calls shouldBe 2
+    }
+
+    private inline fun collectLogs(block: () -> Unit): List<String> {
+        val lines = CopyOnWriteArrayList<String>()
+        val logger = object : Logging.Logger {
+            override fun log(priority: Logging.Priority, tag: String, message: String, metaData: Map<String, Any>?) {
+                lines.add(message)
+            }
+        }
+        Logging.install(logger)
+        try {
+            block()
+        } finally {
+            Logging.remove(logger)
+        }
+        return lines
+    }
+
+    private inline fun withDebug(block: () -> Unit) {
+        val previous = Bugs.isDebug
+        Bugs.isDebug = true
+        try {
+            block()
+        } finally {
+            Bugs.isDebug = previous
+        }
+    }
+
+    @Test
+    fun `a shell miss while debugging dumps the snapshot it read, without reading another`() = runTest {
+        val shell = FakeTree(rootWith(TestACSNodeInfo(text = "Speicher"), TestACSNodeInfo(text = "Daten löschen")))
+        val context = stepContext(mockHost(rootWith(TestACSNodeInfo(text = "Storage"))), shell = shell)
+
+        val logs = collectLogs {
+            withDebug {
+                context.withShellFallback { tree -> findNodeByLabel(listOf("Clear cache"), tree) } shouldBe null
+            }
+        }
+
+        shell.calls shouldBe 1
+        logs.any { it == "Shell miss, snapshot nodes:" } shouldBe true
+        logs.any { it.startsWith("Shell ") && it.contains("text='Daten löschen'") } shouldBe true
+    }
+
+    @Test
+    fun `a shell miss outside debugging logs no snapshot`() = runTest {
+        val shell = FakeTree(rootWith(TestACSNodeInfo(text = "Daten löschen")))
+        val context = stepContext(mockHost(rootWith(TestACSNodeInfo(text = "Storage"))), shell = shell)
+
+        val logs = collectLogs {
+            context.withShellFallback { tree -> findNodeByLabel(listOf("Clear cache"), tree) } shouldBe null
+        }
+
+        logs.none { it.startsWith("Shell miss") } shouldBe true
+        logs.none { it.contains("text='Daten löschen'") } shouldBe true
+    }
+
+    @Test
+    fun `a shell miss whose block never read the tree says so and reads nothing`() = runTest {
+        val shell = FakeTree(rootWith(TestACSNodeInfo(text = "Clear cache")))
+        val context = stepContext(mockHost(rootWith(TestACSNodeInfo(text = "Storage"))), shell = shell)
+
+        val logs = collectLogs {
+            withDebug {
+                context.withShellFallback<ACSNodeInfo> { null } shouldBe null
+            }
+        }
+
+        shell.calls shouldBe 0
+        logs.any { it == "Shell miss, no snapshot was read" } shouldBe true
     }
 
     // ShellMissBudget
