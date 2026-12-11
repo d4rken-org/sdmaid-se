@@ -67,6 +67,11 @@
         <item quantity="other">בערך %d ימים של מקום נשאר בקצב הזה</item>
     </plurals>
     <string name="analyzer_content_delete_incomplete_title">המחיקה לא הושלמה</string>
+    <plurals name="analyzer_content_delete_failed_x_items">
+        <item quantity="one">לא ניתן היה למחוק %d פריט. ייתכן שחלקים ממנו כבר נמחקו.</item>
+        <item quantity="two">לא ניתן היה למחוק %d פריטים. ייתכן שחלקים מהם כבר נמחקו.</item>
+        <item quantity="other">לא ניתן היה למחוק %d פריטים. ייתכן שחלקים מהם כבר נמחקו.</item>
+    </plurals>
     <plurals name="analyzer_content_delete_failed_more_x">
         <item quantity="one">…ועוד %d.</item>
         <item quantity="two">…ועוד %d.</item>
