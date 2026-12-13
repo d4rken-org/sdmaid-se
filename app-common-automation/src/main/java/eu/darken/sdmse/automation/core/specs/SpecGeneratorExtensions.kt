@@ -32,6 +32,7 @@ import eu.darken.sdmse.common.pkgs.features.Installed
 import eu.darken.sdmse.common.pkgs.getLabel2
 import eu.darken.sdmse.common.pkgs.getPackageInfo2
 import eu.darken.sdmse.common.pkgs.getSettingsIntent
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -162,27 +163,43 @@ suspend fun SpecGenerator.checkIdentifiers(
             val ai = try {
                 packageManager.getApplicationInfo(pkgInfo.packageName, 0)
             } catch (_: PackageManager.NameNotFoundException) {
-                null
-            }
-            if (ai == null) {
                 log(tag, WARN) { "checkIdentifiers: PackageName not found: $pkgInfo" }
-                return@use null
+                pkgInfo.applicationInfo?.also {
+                    log(tag) { "checkIdentifiers: Using held ApplicationInfo for $pkgInfo" }
+                }
             }
+            if (ai == null) return@use null
+
+            val labels = mutableListOf<String>()
+            ai.nonLocalizedLabel?.toString()?.takeIf { it.isNotBlank() }?.let { labels.add(it) }
+
             if (ai.labelRes == 0) {
                 log(tag) { "checkIdentifiers: labelRes was 0 for $pkgInfo" }
-                return@use null
+                return@use labels
             }
 
-            getLocales().map { locale ->
-                val res = packageManager.getResourcesForApplication(ai)
+            val res = try {
+                packageManager.getResourcesForApplication(ai)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                log(tag, WARN) { "checkIdentifiers: Failed to open resources for $pkgInfo: ${e.asLog()}" }
+                return@use labels
+            }
 
-                @Suppress("DEPRECATION")
-                val localRes = Resources(
-                    res.assets,
-                    res.displayMetrics,
-                    Configuration().apply { setLocale(locale) }
-                )
-                localRes.getString(ai.labelRes)
+            getLocales().mapNotNullTo(labels) { locale ->
+                try {
+                    @Suppress("DEPRECATION")
+                    val localRes = Resources(
+                        res.assets,
+                        res.displayMetrics,
+                        Configuration().apply { setLocale(locale) },
+                    )
+                    localRes.getString(ai.labelRes)
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    log(tag, WARN) { "checkIdentifiers: Failed to read label ($locale) for $pkgInfo: ${e.asLog()}" }
+                    null
+                }
             }
         }
         ?.let { addLabels(it) }
