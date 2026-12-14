@@ -2,12 +2,17 @@ package eu.darken.sdmse.common.device
 
 import android.app.UiModeManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.net.Uri
+import android.provider.Settings
 import dagger.Reusable
 import dagger.hilt.android.qualifiers.ApplicationContext
 import eu.darken.sdmse.common.BuildWrap
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.VERBOSE
+import eu.darken.sdmse.common.debug.logging.Logging.Priority.WARN
+import eu.darken.sdmse.common.debug.logging.asLog
 import eu.darken.sdmse.common.debug.logging.log
 import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.hasApiLevel
@@ -87,10 +92,19 @@ class DeviceDetective @Inject constructor(
 
     private fun versionMatches(regex: Regex) = regex.containsMatchIn(BuildWrap.VERSION.INCREMENTAL)
 
+    private val appDetailsSettingsPkg: String? by lazy {
+        try {
+            context.resolveAppDetailsSettingsPkg().also { log(TAG) { "App details settings package: $it" } }
+        } catch (e: Exception) {
+            log(TAG, WARN) { "Failed to resolve app details settings: ${e.asLog()}" }
+            null
+        }
+    }
+
     fun getROMType(): RomType = when {
         isTvLikeDevice() -> when {
-            // #1826, it's a "tv box" but runs a phone-style ROM
-            manufactor("UGOOS") -> RomType.AOSP
+            // Older UGOOS firmware uses phone-style settings, newer firmware the Android TV settings app
+            manufactor("UGOOS") && appDetailsSettingsPkg != ANDROID_TV_SETTINGS_PKG -> RomType.AOSP
             else -> RomType.ANDROID_TV
         }
 
@@ -149,6 +163,7 @@ class DeviceDetective @Inject constructor(
 
     companion object {
 
+        private const val ANDROID_TV_SETTINGS_PKG = "com.android.tv.settings"
         private val MIUI_VERSION_STARTS = setOf(
             "V10",
             // xiaomi/cactus/cactus:9/PPR1.180610.011/V11.0.8.0.PCBMIXM:user/release-keys
@@ -192,4 +207,9 @@ class DeviceDetective @Inject constructor(
         )
         private val TAG = logTag("DeviceDetective")
     }
+}
+
+internal fun Context.resolveAppDetailsSettingsPkg(): String? {
+    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+    return packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
 }

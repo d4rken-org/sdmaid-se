@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import io.kotest.matchers.shouldBe
 import io.mockk.MockKAnnotations
 import io.mockk.unmockkAll
+import io.mockk.verify
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -93,11 +94,87 @@ class DeviceDetectiveTest : BaseTest() {
         val context = mockDevice {
             manufacturer = "UGOOS"
             uiModeType = Configuration.UI_MODE_TYPE_TELEVISION
+            appDetailsSettingsPkg = "com.android.settings"
         }
         detective = DeviceDetective(context)
 
         // UGOOS is a TV box but runs a phone-style ROM, so it should be detected as AOSP
         detective.getROMType() shouldBe RomType.AOSP
+    }
+
+    @Test
+    fun `detect UGOOS TV box with Android TV settings as Android TV`() {
+        val context = mockDevice {
+            manufacturer = "UGOOS"
+            uiModeType = Configuration.UI_MODE_TYPE_TELEVISION
+            appDetailsSettingsPkg = "com.android.tv.settings"
+        }
+        detective = DeviceDetective(context)
+
+        detective.getROMType() shouldBe RomType.ANDROID_TV
+    }
+
+    @Test
+    fun `UGOOS TV box resolves app details settings once`() {
+        val context = mockDevice {
+            manufacturer = "UGOOS"
+            uiModeType = Configuration.UI_MODE_TYPE_TELEVISION
+            appDetailsSettingsPkg = "com.android.tv.settings"
+        }
+        detective = DeviceDetective(context)
+
+        detective.getROMType() shouldBe RomType.ANDROID_TV
+        detective.getROMType() shouldBe RomType.ANDROID_TV
+        verify(exactly = 1) { context.resolveAppDetailsSettingsPkg() }
+    }
+
+    @Test
+    fun `detect UGOOS TV box as AOSP if app details settings do not resolve`() {
+        val context = mockDevice {
+            manufacturer = "UGOOS"
+            uiModeType = Configuration.UI_MODE_TYPE_TELEVISION
+            appDetailsSettingsPkg = null
+        }
+        detective = DeviceDetective(context)
+
+        detective.getROMType() shouldBe RomType.AOSP
+    }
+
+    @Test
+    fun `detect UGOOS TV box as AOSP if app details settings resolve to the chooser`() {
+        val context = mockDevice {
+            manufacturer = "UGOOS"
+            uiModeType = Configuration.UI_MODE_TYPE_TELEVISION
+            appDetailsSettingsPkg = "android"
+        }
+        detective = DeviceDetective(context)
+
+        detective.getROMType() shouldBe RomType.AOSP
+    }
+
+    @Test
+    fun `non-TV UGOOS device does not check app details settings`() {
+        val context = mockDevice {
+            manufacturer = "UGOOS"
+            appDetailsSettingsPkg = "com.android.tv.settings"
+        }
+        detective = DeviceDetective(context)
+
+        detective.getROMType() shouldBe RomType.AOSP
+        verify(exactly = 0) { context.resolveAppDetailsSettingsPkg() }
+    }
+
+    @Test
+    fun `other TV boxes do not check app details settings`() {
+        val context = mockDevice {
+            manufacturer = "Generic"
+            hasLeanbackFeature = true
+            appDetailsSettingsPkg = "com.android.settings"
+        }
+        detective = DeviceDetective(context)
+
+        detective.getROMType() shouldBe RomType.ANDROID_TV
+        verify(exactly = 0) { context.resolveAppDetailsSettingsPkg() }
     }
 
     @Test
