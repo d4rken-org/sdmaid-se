@@ -8,6 +8,7 @@ import eu.darken.sdmse.common.BuildWrap
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
+import io.mockk.mockkStatic
 
 /**
  * Configuration builder for mocking device properties in tests
@@ -29,6 +30,9 @@ class DeviceConfigBuilder {
     var uiModeType: Int = Configuration.UI_MODE_TYPE_NORMAL
     var hasTelevisionFeature: Boolean = false
     var hasLeanbackFeature: Boolean = false
+
+    /** Package the app details settings activity resolves to. */
+    var appDetailsSettingsPkg: String? = null
 }
 
 /**
@@ -80,6 +84,9 @@ fun mockDevice(context: Context = mockk(relaxed = true), block: DeviceConfigBuil
     every { uiModeManager.currentModeType } returns config.uiModeType
     every { packageManager.hasSystemFeature(PackageManager.FEATURE_TELEVISION) } returns config.hasTelevisionFeature
     every { packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) } returns config.hasLeanbackFeature
+
+    mockkStatic(Context::resolveAppDetailsSettingsPkg)
+    every { context.resolveAppDetailsSettingsPkg() } returns config.appDetailsSettingsPkg
 
     return context
 }
