@@ -58,25 +58,28 @@ fun File.tryMkFile(): File {
     }
 }
 
-fun File.deleteRecursivelySafe(): Boolean {
+/**
+ * [onDeleteFailed] is called for each entry whose attempted delete() returned false, for diagnostics only.
+ */
+fun File.deleteRecursivelySafe(onDeleteFailed: ((File) -> Unit)? = null): Boolean {
     // readLink() is fail-open: returns null on any error, treating the path as "not a symlink".
     // Safe because: as root (the dangerous context), readlink never fails on permission;
     // as non-root, permission errors also block listFiles()/delete(), so recursion goes nowhere.
     val linkTarget = readLink()
     if (linkTarget != null) {
         log(TAG, WARN) { "deleteRecursivelySafe(): Symlink detected, deleting link only: $this -> $linkTarget" }
-        return delete()
+        return delete().also { if (!it) onDeleteFailed?.invoke(this) }
     }
     var success = true
     if (isDirectory) {
         val children = listFiles()
         if (children != null) {
             for (child in children) {
-                if (!child.deleteRecursivelySafe()) success = false
+                if (!child.deleteRecursivelySafe(onDeleteFailed)) success = false
             }
         }
     }
-    return if (success) delete() else false
+    return if (success) delete().also { if (!it) onDeleteFailed?.invoke(this) } else false
 }
 
 fun File.listFiles2(): List<File> {

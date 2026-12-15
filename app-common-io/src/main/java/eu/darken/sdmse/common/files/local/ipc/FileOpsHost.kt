@@ -1,5 +1,8 @@
 package eu.darken.sdmse.common.files.local.ipc
 
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import eu.darken.sdmse.common.coroutine.AppScope
 import eu.darken.sdmse.common.coroutine.DispatcherProvider
 import eu.darken.sdmse.common.debug.Bugs
@@ -35,6 +38,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.runBlocking
+import java.io.File
 import java.io.IOException
 import javax.inject.Inject
 
@@ -210,9 +214,23 @@ class FileOpsHost @Inject constructor(
         log(TAG, VERBOSE) { "delete($path,recursive=$recursive,dryRun=$dryRun)..." }
         val javaFile = path.asFile()
 
+        var failedDeletes = 0
+        var firstFailedDelete: String? = null
+        val onDeleteFailed: ((File) -> Unit)? = if (recursive && !dryRun) {
+            { file ->
+                try {
+                    failedDeletes++
+                    if (firstFailedDelete == null) firstFailedDelete = describeFailedDelete(file)
+                } catch (_: Throwable) {
+                }
+            }
+        } else {
+            null
+        }
+
         var success = when {
             dryRun -> javaFile.canWrite()
-            recursive -> javaFile.deleteRecursivelySafe()
+            recursive -> javaFile.deleteRecursivelySafe(onDeleteFailed)
             else -> javaFile.delete()
         }
 
@@ -222,11 +240,34 @@ class FileOpsHost @Inject constructor(
         }
 
         if (!success) log(TAG, WARN) { "Failed to delete: $path (canWrite=${javaFile.canWrite()})" }
+        if (!success && failedDeletes > 0) {
+            try {
+                log(TAG, WARN) {
+                    "Recursive delete of $path: $failedDeletes failed deletes, first: $firstFailedDelete, host: $hostIdentity"
+                }
+            } catch (_: Throwable) {
+            }
+        }
 
         success
     } catch (e: Exception) {
         log(TAG, ERROR) { "delete(path=$path,recursive=$recursive,dryRun=$dryRun) failed\n${e.asLog()}" }
         throw e.wrapToPropagate()
+    }
+
+    private fun describeFailedDelete(file: File): String {
+        val parent = file.parentFile ?: return "$file (${lstatOf(file)}), no parent"
+        val canWrite = runCatching { parent.canWrite() }.getOrElse { "unavailable: $it" }
+        val canExecute = runCatching { parent.canExecute() }.getOrElse { "unavailable: $it" }
+        return "$file (${lstatOf(file)}), parent (${lstatOf(parent)}, canWrite=$canWrite, canExecute=$canExecute)"
+    }
+
+    private fun lstatOf(file: File): String = try {
+        val st = Os.lstat(file.path)
+        "present mode=${Integer.toOctalString(st.st_mode)} uid=${st.st_uid} gid=${st.st_gid}"
+    } catch (e: Throwable) {
+        val missing = e is ErrnoException && runCatching { e.errno == OsConstants.ENOENT }.getOrDefault(false)
+        if (missing) "missing" else "unavailable: $e"
     }
 
     override fun createSymlink(linkPath: LocalPath, targetPath: LocalPath): Boolean = try {
@@ -263,5 +304,16 @@ class FileOpsHost @Inject constructor(
 
     companion object {
         val TAG = logTag("FileOps", "Service", "Host", Bugs.processTag)
+
+        private val hostIdentity: String by lazy {
+            val status = runCatching {
+                File("/proc/self/status").readLines()
+                    .filter { it.startsWith("Uid:") || it.startsWith("Gid:") || it.startsWith("Groups:") }
+                    .joinToString(" ") { it.replace(Regex("\\s+"), " ").trim() }
+            }.getOrElse { "status unavailable: $it" }
+            val context = runCatching { File("/proc/self/attr/current").readText().trim('\u0000', ' ', '\n') }
+                .getOrElse { "unavailable: $it" }
+            "$status selinux=$context"
+        }
     }
 }
