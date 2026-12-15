@@ -105,6 +105,8 @@ class EmptyDirectoryFilter @Inject constructor(
                 SegmentCriterium(segs("mnt", "shell"), mode = Mode.Contain()),
                 SegmentCriterium(segs("Android", "obb"), mode = Mode.Contain()),
                 SegmentCriterium(segs(".stfolder"), mode = Mode.Contain()),
+                // MediaProvider's trash (Android 17+), owned by MediaProvider and holds restorable items
+                SegmentCriterium(segs(".trash-storage"), mode = Mode.Contain()),
             ),
         )
         sieve = sieveFactory.create(config)

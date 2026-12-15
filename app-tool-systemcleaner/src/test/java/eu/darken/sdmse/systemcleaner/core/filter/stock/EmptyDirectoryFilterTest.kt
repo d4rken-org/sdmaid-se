@@ -92,6 +92,15 @@ class EmptyDirectoryFilterTest : SystemCleanerFilterTest() {
         confirm(create())
     }
 
+    @Test fun `MediaProvider trash and its subtree are not matched`() = runTest {
+        neg(SDCARD, ".trash-storage", Flag.Dir)
+        neg(SDCARD, ".trash-storage/DCIM", Flag.Dir)
+        neg(SDCARD, ".trash-storage/DCIM/Camera", Flag.Dir)
+        pos(SDCARD, "EmptyDir", Flag.Dir)
+
+        confirm(create())
+    }
+
     @Test fun `empty directories - basic`() = runTest {
         neg(SDCARD, "1", Flag.Dir)
         neg(SDCARD, "1/1", Flag.File)
