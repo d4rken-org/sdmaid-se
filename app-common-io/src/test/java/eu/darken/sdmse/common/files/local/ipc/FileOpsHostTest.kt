@@ -1,11 +1,14 @@
 package eu.darken.sdmse.common.files.local.ipc
 
 import eu.darken.sdmse.common.files.FileType
+import eu.darken.sdmse.common.files.core.local.deleteRecursivelySafe
 import eu.darken.sdmse.common.files.local.LocalPath
 import eu.darken.sdmse.common.funnel.IPCFunnel
 import eu.darken.sdmse.common.ipc.IpcClientModule
 import eu.darken.sdmse.common.pkgs.pkgops.LibcoreTool
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
@@ -20,6 +23,8 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assume.assumeFalse
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -30,6 +35,7 @@ import testhelpers.coroutine.TestDispatcherProvider
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
 
 /**
  * Covers the privileged-side [FileOpsHost] against a real temp directory.
@@ -341,5 +347,97 @@ class FileOpsHostTest : BaseTest() {
         val refined = with(object : IpcClientModule {}) { thrown.refineException() }
         refined.shouldBeInstanceOf<IOException>()
         refined.message shouldBe "Can't create file, path exists and is directory: ${path(dir)}"
+    }
+
+    private fun <T> withPermissions(target: File, perms: String, block: () -> T): T {
+        Files.setPosixFilePermissions(target.toPath(), PosixFilePermissions.fromString(perms))
+        try {
+            return block()
+        } finally {
+            if (target.exists()) Files.setPosixFilePermissions(target.toPath(), PosixFilePermissions.fromString("rwx------"))
+        }
+    }
+
+    @Test
+    fun `deleteRecursivelySafe reports the entry it could not delete inside a non-writable subdirectory`() {
+        val root = File(testDir, "locked-tree").apply { mkdirs() }
+        val sub = File(root, "sub").apply { mkdirs() }
+        val file = File(sub, "file.txt").apply { writeText("data") }
+        val failed = mutableListOf<File>()
+
+        withPermissions(sub, "r-x------") {
+            assumeFalse("Fixture does not deny write (running as root?)", sub.canWrite())
+
+            root.deleteRecursivelySafe { failed.add(it) } shouldBe false
+        }
+
+        failed shouldContainExactly listOf(file)
+        file.exists() shouldBe true
+    }
+
+    @Test
+    fun `deleteRecursivelySafe still deletes siblings of a failing child`() {
+        val root = File(testDir, "sibling-tree").apply { mkdirs() }
+        val sub = File(root, "sub").apply { mkdirs() }
+        val file = File(sub, "file.txt").apply { writeText("data") }
+        val sibling = File(root, "sibling.txt").apply { writeText("sibling") }
+        val failed = mutableListOf<File>()
+
+        withPermissions(sub, "r-x------") {
+            assumeFalse("Fixture does not deny write (running as root?)", sub.canWrite())
+
+            root.deleteRecursivelySafe { failed.add(it) } shouldBe false
+        }
+
+        sibling.exists() shouldBe false
+        failed shouldContainExactly listOf(file)
+    }
+
+    @Test
+    fun `deleteRecursivelySafe still attempts to delete a directory it cannot list`() {
+        val root = File(testDir, "unlistable-tree").apply { mkdirs() }
+        val unlistable = File(root, "unlistable").apply { mkdirs() }
+        val failed = mutableListOf<File>()
+
+        withPermissions(unlistable, "-wx------") {
+            assumeTrue("Fixture does not deny listing (running as root?)", unlistable.listFiles() == null)
+
+            root.deleteRecursivelySafe { failed.add(it) } shouldBe true
+        }
+
+        unlistable.exists() shouldBe false
+        root.exists() shouldBe false
+        failed.shouldBeEmpty()
+    }
+
+    @Test
+    fun `deleteRecursivelySafe reports nothing when everything is deleted`() {
+        val root = File(testDir, "clean-tree").apply { mkdirs() }
+        File(root, "sub/deeper").mkdirs()
+        File(root, "sub/deeper/leaf.txt").writeText("leaf")
+        val failed = mutableListOf<File>()
+
+        root.deleteRecursivelySafe { failed.add(it) } shouldBe true
+
+        root.exists() shouldBe false
+        failed.shouldBeEmpty()
+    }
+
+    @Test
+    fun `a failing recursive delete still returns false, dry run and non-recursive deletes are unchanged`() {
+        val root = File(testDir, "host-locked-tree").apply { mkdirs() }
+        val sub = File(root, "sub").apply { mkdirs() }
+        val file = File(sub, "file.txt").apply { writeText("data") }
+        val host = host()
+
+        withPermissions(sub, "r-x------") {
+            assumeFalse("Fixture does not deny write (running as root?)", sub.canWrite())
+
+            host.delete(path(root), recursive = true, dryRun = false) shouldBe false
+            host.delete(path(file), recursive = true, dryRun = true) shouldBe true
+            host.delete(path(file), recursive = false, dryRun = false) shouldBe false
+        }
+
+        file.exists() shouldBe true
     }
 }
