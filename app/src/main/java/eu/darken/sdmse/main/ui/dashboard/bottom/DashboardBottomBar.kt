@@ -568,11 +568,11 @@ private fun MainActionFab(
     onClick: () -> Unit,
 ) {
     val (containerColor, contentColor) = when (actionState) {
-        BottomBarState.Action.SCAN -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+        BottomBarState.Action.SCAN -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
         BottomBarState.Action.DELETE -> MaterialTheme.colorScheme.error to MaterialTheme.colorScheme.onError
         BottomBarState.Action.ONECLICK -> MaterialTheme.colorScheme.error to MaterialTheme.colorScheme.onError
-        BottomBarState.Action.WORKING -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
-        BottomBarState.Action.WORKING_CANCELABLE -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+        BottomBarState.Action.WORKING -> MaterialTheme.colorScheme.secondary to MaterialTheme.colorScheme.onSecondary
+        BottomBarState.Action.WORKING_CANCELABLE -> MaterialTheme.colorScheme.tertiary to MaterialTheme.colorScheme.onTertiary
     }
 
     val interactionSource = remember { MutableInteractionSource() }
