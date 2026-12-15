@@ -130,10 +130,111 @@ class WhatsAppBackupsFilterTest : BaseFilterTest() {
         confirm(create())
     }
 
+    @Test fun `delete WhatsApp backups of additional accounts`() = runTest {
+        addDefaultNegatives()
+        val lastModified = Instant.ofEpochMilli(System.currentTimeMillis() - 86400000L - 1000)
+
+        for (p in PKGS) {
+            for ((area, root) in accountRoots(p.first, p.second)) {
+                for (id in ACCOUNT_IDS) {
+                    val base = "$root/accounts/$id"
+                    neg(p.first, area, lastModified, "$root/accounts")
+                    neg(p.first, area, lastModified, base)
+                    neg(p.first, area, lastModified, "$base/Databases")
+                    neg(p.first, area, lastModified, "$base/Backups")
+                    neg(p.first, area, lastModified, "$base/Media")
+                    pos(p.first, area, lastModified, "$base/Databases/msgstore-2026-12-05.1.db.crypt14")
+                    pos(p.first, area, lastModified, "$base/Databases/msgstore-2021-11-12.1.db.crypt15")
+                    pos(p.first, area, lastModified, "$base/Databases/msgstore-increment-1-2026-10-13.1.db.crypt14")
+                    pos(p.first, area, lastModified, "$base/Backups/backup_settings-2026-12-05.1.json.crypt14")
+                    pos(p.first, area, lastModified, "$base/Backups/chatsettingsbackup-2026-12-05.1.db.crypt14")
+                    pos(p.first, area, lastModified, "$base/Backups/commerce_backup-2026-12-05.1.db.crypt14")
+                    pos(p.first, area, lastModified, "$base/Backups/stickers-2026-12-05.1.db.crypt14")
+                    pos(p.first, area, lastModified, "$base/Backups/wa-2026-12-05.1.db.crypt15")
+                    pos(p.first, area, lastModified, "$base/Backups/wallpapers-2026-12-05.1.backup.crypt15")
+                }
+            }
+        }
+        confirm(create())
+    }
+
+    @Test fun `ignore account layouts that are not WhatsApp's`() = runTest {
+        addDefaultNegatives()
+        val lastModified = Instant.ofEpochMilli(System.currentTimeMillis() - 86400000L - 1000)
+        val file = "Databases/msgstore-2026-12-05.1.db.crypt14"
+
+        for (p in PKGS) {
+            for ((area, root) in accountRoots(p.first, p.second)) {
+                neg(p.first, area, lastModified, "$root/accounts/abc/$file")
+                neg(p.first, area, lastModified, "$root/accounts/+1/$file")
+                neg(p.first, area, lastModified, "$root/accounts/1a/$file")
+                neg(p.first, area, lastModified, "$root/accounts/$file")
+                neg(p.first, area, lastModified, "$root/accounts/1001/x/$file")
+                neg(p.first, area, lastModified, "$root/accounts/1001/accounts/2/$file")
+                neg(p.first, area, lastModified, "$root/Accounts/1001/$file")
+                neg(p.first, area, lastModified, "$root/ACCOUNTS/1001/$file")
+            }
+            for (area in setOf(SDCARD, PUBLIC_MEDIA)) {
+                neg(p.first, area, lastModified, "${p.first}/accounts/1001/$file")
+                neg(p.first, area, lastModified, "${p.second.lowercase()}/accounts/1001/$file")
+                neg(p.first, area, lastModified, "${p.second.uppercase()}/accounts/1001/$file")
+                neg(p.first, area, lastModified, "${p.first}/${p.second.lowercase()}/accounts/1001/$file")
+                neg(p.first, area, lastModified, "Other/${p.second}/accounts/1001/$file")
+            }
+        }
+        confirm(create())
+    }
+
+    @Test fun `keep current backups and recent copies of additional accounts`() = runTest {
+        addDefaultNegatives()
+        val lastModified = Instant.ofEpochMilli(System.currentTimeMillis() - 86400000L - 1000)
+        val recentlyModified = Instant.ofEpochMilli(System.currentTimeMillis() - 3600000L)
+
+        for (p in PKGS) {
+            for ((area, root) in accountRoots(p.first, p.second)) {
+                val base = "$root/accounts/1001"
+                neg(p.first, area, lastModified, "$base/Databases/msgstore.db.crypt14")
+                neg(p.first, area, lastModified, "$base/Databases/msgstore-increment-1.db.crypt14")
+                neg(p.first, area, lastModified, "$base/Backups/wa.db.crypt14")
+                neg(p.first, area, lastModified, "$base/Databases/.nomedia")
+                neg(p.first, area, recentlyModified, "$base/Databases/msgstore-2026-12-05.1.db.crypt14")
+                neg(p.first, area, recentlyModified, "$base/Backups/wa-2026-12-05.1.db.crypt15")
+                neg(p.first, area, Instant.EPOCH, "$base/Databases/msgstore-2026-12-05.1.db.crypt14")
+            }
+        }
+        confirm(create())
+    }
+
+    @Test fun `ignore additional accounts of other apps and areas`() = runTest {
+        addDefaultNegatives()
+        val lastModified = Instant.ofEpochMilli(System.currentTimeMillis() - 86400000L - 1000)
+
+        for (p in PKGS) {
+            for ((area, root) in accountRoots(p.first, p.second)) {
+                neg(testPkg, area, lastModified, "$root/accounts/1001/Databases/msgstore-2026-12-05.1.db.crypt14")
+                neg(testPkg, area, lastModified, "$root/accounts/1001/Backups/wa-2026-12-05.1.db.crypt15")
+            }
+            for (area in setOf(PUBLIC_DATA, PRIVATE_DATA)) {
+                for (root in setOf(p.second, "${p.first}/${p.second}")) {
+                    neg(p.first, area, lastModified, "$root/accounts/1001/Databases/msgstore-2026-12-05.1.db.crypt14")
+                    neg(p.first, area, lastModified, "$root/accounts/1001/Backups/wa-2026-12-05.1.db.crypt15")
+                }
+            }
+        }
+        confirm(create())
+    }
+
+    private fun accountRoots(pkg: String, name: String) = listOf(
+        SDCARD to name,
+        PUBLIC_MEDIA to name,
+        PUBLIC_MEDIA to "$pkg/$name",
+    )
+
     companion object {
         private val PKGS = listOf(
             Pair.create("com.whatsapp", "WhatsApp"),
             Pair.create("com.whatsapp.w4b", "WhatsApp Business")
         )
+        private val ACCOUNT_IDS = listOf("1001", "2")
     }
 }

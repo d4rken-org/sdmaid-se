@@ -4,6 +4,7 @@ import androidx.core.util.Pair
 import eu.darken.sdmse.appcleaner.core.forensics.BaseFilterTest
 import eu.darken.sdmse.appcleaner.core.forensics.neg
 import eu.darken.sdmse.appcleaner.core.forensics.pos
+import eu.darken.sdmse.common.areas.DataArea.Type.PUBLIC_DATA
 import eu.darken.sdmse.common.areas.DataArea.Type.PUBLIC_MEDIA
 import eu.darken.sdmse.common.areas.DataArea.Type.SDCARD
 import kotlinx.coroutines.test.runTest
@@ -109,10 +110,63 @@ class WhatsAppSentFilterTest : BaseFilterTest() {
     }
     // @formatter:on
 
+    @Test fun `test whatsapp sent filter for additional accounts`() = runTest {
+        addDefaultNegatives()
+        for (p in PKGS) {
+            for ((area, root) in accountRoots(p.first, p.second)) {
+                for (id in ACCOUNT_IDS) {
+                    val media = "$root/accounts/$id/Media"
+                    neg(p.first, area, "$root/accounts/$id")
+                    neg(p.first, area, media)
+                    neg(p.first, area, "$media/${p.second} Calls/testfile")
+                    for (kind in setOf("Images", "Audio", "Video", "Documents", "Animated Gifs")) {
+                        neg(p.first, area, "$media/${p.second} $kind")
+                        neg(p.first, area, "$media/${p.second} $kind/testfile")
+                        neg(p.first, area, "$media/${p.second} $kind/Private/testfile")
+                        neg(p.first, area, "$media/${p.second} $kind/Sent")
+                        neg(p.first, area, "$media/${p.second} $kind/Sent/.nomedia")
+                        pos(p.first, area, "$media/${p.second} $kind/Sent/testfile")
+                    }
+                    neg(p.first, area, "$media/${p.second} Voice Notes/201402/testfile")
+                }
+            }
+        }
+        confirm(create())
+    }
+
+    @Test fun `ignore sent media of malformed or foreign account layouts`() = runTest {
+        addDefaultNegatives()
+        for (p in PKGS) {
+            val file = "Media/${p.second} Images/Sent/testfile"
+            for ((area, root) in accountRoots(p.first, p.second)) {
+                neg(p.first, area, "$root/accounts/abc/$file")
+                neg(p.first, area, "$root/accounts/+1/$file")
+                neg(p.first, area, "$root/accounts/1a/$file")
+                neg(p.first, area, "$root/accounts/$file")
+                neg(p.first, area, "$root/accounts/1001/x/$file")
+                neg(p.first, area, "$root/accounts/1001/accounts/2/$file")
+                neg(p.first, area, "$root/Accounts/1001/$file")
+                neg(testPkg, area, "$root/accounts/1001/$file")
+            }
+            neg(p.first, PUBLIC_MEDIA, "${p.first}/accounts/1001/$file")
+            neg(p.first, SDCARD, "${p.second.lowercase()}/accounts/1001/$file")
+            neg(p.first, PUBLIC_MEDIA, "${p.first}/${p.second.lowercase()}/accounts/1001/$file")
+            neg(p.first, PUBLIC_DATA, "${p.first}/${p.second}/accounts/1001/$file")
+            neg(p.first, SDCARD, "Other/${p.second}/accounts/1001/$file")
+        }
+        confirm(create())
+    }
+
+    private fun accountRoots(pkg: String, name: String) = listOf(
+        SDCARD to name,
+        PUBLIC_MEDIA to "$pkg/$name",
+    )
+
     companion object {
         private val PKGS = listOf(
             Pair.create("com.whatsapp", "WhatsApp"),
             Pair.create("com.whatsapp.w4b", "WhatsApp Business")
         )
+        private val ACCOUNT_IDS = listOf("1001", "2")
     }
 }

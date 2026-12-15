@@ -46,7 +46,8 @@ class WhatsAppBackupsFilter @Inject constructor(
 
         if (!VALID_LOCS.contains(areaType)) return null
         if (!VALID_PKGS.contains(pkgId)) return null
-        if (VALID_PREFIXES.none { pfpSegs.startsWith(it) }) return null
+        val segs = pfpSegs.withoutWhatsAppAccount()
+        if (VALID_PREFIXES.none { segs.startsWith(it) }) return null
         if (FILE_REGEXES.none { it.matches(pfpSegs.last()) }) return null
 
         return if (target.modifiedAt == Instant.EPOCH) {

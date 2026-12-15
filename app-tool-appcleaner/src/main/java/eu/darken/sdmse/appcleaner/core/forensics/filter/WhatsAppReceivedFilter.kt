@@ -93,7 +93,9 @@ class WhatsAppReceivedFilter @Inject constructor(
         target: APathLookup<APath>,
         areaType: DataArea.Type,
         pfpSegs: Segments
-    ): ExpendablesFilter.Match? = if (pfpSegs.isNotEmpty() && sieve.matches(pkgId, target, areaType, pfpSegs)) {
+    ): ExpendablesFilter.Match? = if (
+        pfpSegs.isNotEmpty() && sieve.matches(pkgId, target, areaType, pfpSegs.withoutWhatsAppAccount())
+    ) {
         target.toDeletionMatch()
     } else {
         null
