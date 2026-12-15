@@ -11,7 +11,6 @@ import eu.darken.porter.sdk.UserServiceArgs
 import eu.darken.sdmse.common.BuildConfigWrap
 import eu.darken.sdmse.common.adb.AdbException
 import eu.darken.sdmse.common.adb.service.AdbHostOptions
-import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.ipc.getInterface
 import javax.inject.Inject
 import kotlin.reflect.KClass
@@ -43,7 +42,7 @@ internal class DefaultAdbHostLauncherSeam @Inject constructor() : AdbHostLaunche
         options: AdbHostOptions,
     ): UserServiceArgs = UserServiceArgs(
         componentName = ComponentName(BuildConfigWrap.APPLICATION_ID, hostClass.qualifiedName!!),
-        processNameSuffix = logTag("ADB"),
+        processNameSuffix = PROCESS_NAME_SUFFIX,
         version = BuildConfigWrap.VERSION_CODE.toInt(),
         debuggable = options.isDebug,
         daemon = false,
@@ -66,6 +65,10 @@ internal class DefaultAdbHostLauncherSeam @Inject constructor() : AdbHostLaunche
         val userConnection = baseConnection.userConnection.getInterface(serviceClass) as Service
 
         return userConnection to (baseConnection as Host)
+    }
+
+    companion object {
+        internal const val PROCESS_NAME_SUFFIX = "adb"
     }
 }
 
