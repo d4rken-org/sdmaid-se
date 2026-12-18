@@ -10,7 +10,6 @@ import androidx.compose.material.icons.twotone.Build
 import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -114,16 +113,15 @@ fun SettingsBadgedSwitchItem(
                     .wrapContentSize(),
                 contentAlignment = Alignment.Center,
             ) {
-                Switch(
+                CompactSwitch(
                     checked = checked,
-                    onCheckedChange = null,
                     enabled = false,
                 )
                 Icon(
                     imageVector = gate.badgeIcon,
                     contentDescription = badgeDescription,
                     tint = badgeTint,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(16.dp),
                 )
             }
         },

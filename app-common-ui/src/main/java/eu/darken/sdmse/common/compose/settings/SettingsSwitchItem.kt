@@ -1,9 +1,9 @@
 package eu.darken.sdmse.common.compose.settings
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Settings
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
@@ -31,7 +31,10 @@ fun SettingsSwitchItem(
         icon = icon,
         iconPainter = iconPainter,
         title = title,
+        // A locked row opens the upgrade screen and never toggles, so it is a plain clickable row
+        // rather than a switch. onCheckedChange MUST stay unreachable for it.
         onClick = if (requiresUpgrade) onUpgrade else { { onCheckedChange(!checked) } },
+        checked = if (requiresUpgrade) null else checked,
         modifier = modifier,
         focusKey = focusKey,
         subtitle = subtitle,
@@ -39,12 +42,8 @@ fun SettingsSwitchItem(
         requiresUpgrade = requiresUpgrade,
         content = content,
         trailingContent = {
-            Switch(
+            CompactSwitch(
                 checked = checked,
-                // MUST stay null when requiresUpgrade=true — non-Pro taps must never reach
-                // onCheckedChange. Paired with enabled=false so the Switch doesn't consume
-                // pointer input before it reaches the row's combinedClickable.
-                onCheckedChange = if (requiresUpgrade) null else onCheckedChange,
                 enabled = enabled && !requiresUpgrade,
                 modifier = Modifier.padding(start = 16.dp),
             )
@@ -56,13 +55,23 @@ fun SettingsSwitchItem(
 @Composable
 private fun SettingsSwitchItemPreview() {
     PreviewWrapper {
-        SettingsSwitchItem(
-            icon = Icons.TwoTone.Settings,
-            title = "Settings",
-            subtitle = "General settings",
-            checked = true,
-            onCheckedChange = {},
-        )
+        Column {
+            SettingsSwitchItem(
+                icon = Icons.TwoTone.Settings,
+                title = "Settings",
+                subtitle = "General settings",
+                checked = true,
+                onCheckedChange = {},
+            )
+            SettingsSwitchItem(
+                icon = Icons.TwoTone.Settings,
+                title = "Disabled setting",
+                subtitle = "Can't be changed right now",
+                checked = false,
+                onCheckedChange = {},
+                enabled = false,
+            )
+        }
     }
 }
 

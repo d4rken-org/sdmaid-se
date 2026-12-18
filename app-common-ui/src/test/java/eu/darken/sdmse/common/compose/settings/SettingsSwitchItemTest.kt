@@ -1,0 +1,170 @@
+package eu.darken.sdmse.common.compose.settings
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.twotone.Notifications
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
+import eu.darken.sdmse.common.compose.preview.PreviewWrapper
+import io.kotest.assertions.withClue
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.shouldBe
+import org.junit.Test
+import testhelpers.compose.BaseComposeRobolectricTest
+import kotlin.math.abs
+
+class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
+
+    private val changes = mutableListOf<Boolean>()
+
+    private fun setContent(
+        checked: Boolean,
+        enabled: Boolean = true,
+        requiresUpgrade: Boolean = false,
+        onUpgrade: () -> Unit = {},
+    ) {
+        composeRule.setContent {
+            PreviewWrapper {
+                SettingsSwitchItem(
+                    modifier = Modifier.testTag(TAG),
+                    icon = Icons.TwoTone.Notifications,
+                    title = TITLE,
+                    subtitle = SUBTITLE,
+                    checked = checked,
+                    onCheckedChange = { changes += it },
+                    enabled = enabled,
+                    requiresUpgrade = requiresUpgrade,
+                    onUpgrade = onUpgrade,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `tapping an off row turns it on once`() {
+        setContent(checked = false)
+
+        composeRule.onNode(isToggleable()).assertIsOff().performClick()
+
+        composeRule.runOnIdle { changes shouldBe listOf(true) }
+    }
+
+    @Test
+    fun `tapping an on row turns it off once`() {
+        setContent(checked = true)
+
+        composeRule.onNode(isToggleable()).assertIsOn().performClick()
+
+        composeRule.runOnIdle { changes shouldBe listOf(false) }
+    }
+
+    @Test
+    fun `the whole row is the single switch`() {
+        setContent(checked = true)
+
+        composeRule.onAllNodes(isToggleable()).assertCountEquals(1)
+        composeRule.onNode(isToggleable() and switchRole and hasText(TITLE) and hasText(SUBTITLE)).assertExists()
+    }
+
+    @Test
+    fun `a switch row is a single D-pad focus stop`() {
+        setContent(checked = true)
+
+        composeRule.onAllNodes(isFocusable).assertCountEquals(1)
+    }
+
+    @Test
+    fun `a disabled row ignores taps`() {
+        setContent(checked = false, enabled = false)
+
+        composeRule.onNode(isToggleable())
+            .assertIsNotEnabled()
+            .performTouchInput { click() }
+
+        composeRule.runOnIdle { changes.shouldBeEmpty() }
+    }
+
+    @Test
+    fun `a locked row is a plain button that opens the upgrade screen`() {
+        var upgrades = 0
+        setContent(checked = false, requiresUpgrade = true, onUpgrade = { upgrades++ })
+
+        composeRule.onAllNodes(isToggleable()).assertCountEquals(0)
+        composeRule.onAllNodes(isFocusable).assertCountEquals(1)
+
+        composeRule.onNodeWithTag(TAG).performClick()
+
+        composeRule.runOnIdle {
+            upgrades shouldBe 1
+            changes.shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun `the subtitle uses the full row width`() {
+        setContent(checked = true)
+
+        val rowBounds = composeRule.onNodeWithTag(TAG).getUnclippedBoundsInRoot()
+        val subtitleBounds = composeRule
+            .onNode(hasText(SUBTITLE) and hasAnyAncestor(hasTestTag(TAG)), useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+
+        withClue("subtitle left ${subtitleBounds.left} must start at the row padding") {
+            (abs((subtitleBounds.left - rowBounds.left - 16.dp).value) < 1f) shouldBe true
+        }
+    }
+
+    @Test
+    fun `a badged gated row taps through to the badge action and never toggles`() {
+        var badgeClicks = 0
+        composeRule.setContent {
+            PreviewWrapper {
+                Column {
+                    SettingsBadgedSwitchItem(
+                        modifier = Modifier.testTag(TAG),
+                        title = TITLE,
+                        subtitle = SUBTITLE,
+                        checked = false,
+                        onCheckedChange = { changes += it },
+                        onBadgeClick = { badgeClicks++ },
+                        gate = SettingGate.SetupRequired,
+                    )
+                }
+            }
+        }
+
+        composeRule.onAllNodes(isToggleable()).assertCountEquals(0)
+        composeRule.onAllNodes(isFocusable).assertCountEquals(1)
+        composeRule.onNodeWithTag(TAG).performClick()
+
+        composeRule.runOnIdle {
+            badgeClicks shouldBe 1
+            changes.shouldBeEmpty()
+        }
+    }
+
+    companion object {
+        private const val TAG = "row"
+        private const val TITLE = "Extra notification"
+        private const val SUBTITLE = "Shows a second notification"
+        private val switchRole = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
+        private val isFocusable = SemanticsMatcher.keyIsDefined(SemanticsProperties.Focused)
+    }
+}

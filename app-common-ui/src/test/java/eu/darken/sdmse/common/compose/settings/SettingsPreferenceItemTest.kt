@@ -2,6 +2,8 @@ package eu.darken.sdmse.common.compose.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -22,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
@@ -35,19 +38,18 @@ import testhelpers.compose.BaseComposeRobolectricTest
 import kotlin.math.abs
 
 /**
- * Guards the settings row layout: the value must render as its own line below the title instead of
- * competing with the title/subtitle column for horizontal space. A long localized value (e.g. the
- * Polish "Automatyczne (domyślnie)") used to take the width it needed and squeeze the text column
- * down to a few characters per line.
+ * Guards the settings row layout: the subtitle spans the full row width and the value sits on its
+ * own end-aligned line below it, so a long localized value (e.g. the Polish
+ * "Automatyczne (domyślnie)") never competes with the title for horizontal space.
  *
- * [SettingsBaseItem] applies `combinedClickable` to its outer column, which merges descendant
+ * [SettingsBaseItem] applies a click modifier to its outer column, which merges descendant
  * semantics — a plain text lookup resolves to the whole row, not the individual `Text`. Every
  * layout assertion here therefore runs against the unmerged tree.
  */
 class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
 
     @Test
-    fun `value renders below the title, not beside it`() {
+    fun `value renders below the subtitle at the end of the row`() {
         composeRule.setContent {
             PreviewWrapper {
                 Container {
@@ -62,11 +64,39 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
             }
         }
 
-        val titleBounds = title(TAG_VALUE).getUnclippedBoundsInRoot()
+        val subtitleBounds = subtitle(TAG_VALUE).getUnclippedBoundsInRoot()
         val valueBounds = value(TAG_VALUE).getUnclippedBoundsInRoot()
+        val rowBounds = composeRule.onNodeWithTag(TAG_VALUE).getUnclippedBoundsInRoot()
 
-        withClue("value top ${valueBounds.top} must sit below title bottom ${titleBounds.bottom}") {
-            (valueBounds.top >= titleBounds.bottom) shouldBe true
+        withClue("value top ${valueBounds.top} must sit below subtitle bottom ${subtitleBounds.bottom}") {
+            (valueBounds.top >= subtitleBounds.bottom) shouldBe true
+        }
+        withClue("value right ${valueBounds.right} must end before the arrow at the row end ${rowBounds.right}") {
+            (valueBounds.right - (rowBounds.right - ROW_PADDING - ARROW_SIZE)).isAbout(0.dp) shouldBe true
+        }
+    }
+
+    @Test
+    fun `subtitle starts at the row edge, not beside the icon`() {
+        composeRule.setContent {
+            PreviewWrapper {
+                Container {
+                    SettingsPreferenceItem(
+                        modifier = Modifier.testTag(TAG_VALUE),
+                        icon = Icons.TwoTone.Settings,
+                        title = TITLE,
+                        subtitle = SUBTITLE,
+                        onClick = {},
+                    )
+                }
+            }
+        }
+
+        val subtitleBounds = subtitle(TAG_VALUE).getUnclippedBoundsInRoot()
+        val rowBounds = composeRule.onNodeWithTag(TAG_VALUE).getUnclippedBoundsInRoot()
+
+        withClue("subtitle left ${subtitleBounds.left} must start at the row padding (${rowBounds.left + ROW_PADDING})") {
+            (subtitleBounds.left - (rowBounds.left + ROW_PADDING)).isAbout(0.dp) shouldBe true
         }
     }
 
@@ -130,19 +160,42 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
             }
         }
 
-        val layout = value(TAG_VALUE).textLayoutResult()
+        value(TAG_VALUE).textLayoutResult().assertNotTruncated(VALUE)
+    }
 
-        withClue("value must not be line-limited") {
-            layout.layoutInput.maxLines shouldBe Int.MAX_VALUE
+    @Test
+    fun `long titles are never truncated, also next to the upgrade badge`() {
+        composeRule.setContent {
+            PreviewWrapper {
+                CompositionLocalProvider(LocalUpgradeBadgeLabel provides BADGE_LABEL) {
+                    Container {
+                        SettingsPreferenceItem(
+                            modifier = Modifier.testTag(TAG_PLAIN),
+                            title = LONG_TITLE,
+                            onClick = {},
+                        )
+                        SettingsPreferenceItem(
+                            modifier = Modifier.testTag(TAG_VALUE),
+                            title = LONG_TITLE,
+                            requiresUpgrade = true,
+                            onClick = {},
+                        )
+                    }
+                }
+            }
         }
-        layout.didOverflowHeight shouldBe false
-        withClue("last visible line must end at the full string length") {
-            layout.getLineEnd(layout.lineCount - 1, visibleEnd = true) shouldBe VALUE.length
+
+        listOf(TAG_PLAIN, TAG_VALUE).forEach { tag ->
+            withClue("row $tag") {
+                composeRule.onNode(hasText(LONG_TITLE) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)
+                    .textLayoutResult()
+                    .assertNotTruncated(LONG_TITLE)
+            }
         }
     }
 
     @Test
-    fun `merged semantics order is title, value, subtitle`() {
+    fun `merged semantics order is title, subtitle, value`() {
         composeRule.setContent {
             PreviewWrapper {
                 Container {
@@ -157,11 +210,11 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
             }
         }
 
-        mergedTexts(TAG_VALUE) shouldBe listOf(TITLE, VALUE, SUBTITLE)
+        mergedTexts(TAG_VALUE) shouldBe listOf(TITLE, SUBTITLE, VALUE)
     }
 
     @Test
-    fun `upgrade badge coexists with the value`() {
+    fun `upgrade badge stays on the title line and the locked value has no arrow`() {
         var clicks = 0
         var upgrades = 0
         composeRule.setContent {
@@ -187,15 +240,16 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
             .onNodeWithText(BADGE_LABEL, useUnmergedTree = true)
             .getUnclippedBoundsInRoot()
         val valueBounds = value(TAG_VALUE).getUnclippedBoundsInRoot()
+        val rowBounds = composeRule.onNodeWithTag(TAG_VALUE).getUnclippedBoundsInRoot()
 
         withClue("badge ($badgeBounds) must stay on the title line ($titleBounds)") {
             (badgeBounds.top < titleBounds.bottom && titleBounds.top < badgeBounds.bottom) shouldBe true
         }
-        withClue("value top ${valueBounds.top} must sit below title and badge") {
-            (valueBounds.top >= titleBounds.bottom && valueBounds.top >= badgeBounds.bottom) shouldBe true
+        withClue("without the arrow the value right ${valueBounds.right} must reach the row padding") {
+            (valueBounds.right - (rowBounds.right - ROW_PADDING)).isAbout(0.dp) shouldBe true
         }
 
-        mergedTexts(TAG_VALUE) shouldBe listOf(TITLE, BADGE_LABEL, VALUE, SUBTITLE)
+        mergedTexts(TAG_VALUE) shouldBe listOf(TITLE, BADGE_LABEL, SUBTITLE, VALUE)
 
         composeRule.onNodeWithTag(TAG_VALUE).performClick()
         composeRule.runOnIdle {
@@ -205,13 +259,15 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `disabled value is dimmed tertiary labelLarge`() {
-        var expectedColor = Color.Unspecified
+    fun `value is medium primary, dimmed when disabled`() {
+        var primary = Color.Unspecified
+        var onSurface = Color.Unspecified
         var expectedStyle = TextStyle.Default
         composeRule.setContent {
             PreviewWrapper {
-                expectedColor = MaterialTheme.colorScheme.tertiary
-                expectedStyle = MaterialTheme.typography.labelLarge
+                primary = MaterialTheme.colorScheme.primary
+                onSurface = MaterialTheme.colorScheme.onSurface
+                expectedStyle = MaterialTheme.typography.bodyMedium
                 Container {
                     SettingsPreferenceItem(
                         modifier = Modifier.testTag(TAG_VALUE),
@@ -234,17 +290,16 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
 
         val enabledStyle = value(TAG_VALUE).textLayoutResult().layoutInput.style
         enabledStyle.fontSize shouldBe expectedStyle.fontSize
-        enabledStyle.fontWeight shouldBe expectedStyle.fontWeight
-        enabledStyle.color shouldBe expectedColor.copy(alpha = 1f)
+        enabledStyle.fontWeight shouldBe FontWeight.Medium
+        enabledStyle.color shouldBe primary
 
         val disabledStyle = value(TAG_DISABLED).textLayoutResult().layoutInput.style
         disabledStyle.fontSize shouldBe expectedStyle.fontSize
-        disabledStyle.fontWeight shouldBe expectedStyle.fontWeight
-        disabledStyle.color shouldBe expectedColor.copy(alpha = 0.5f)
+        disabledStyle.color shouldBe onSurface.copy(alpha = 0.35f)
     }
 
     @Test
-    fun `large font scale keeps the value below the title`() {
+    fun `large font scale keeps the value below the subtitle`() {
         composeRule.setContent {
             PreviewWrapper {
                 val density = LocalDensity.current.density
@@ -262,16 +317,17 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
             }
         }
 
-        val titleBounds = title(TAG_VALUE).getUnclippedBoundsInRoot()
+        val subtitleBounds = subtitle(TAG_VALUE).getUnclippedBoundsInRoot()
         val valueBounds = value(TAG_VALUE).getUnclippedBoundsInRoot()
 
-        withClue("value top ${valueBounds.top} must sit below title bottom ${titleBounds.bottom}") {
-            (valueBounds.top >= titleBounds.bottom) shouldBe true
+        withClue("value top ${valueBounds.top} must sit below subtitle bottom ${subtitleBounds.bottom}") {
+            (valueBounds.top >= subtitleBounds.bottom) shouldBe true
         }
+        value(TAG_VALUE).textLayoutResult().assertNotTruncated(VALUE)
     }
 
     @Test
-    fun `RTL keeps the value below the title and start-aligned`() {
+    fun `RTL puts the value at the row end, which is the left edge`() {
         composeRule.setContent {
             PreviewWrapper {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -288,14 +344,15 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
             }
         }
 
-        val titleBounds = title(TAG_VALUE).getUnclippedBoundsInRoot()
+        val subtitleBounds = subtitle(TAG_VALUE).getUnclippedBoundsInRoot()
         val valueBounds = value(TAG_VALUE).getUnclippedBoundsInRoot()
+        val rowBounds = composeRule.onNodeWithTag(TAG_VALUE).getUnclippedBoundsInRoot()
 
-        withClue("value top ${valueBounds.top} must sit below title bottom ${titleBounds.bottom}") {
-            (valueBounds.top >= titleBounds.bottom) shouldBe true
+        withClue("value top ${valueBounds.top} must sit below subtitle bottom ${subtitleBounds.bottom}") {
+            (valueBounds.top >= subtitleBounds.bottom) shouldBe true
         }
-        withClue("value right ${valueBounds.right} must align with title right ${titleBounds.right}") {
-            (abs((valueBounds.right - titleBounds.right).value) < 1f) shouldBe true
+        withClue("value left ${valueBounds.left} must start after the arrow at the row's left end") {
+            (valueBounds.left - (rowBounds.left + ROW_PADDING + ARROW_SIZE)).isAbout(0.dp) shouldBe true
         }
     }
 
@@ -304,20 +361,29 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
         Column(modifier = Modifier.requiredWidth(CONTAINER_WIDTH)) { content() }
     }
 
-    private fun title(rowTag: String): SemanticsNodeInteraction = composeRule.onNode(
-        hasText(TITLE) and hasAnyAncestor(hasTestTag(rowTag)),
+    private fun textIn(rowTag: String, text: String): SemanticsNodeInteraction = composeRule.onNode(
+        hasText(text) and hasAnyAncestor(hasTestTag(rowTag)),
         useUnmergedTree = true,
     )
 
-    private fun value(rowTag: String): SemanticsNodeInteraction = composeRule.onNode(
-        hasText(VALUE) and hasAnyAncestor(hasTestTag(rowTag)),
-        useUnmergedTree = true,
-    )
+    private fun title(rowTag: String) = textIn(rowTag, TITLE)
+    private fun subtitle(rowTag: String) = textIn(rowTag, SUBTITLE)
+    private fun value(rowTag: String) = textIn(rowTag, VALUE)
 
     private fun SemanticsNodeInteraction.textLayoutResult(): TextLayoutResult {
         val results = mutableListOf<TextLayoutResult>()
         fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
         return results.first()
+    }
+
+    private fun TextLayoutResult.assertNotTruncated(text: String) {
+        withClue("must not be line-limited") {
+            layoutInput.maxLines shouldBe Int.MAX_VALUE
+        }
+        didOverflowHeight shouldBe false
+        withClue("last visible line must end at the full string length") {
+            getLineEnd(lineCount - 1, visibleEnd = true) shouldBe text.length
+        }
     }
 
     private fun mergedTexts(rowTag: String): List<String> = composeRule
@@ -328,12 +394,18 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
 
     private val DpRect.widthDp: Dp get() = right - left
 
+    private fun Dp.isAbout(other: Dp) = abs((this - other).value) < 1f
+
     companion object {
         private val CONTAINER_WIDTH = 360.dp
+        private val ROW_PADDING = 16.dp
+        private val ARROW_SIZE = 20.dp
         private const val TAG_PLAIN = "row-plain"
         private const val TAG_VALUE = "row-value"
         private const val TAG_DISABLED = "row-disabled"
         private const val TITLE = "Wykrywanie systemu operacyjnego"
+        private const val LONG_TITLE = "Datenschutzeinstellungsverwaltungsoberfläche für " +
+            "Hintergrundbenachrichtigungsberechtigungen und Speicherplatzoptimierung"
         private const val VALUE = "Automatyczne (domyślnie)"
         private const val SUBTITLE = "Automatyzacja oparta na usłudze ułatwień dostępu może się nie " +
             "powieść, jeśli SD Maid nie wykryje poprawnie systemu operacyjnego."
