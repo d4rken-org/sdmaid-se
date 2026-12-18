@@ -136,7 +136,7 @@ class MainActivity : ComponentActivity() {
 
                 CompositionLocalProvider(
                     LocalNavigationController provides navCtrl,
-                    LocalUpgradeBadgeLabel provides stringResource(R.string.app_name_upgrade_postfix),
+                    LocalUpgradeBadgeLabel provides stringResource(R.string.upgrade_badge_label),
                 ) {
                     ErrorEventHandler(vm)
                     NavigationEventHandler(vm)
