@@ -20,6 +20,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -28,6 +30,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 
@@ -40,8 +43,8 @@ val LocalUpgradeBadgeLabel = staticCompositionLocalOf { "PRO" }
 
 /**
  * Pro/upgrade indicator next to a settings row title: a tonal chip with star and label, or only the
- * star from [ICON_ONLY_FONT_SCALE] on, so large text keeps room for the title. Both forms expose the
- * label as text, so TalkBack reads the same. Pure presentation, taps are handled by the hosting row.
+ * star from [ICON_ONLY_FONT_SCALE] on, so large text keeps room for the title. TalkBack reads
+ * "Requires upgrade, PRO" in both forms. Pure presentation, taps are handled by the hosting row.
  */
 @Composable
 fun UpgradeBadge(
@@ -49,13 +52,16 @@ fun UpgradeBadge(
     label: String = LocalUpgradeBadgeLabel.current,
 ) {
     val density = LocalDensity.current
+    val requiresUpgrade = stringResource(CommonR.string.general_requires_upgrade_label)
     if (density.fontScale >= ICON_ONLY_FONT_SCALE) {
         Icon(
             imageVector = Icons.TwoTone.Stars,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = modifier
-                .semantics { text = AnnotatedString(label) }
+                .semantics {
+                    this[SemanticsProperties.Text] = listOf(AnnotatedString(requiresUpgrade), AnnotatedString(label))
+                }
                 .size(density.spToDp(18.sp)),
         )
         return
@@ -63,6 +69,8 @@ fun UpgradeBadge(
 
     Row(
         modifier = modifier
+            // The label Text below adds "PRO" after this.
+            .semantics { text = AnnotatedString(requiresUpgrade) }
             .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
             .padding(
                 start = density.spToDp(3.sp),

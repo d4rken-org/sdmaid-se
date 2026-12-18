@@ -3,11 +3,13 @@ package eu.darken.sdmse.common.compose.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Notifications
+import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
@@ -108,6 +110,7 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
 
         composeRule.onAllNodes(isToggleable()).assertCountEquals(0)
         composeRule.onAllNodes(isFocusable).assertCountEquals(1)
+        composeRule.onNodeWithTag(TAG).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
 
         composeRule.onNodeWithTag(TAG).performClick()
 
@@ -129,6 +132,27 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
         withClue("subtitle left ${subtitleBounds.left} must start at the row padding") {
             (abs((subtitleBounds.left - rowBounds.left - 16.dp).value) < 1f) shouldBe true
         }
+    }
+
+    @Test
+    fun `a tap on the panel below the row does not toggle it`() {
+        composeRule.setContent {
+            PreviewWrapper {
+                SettingsSwitchItem(
+                    title = TITLE,
+                    subtitle = SUBTITLE,
+                    checked = true,
+                    onCheckedChange = { changes += it },
+                    content = { Text(PANEL, Modifier.testTag("panel")) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("panel").performClick()
+        composeRule.runOnIdle { changes.shouldBeEmpty() }
+
+        composeRule.onNode(isToggleable()).performClick()
+        composeRule.runOnIdle { changes shouldBe listOf(false) }
     }
 
     @Test
@@ -164,6 +188,7 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
         private const val TAG = "row"
         private const val TITLE = "Extra notification"
         private const val SUBTITLE = "Shows a second notification"
+        private const val PANEL = "Caveat"
         private val switchRole = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
         private val isFocusable = SemanticsMatcher.keyIsDefined(SemanticsProperties.Focused)
     }

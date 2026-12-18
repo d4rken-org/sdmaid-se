@@ -22,7 +22,7 @@ fun SettingsPreferenceItem(
     value: String? = null,
     enabled: Boolean = true,
     requiresUpgrade: Boolean = false,
-    showValueArrow: Boolean = !requiresUpgrade,
+    showValueArrow: Boolean = true,
     onUpgrade: () -> Unit = {},
     onLongClick: (() -> Unit)? = null,
     focusKey: String? = null,

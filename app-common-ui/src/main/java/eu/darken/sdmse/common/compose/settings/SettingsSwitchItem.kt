@@ -31,8 +31,8 @@ fun SettingsSwitchItem(
         icon = icon,
         iconPainter = iconPainter,
         title = title,
-        // A locked row opens the upgrade screen and never toggles, so it is a plain clickable row
-        // rather than a switch. onCheckedChange MUST stay unreachable for it.
+        // A locked row opens the upgrade screen and never toggles, so it is a plain button row
+        // rather than a switch, with the switch drawn off. onCheckedChange MUST stay unreachable for it.
         onClick = if (requiresUpgrade) onUpgrade else { { onCheckedChange(!checked) } },
         checked = if (requiresUpgrade) null else checked,
         modifier = modifier,
@@ -43,7 +43,7 @@ fun SettingsSwitchItem(
         content = content,
         trailingContent = {
             CompactSwitch(
-                checked = checked,
+                checked = checked && !requiresUpgrade,
                 enabled = enabled && !requiresUpgrade,
                 modifier = Modifier.padding(start = 16.dp),
             )

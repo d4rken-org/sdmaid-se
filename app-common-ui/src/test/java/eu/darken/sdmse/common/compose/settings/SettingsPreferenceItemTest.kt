@@ -12,9 +12,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -249,7 +252,8 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
             (valueBounds.right - (rowBounds.right - ROW_PADDING)).isAbout(0.dp) shouldBe true
         }
 
-        mergedTexts(TAG_VALUE) shouldBe listOf(TITLE, BADGE_LABEL, SUBTITLE, VALUE)
+        mergedTexts(TAG_VALUE) shouldBe listOf(TITLE, REQUIRES_UPGRADE, BADGE_LABEL, SUBTITLE, VALUE)
+        composeRule.onNodeWithTag(TAG_VALUE).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
 
         composeRule.onNodeWithTag(TAG_VALUE).performClick()
         composeRule.runOnIdle {
@@ -261,12 +265,10 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
     @Test
     fun `value is medium primary, dimmed when disabled`() {
         var primary = Color.Unspecified
-        var onSurface = Color.Unspecified
         var expectedStyle = TextStyle.Default
         composeRule.setContent {
             PreviewWrapper {
                 primary = MaterialTheme.colorScheme.primary
-                onSurface = MaterialTheme.colorScheme.onSurface
                 expectedStyle = MaterialTheme.typography.bodyMedium
                 Container {
                     SettingsPreferenceItem(
@@ -295,7 +297,73 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
 
         val disabledStyle = value(TAG_DISABLED).textLayoutResult().layoutInput.style
         disabledStyle.fontSize shouldBe expectedStyle.fontSize
-        disabledStyle.color shouldBe onSurface.copy(alpha = 0.35f)
+        disabledStyle.fontWeight shouldBe FontWeight.Medium
+        disabledStyle.color shouldBe primary.copy(alpha = 0.38f)
+    }
+
+    @Test
+    fun `the arrow is hidden on disabled rows and rows that open no picker`() {
+        composeRule.setContent {
+            PreviewWrapper {
+                Container {
+                    SettingsPreferenceItem(
+                        modifier = Modifier.testTag(TAG_DISABLED),
+                        title = TITLE,
+                        subtitle = SUBTITLE,
+                        value = VALUE,
+                        enabled = false,
+                        onClick = {},
+                    )
+                    SettingsPreferenceItem(
+                        modifier = Modifier.testTag(TAG_PLAIN),
+                        title = TITLE,
+                        subtitle = SUBTITLE,
+                        value = VALUE,
+                        showValueArrow = false,
+                        onClick = {},
+                    )
+                }
+            }
+        }
+
+        listOf(TAG_DISABLED, TAG_PLAIN).forEach { tag ->
+            val valueBounds = value(tag).getUnclippedBoundsInRoot()
+            val rowBounds = composeRule.onNodeWithTag(tag).getUnclippedBoundsInRoot()
+            withClue("row $tag: without the arrow the value right ${valueBounds.right} must reach the row padding") {
+                (valueBounds.right - (rowBounds.right - ROW_PADDING)).isAbout(0.dp) shouldBe true
+            }
+        }
+    }
+
+    @Test
+    fun `at 200 percent a long title is not truncated and the badge is only the star`() {
+        composeRule.setContent {
+            PreviewWrapper {
+                val density = LocalDensity.current.density
+                CompositionLocalProvider(
+                    LocalDensity provides Density(density, fontScale = 2f),
+                    LocalUpgradeBadgeLabel provides BADGE_LABEL,
+                ) {
+                    Container {
+                        SettingsPreferenceItem(
+                            modifier = Modifier.testTag(TAG_VALUE),
+                            title = LONG_TITLE,
+                            subtitle = SUBTITLE,
+                            requiresUpgrade = true,
+                            onClick = {},
+                        )
+                    }
+                }
+            }
+        }
+
+        composeRule.onNode(hasText(LONG_TITLE) and hasAnyAncestor(hasTestTag(TAG_VALUE)), useUnmergedTree = true)
+            .textLayoutResult()
+            .assertNotTruncated(LONG_TITLE)
+        // The star exposes the label as semantics only, there is no drawn label text.
+        composeRule.onNodeWithText(BADGE_LABEL, useUnmergedTree = true).fetchSemanticsNode()
+            .config.contains(SemanticsActions.GetTextLayoutResult) shouldBe false
+        mergedTexts(TAG_VALUE) shouldBe listOf(LONG_TITLE, REQUIRES_UPGRADE, BADGE_LABEL, SUBTITLE)
     }
 
     @Test
@@ -410,5 +478,6 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
         private const val SUBTITLE = "Automatyzacja oparta na usłudze ułatwień dostępu może się nie " +
             "powieść, jeśli SD Maid nie wykryje poprawnie systemu operacyjnego."
         private const val BADGE_LABEL = "Ulepszenie do wersji Pro"
+        private const val REQUIRES_UPGRADE = "Requires upgrade"
     }
 }

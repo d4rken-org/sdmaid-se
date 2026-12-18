@@ -73,7 +73,7 @@ class UpgradeBadgeTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `TalkBack reads the same label in both forms`() {
+    fun `TalkBack reads requires upgrade and the label in both forms`() {
         composeRule.setContent {
             PreviewWrapper {
                 Column {
@@ -85,7 +85,7 @@ class UpgradeBadgeTest : BaseComposeRobolectricTest() {
 
         listOf(TAG_CHIP, TAG_STAR).forEach { tag ->
             composeRule.onNodeWithTag("$tag-host").fetchSemanticsNode()
-                .config[SemanticsProperties.Text].map { it.text } shouldBe listOf(LABEL)
+                .config[SemanticsProperties.Text].map { it.text } shouldBe listOf("Requires upgrade", LABEL)
         }
     }
 
