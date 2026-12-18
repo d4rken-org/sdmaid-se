@@ -59,8 +59,7 @@ class AnalyzerSettingsViewModel @Inject constructor(
 
     fun setNotificationEnabled(enabled: Boolean) = launch {
         log(TAG) { "setNotificationEnabled($enabled)" }
-        // Defence-in-depth: without Pro the row only allows turning the warning off; refuse turning
-        // it on here too so a future caller can't bypass the gate.
+        // Without Pro the warning may only be turned off.
         if (enabled && !state.value.isPro) return@launch
         settings.lowSpaceNotificationEnabled.value(enabled)
     }

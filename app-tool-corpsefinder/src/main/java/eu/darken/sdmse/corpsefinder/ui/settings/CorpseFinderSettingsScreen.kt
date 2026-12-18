@@ -154,7 +154,7 @@ internal fun CorpseFinderSettingsScreen(
                     subtitle = stringResource(R.string.corpsefinder_watcher_autodelete_summary),
                     checked = state.isWatcherAutoDeleteEnabled,
                     onCheckedChange = onWatcherAutoDeleteChanged,
-                    // Disabled unless the watcher itself is on (pro-aware view of the flag).
+                    // Disabled unless Pro and the watcher itself is on.
                     enabled = state.isPro && state.isWatcherEnabled,
                 )
             }

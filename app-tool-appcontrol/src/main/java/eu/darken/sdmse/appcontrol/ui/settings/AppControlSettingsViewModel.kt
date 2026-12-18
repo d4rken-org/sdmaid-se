@@ -101,8 +101,7 @@ class AppControlSettingsViewModel @Inject constructor(
     }
 
     fun setMultiUserEnabled(value: Boolean) = launch {
-        // Defence-in-depth: without Pro the row only allows turning this off; refuse turning it on
-        // here too so any future caller can't bypass the check.
+        // Without Pro this may only be turned off.
         if (value && !state.value.isPro) return@launch
         settings.includeMultiUserEnabled.value(value)
     }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.twotone.Settings
@@ -24,12 +23,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.layout.HorizontalAlignmentLine
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.HorizontalAlignmentLine
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
@@ -70,24 +72,20 @@ fun SettingsBaseItem(
 ) {
     require(checked == null || onLongClick == null) { "A toggleable row can't have a long-press action" }
 
-    // A Pro-locked row only opens the upgrade screen.
-    val clickRole = if (requiresUpgrade) Role.Button else null
-    val interaction = when {
-        checked != null -> Modifier.toggleable(
-            value = checked,
-            enabled = enabled,
-            role = Role.Switch,
-            onValueChange = { onClick() },
-        )
-
-        onLongClick != null -> Modifier.combinedClickable(
-            enabled = enabled,
-            role = clickRole,
-            onClick = onClick,
-            onLongClick = onLongClick,
-        )
-
-        else -> Modifier.clickable(enabled = enabled, role = clickRole, onClick = onClick)
+    val role = when {
+        checked != null -> Role.Switch
+        // A locked row without a switch state only opens the upgrade screen.
+        requiresUpgrade -> Role.Button
+        else -> null
+    }
+    // One click element for switch, button and plain rows, so a locked switch that turns off and becomes
+    // a button keeps its focus (SettingsSwitchItemTest pins this).
+    val interaction = if (onLongClick != null) {
+        Modifier.combinedClickable(enabled = enabled, role = role, onClick = onClick, onLongClick = onLongClick)
+    } else {
+        Modifier
+            .clickable(enabled = enabled, role = role, onClick = onClick)
+            .semantics { if (checked != null) toggleableState = ToggleableState(checked) }
     }
 
     // One structure whether or not there is a panel, so a panel appearing on toggle doesn't recreate

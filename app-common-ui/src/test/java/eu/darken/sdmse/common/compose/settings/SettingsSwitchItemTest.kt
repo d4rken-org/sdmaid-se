@@ -139,11 +139,52 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
         var upgrades = 0
         setContent(checked = true, requiresUpgrade = true, onUpgrade = { upgrades++ })
 
+        composeRule.onNodeWithTag(TAG).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text } shouldBe
+            listOf(TITLE, "Requires upgrade", "PRO", SUBTITLE)
         composeRule.onNode(isToggleable() and switchRole).assertIsOn().performClick()
 
         composeRule.runOnIdle {
             changes shouldBe listOf(false)
             upgrades shouldBe 0
+        }
+    }
+
+    @Test
+    fun `a locked row keeps D-pad focus when the tap turns it off`() {
+        var checked by mutableStateOf(true)
+        var upgrades = 0
+        composeRule.setContent {
+            PreviewWrapper {
+                CompositionLocalProvider(LocalInputModeManager provides KeyboardInputModeManager) {
+                    Column {
+                        // A second focus target, so lost focus can't fall back onto the row under test.
+                        SettingsSwitchItem(title = "Other", subtitle = null, checked = false, onCheckedChange = {})
+                        SettingsSwitchItem(
+                            modifier = Modifier.testTag(TAG),
+                            title = TITLE,
+                            subtitle = SUBTITLE,
+                            checked = checked,
+                            onCheckedChange = { checked = it },
+                            requiresUpgrade = true,
+                            onUpgrade = { upgrades++ },
+                        )
+                    }
+                }
+            }
+        }
+
+        composeRule.onNodeWithTag(TAG).requestFocus().assertIsFocused().performClick()
+
+        composeRule.runOnIdle { checked shouldBe false }
+        composeRule.onAllNodes(isToggleable() and hasTestTag(TAG)).assertCountEquals(0)
+        composeRule.onNodeWithTag(TAG)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assertIsFocused()
+            .performClick()
+
+        composeRule.runOnIdle {
+            checked shouldBe false
+            upgrades shouldBe 1
         }
     }
 
