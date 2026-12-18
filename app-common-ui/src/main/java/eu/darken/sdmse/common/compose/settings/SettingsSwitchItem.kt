@@ -27,14 +27,19 @@ fun SettingsSwitchItem(
     focusKey: String? = null,
     content: @Composable (() -> Unit)? = null,
 ) {
+    // A locked row shows the stored state. Locked and off it is a plain button that opens the upgrade and
+    // MUST never turn the feature on. Locked and on, a tap can only turn it off, then it is locked off.
+    val lockedOff = requiresUpgrade && !checked
     SettingsBaseItem(
         icon = icon,
         iconPainter = iconPainter,
         title = title,
-        // A locked row opens the upgrade screen and never toggles, so it is a plain button row
-        // rather than a switch, with the switch drawn off. onCheckedChange MUST stay unreachable for it.
-        onClick = if (requiresUpgrade) onUpgrade else { { onCheckedChange(!checked) } },
-        checked = if (requiresUpgrade) null else checked,
+        onClick = when {
+            lockedOff -> onUpgrade
+            requiresUpgrade -> { { onCheckedChange(false) } }
+            else -> { { onCheckedChange(!checked) } }
+        },
+        checked = if (lockedOff) null else checked,
         modifier = modifier,
         focusKey = focusKey,
         subtitle = subtitle,
@@ -43,7 +48,7 @@ fun SettingsSwitchItem(
         content = content,
         trailingContent = {
             CompactSwitch(
-                checked = checked && !requiresUpgrade,
+                checked = checked,
                 enabled = enabled && !requiresUpgrade,
                 modifier = Modifier.padding(start = 16.dp),
             )

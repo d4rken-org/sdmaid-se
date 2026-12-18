@@ -100,9 +100,9 @@ class CorpseFinderSettingsViewModel @Inject constructor(
     )
 
     fun setWatcherEnabled(value: Boolean) = launch {
-        // Defence-in-depth: UI gates this row behind the upgrade badge when !isPro, but
-        // refuse here too so any future caller can't bypass the check.
-        if (!state.value.isPro) return@launch
+        // Defence-in-depth: without Pro the row only allows turning the watcher off; refuse turning
+        // it on here too so any future caller can't bypass the check.
+        if (value && !state.value.isPro) return@launch
         settings.isWatcherEnabled.value(value)
     }
 

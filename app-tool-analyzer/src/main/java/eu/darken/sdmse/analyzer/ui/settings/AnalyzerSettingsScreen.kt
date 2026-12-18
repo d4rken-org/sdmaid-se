@@ -138,8 +138,7 @@ internal fun AnalyzerSettingsScreen(
                     icon = Icons.TwoTone.NotificationImportant,
                     title = stringResource(R.string.analyzer_settings_lowspace_notification_title),
                     subtitle = stringResource(R.string.analyzer_settings_lowspace_notification_desc),
-                    // Unchecked while not Pro regardless of the stored value.
-                    checked = state.isPro && state.notificationEnabled,
+                    checked = state.notificationEnabled,
                     onCheckedChange = onNotificationChanged,
                     requiresUpgrade = !state.isPro,
                     onUpgrade = onUpgradeClick,

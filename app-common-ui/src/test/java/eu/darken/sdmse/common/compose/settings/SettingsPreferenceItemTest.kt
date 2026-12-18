@@ -1,7 +1,9 @@
 package eu.darken.sdmse.common.compose.settings
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +30,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
@@ -198,7 +202,7 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
             withClue("row $tag") {
                 composeRule.onNode(hasText(LONG_TITLE) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)
                     .textLayoutResult()
-                    .assertNotTruncated(LONG_TITLE)
+                    .assertTitleNotTruncated(LONG_TITLE)
             }
         }
     }
@@ -365,7 +369,7 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
 
         composeRule.onNode(hasText(LONG_TITLE) and hasAnyAncestor(hasTestTag(TAG_VALUE)), useUnmergedTree = true)
             .textLayoutResult()
-            .assertNotTruncated(LONG_TITLE)
+            .assertTitleNotTruncated(LONG_TITLE)
         // The star exposes the label as semantics only, there is no drawn label text.
         composeRule.onNodeWithText(BADGE_LABEL, useUnmergedTree = true).fetchSemanticsNode()
             .config.contains(SemanticsActions.GetTextLayoutResult) shouldBe false
@@ -430,6 +434,67 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
         }
     }
 
+    @Test
+    fun `badge and trailing control center on the first title line, not the wrapped block`() {
+        composeRule.setContent {
+            PreviewWrapper {
+                CompositionLocalProvider(LocalUpgradeBadgeLabel provides BADGE_LABEL) {
+                    Container {
+                        SettingsBaseItem(
+                            modifier = Modifier.testTag(TAG_VALUE),
+                            // Robolectric never wraps, the line break forces the second line.
+                            title = TWO_LINE_TITLE,
+                            requiresUpgrade = true,
+                            onClick = {},
+                            trailingContent = { Box(Modifier.size(24.dp).testTag(TAG_TRAILING)) },
+                        )
+                    }
+                }
+            }
+        }
+
+        val titleNode = textIn(TAG_VALUE, TWO_LINE_TITLE)
+        val layout = titleNode.textLayoutResult()
+        layout.lineCount shouldBe 2
+        val titleTop = titleNode.getUnclippedBoundsInRoot().top
+        val firstLineCenter = titleTop + with(composeRule.density) {
+            ((layout.getLineTop(0) + layout.getLineBottom(0)) / 2).toDp()
+        }
+
+        val trailing = composeRule.onNodeWithTag(TAG_TRAILING, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val badge = composeRule.onNodeWithText(REQUIRES_UPGRADE, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        listOf("trailing" to trailing, "badge" to badge).forEach { (name, bounds) ->
+            val center = (bounds.top + bounds.bottom) / 2
+            withClue("$name center $center must be the first line center $firstLineCenter") {
+                (center - firstLineCenter).isAbout(0.dp) shouldBe true
+            }
+        }
+    }
+
+    @Test
+    fun `on a disabled row the line saying why stays at full contrast`() {
+        var onSurfaceVariant = Color.Unspecified
+        composeRule.setContent {
+            PreviewWrapper {
+                onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
+                Container {
+                    SettingsPreferenceItem(
+                        modifier = Modifier.testTag(TAG_DISABLED),
+                        title = TITLE,
+                        subtitle = SUBTITLE,
+                        disabledReason = REASON,
+                        enabled = false,
+                        onClick = {},
+                    )
+                }
+            }
+        }
+
+        subtitle(TAG_DISABLED).textLayoutResult().layoutInput.style.color shouldBe
+            onSurfaceVariant.copy(alpha = 0.38f)
+        textIn(TAG_DISABLED, REASON).textLayoutResult().layoutInput.style.color shouldBe onSurfaceVariant
+    }
+
     @Composable
     private fun Container(content: @Composable () -> Unit) {
         Column(modifier = Modifier.requiredWidth(CONTAINER_WIDTH)) { content() }
@@ -450,14 +515,25 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
         return results.first()
     }
 
+    /**
+     * Robolectric's stub fonts never wrap, so the configuration is what guards truncation here: no line limit,
+     * clip overflow (no ellipsis) and soft wrapping. Real wrapping is checked on a device.
+     */
     private fun TextLayoutResult.assertNotTruncated(text: String) {
         withClue("must not be line-limited") {
             layoutInput.maxLines shouldBe Int.MAX_VALUE
         }
+        layoutInput.overflow shouldBe TextOverflow.Clip
+        layoutInput.softWrap shouldBe true
         didOverflowHeight shouldBe false
         withClue("last visible line must end at the full string length") {
             getLineEnd(lineCount - 1, visibleEnd = true) shouldBe text.length
         }
+    }
+
+    private fun TextLayoutResult.assertTitleNotTruncated(text: String) {
+        assertNotTruncated(text)
+        layoutInput.style.hyphens shouldBe Hyphens.Auto
     }
 
     private fun mergedTexts(rowTag: String): List<String> = composeRule
@@ -485,5 +561,8 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
             "powieść, jeśli SD Maid nie wykryje poprawnie systemu operacyjnego."
         private const val BADGE_LABEL = "Ulepszenie do wersji Pro"
         private const val REQUIRES_UPGRADE = "Requires upgrade"
+        private const val TWO_LINE_TITLE = "Deinstallations-\nBeobachter"
+        private const val REASON = "Requires Android 12 or newer."
+        private const val TAG_TRAILING = "trailing"
     }
 }

@@ -20,9 +20,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.HorizontalAlignmentLine
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -35,9 +38,11 @@ import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.common.compose.focus.dpadFocusMemoryItem
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
+import kotlin.math.roundToInt
 
 /**
  * @param checked non-null turns the whole row into one switch toggle; [onClick] is its action.
+ * @param disabledReason a line saying why the row is disabled; unlike the rest it is not dimmed.
  * @param showValueArrow whether [value] opens a picker; the arrow also needs [enabled] and no [requiresUpgrade].
  * @param content a panel below the row, outside the row's tap target.
  */
@@ -52,6 +57,7 @@ fun SettingsBaseItem(
     iconTint: Color? = null,
     iconSize: Dp = 24.dp,
     subtitle: String? = null,
+    disabledReason: String? = null,
     value: String? = null,
     enabled: Boolean = true,
     requiresUpgrade: Boolean = false,
@@ -104,6 +110,7 @@ fun SettingsBaseItem(
                 iconTint = iconTint,
                 iconSize = iconSize,
                 subtitle = subtitle,
+                disabledReason = disabledReason,
                 value = value,
                 enabled = enabled,
                 requiresUpgrade = requiresUpgrade,
@@ -128,6 +135,7 @@ private fun ColumnScope.RowContent(
     iconTint: Color?,
     iconSize: Dp,
     subtitle: String?,
+    disabledReason: String?,
     value: String?,
     enabled: Boolean,
     requiresUpgrade: Boolean,
@@ -145,19 +153,22 @@ private fun ColumnScope.RowContent(
         .size(iconSize)
         .then(if (tint == Color.Unspecified) Modifier.alpha(contentAlpha) else Modifier)
 
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    // Icon, badge and trailing control center on the title's first line, not on the wrapped title block.
+    // Written by the title's text layout, read when its layout reports the alignment line in the same pass.
+    val firstLineCenter = remember { IntArray(1) }
+    Row {
         if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = iconModifier,
+                modifier = iconModifier.alignBy { it.measuredHeight / 2 },
                 tint = tint,
             )
         } else if (iconPainter != null) {
             Icon(
                 painter = iconPainter,
                 contentDescription = null,
-                modifier = iconModifier,
+                modifier = iconModifier.alignBy { it.measuredHeight / 2 },
                 tint = tint,
             )
         }
@@ -165,8 +176,8 @@ private fun ColumnScope.RowContent(
         Row(
             modifier = Modifier
                 .weight(1f)
+                .alignBy(TitleFirstLineCenter)
                 .padding(start = if (hasIcon) 16.dp else 0.dp),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = title,
@@ -174,15 +185,30 @@ private fun ColumnScope.RowContent(
                 style = MaterialTheme.typography.bodyLarge.copy(hyphens = Hyphens.Auto),
                 fontWeight = FontWeight.Normal,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha),
-                modifier = Modifier.weight(1f, fill = false),
+                onTextLayout = { firstLineCenter[0] = ((it.getLineTop(0) + it.getLineBottom(0)) / 2).roundToInt() },
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .alignBy(TitleFirstLineCenter)
+                    .layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints)
+                        layout(placeable.width, placeable.height, mapOf(TitleFirstLineCenter to firstLineCenter[0])) {
+                            placeable.place(0, 0)
+                        }
+                    },
             )
             if (requiresUpgrade) {
                 Spacer(Modifier.width(6.dp))
-                UpgradeBadge(modifier = Modifier.alpha(contentAlpha))
+                UpgradeBadge(
+                    modifier = Modifier
+                        .alignBy { it.measuredHeight / 2 }
+                        .alpha(contentAlpha),
+                )
             }
         }
 
-        trailingContent?.invoke()
+        if (trailingContent != null) {
+            Box(modifier = Modifier.alignBy { it.measuredHeight / 2 }) { trailingContent() }
+        }
     }
 
     if (subtitle != null) {
@@ -190,6 +216,16 @@ private fun ColumnScope.RowContent(
             text = subtitle,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+
+    if (disabledReason != null) {
+        // Says why the row is disabled, so it stays readable on a dimmed row.
+        Text(
+            text = disabledReason,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 6.dp),
         )
     }
@@ -224,6 +260,8 @@ private fun ColumnScope.RowContent(
 }
 
 private const val DISABLED_ALPHA = 0.38f
+
+private val TitleFirstLineCenter = HorizontalAlignmentLine(merger = { old, _ -> old })
 
 @Preview2
 @Composable

@@ -59,9 +59,9 @@ class AnalyzerSettingsViewModel @Inject constructor(
 
     fun setNotificationEnabled(enabled: Boolean) = launch {
         log(TAG) { "setNotificationEnabled($enabled)" }
-        // Defence-in-depth: the row is gated behind the upgrade badge when not Pro, but refuse
-        // here too so a future caller can't bypass the gate.
-        if (!state.value.isPro) return@launch
+        // Defence-in-depth: without Pro the row only allows turning the warning off; refuse turning
+        // it on here too so a future caller can't bypass the gate.
+        if (enabled && !state.value.isPro) return@launch
         settings.lowSpaceNotificationEnabled.value(enabled)
     }
 

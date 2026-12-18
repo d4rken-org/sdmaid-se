@@ -135,6 +135,40 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
     }
 
     @Test
+    fun `a locked row that is on shows it and a tap only turns it off`() {
+        var upgrades = 0
+        setContent(checked = true, requiresUpgrade = true, onUpgrade = { upgrades++ })
+
+        composeRule.onNode(isToggleable() and switchRole).assertIsOn().performClick()
+
+        composeRule.runOnIdle {
+            changes shouldBe listOf(false)
+            upgrades shouldBe 0
+        }
+    }
+
+    @Test
+    fun `a locked row that is off never turns on, also without an upgrade handler`() {
+        composeRule.setContent {
+            PreviewWrapper {
+                SettingsSwitchItem(
+                    modifier = Modifier.testTag(TAG),
+                    title = TITLE,
+                    subtitle = SUBTITLE,
+                    checked = false,
+                    onCheckedChange = { changes += it },
+                    requiresUpgrade = true,
+                )
+            }
+        }
+
+        composeRule.onAllNodes(isToggleable()).assertCountEquals(0)
+        composeRule.onNodeWithTag(TAG).performClick()
+
+        composeRule.runOnIdle { changes.shouldBeEmpty() }
+    }
+
+    @Test
     fun `the subtitle uses the full row width`() {
         setContent(checked = true)
 

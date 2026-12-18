@@ -298,10 +298,11 @@ internal fun GeneralSettingsScreen(
                 SettingsPreferenceItem(
                     icon = Icons.TwoTone.Palette,
                     title = stringResource(R.string.ui_theme_color_setting_label),
-                    subtitle = if (materialYouActive) {
+                    subtitle = if (materialYouActive) null else stringResource(R.string.ui_theme_color_setting_explanation),
+                    disabledReason = if (materialYouActive) {
                         stringResource(R.string.ui_theme_color_setting_disabled_materialyou)
                     } else {
-                        stringResource(R.string.ui_theme_color_setting_explanation)
+                        null
                     },
                     value = if (materialYouActive) {
                         stringResource(R.string.ui_theme_color_value_system)

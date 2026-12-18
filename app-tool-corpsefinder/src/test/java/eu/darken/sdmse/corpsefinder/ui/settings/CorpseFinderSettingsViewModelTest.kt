@@ -231,6 +231,19 @@ class CorpseFinderSettingsViewModelTest : BaseTest() {
     }
 
     @Test
+    fun `setWatcherEnabled can turn the watcher off when not pro`() = runTest2 {
+        val h = harness(isPro = false)
+        h.vm.state.first()
+
+        h.vm.setWatcherEnabled(false)
+        advanceUntilIdle()
+
+        val captured = slot<(Boolean) -> Boolean?>()
+        coVerify(exactly = 1) { h.values.isWatcherEnabled.update(capture(captured)) }
+        captured.captured(true) shouldBe false
+    }
+
+    @Test
     fun `setWatcherEnabled writes through when pro`() = runTest2 {
         val h = harness(isPro = true)
         h.vm.state.first()

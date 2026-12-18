@@ -216,6 +216,19 @@ class AppControlSettingsViewModelTest : BaseTest() {
     }
 
     @Test
+    fun `setMultiUserEnabled can turn it off when user is not Pro`() = runTest2 {
+        val h = harness(isPro = false, multiUserEnabled = true)
+        h.vm.state.first()
+
+        h.vm.setMultiUserEnabled(false)
+        advanceUntilIdle()
+
+        val captured = slot<(Boolean) -> Boolean?>()
+        coVerify(exactly = 1) { h.includeMultiUserEnabled.update(capture(captured)) }
+        captured.captured(true) shouldBe false
+    }
+
+    @Test
     fun `setMultiUserEnabled writes through when user is Pro`() = runTest2 {
         val h = harness(isPro = true, multiUserEnabled = false)
         // Prime the state so isPro is observed before the setter runs (the setter reads
