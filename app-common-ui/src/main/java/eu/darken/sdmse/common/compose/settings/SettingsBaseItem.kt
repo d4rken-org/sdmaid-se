@@ -84,9 +84,11 @@ fun SettingsBaseItem(
         else -> Modifier.clickable(enabled = enabled, role = clickRole, onClick = onClick)
     }
 
-    val row: @Composable (Modifier) -> Unit = { rowModifier ->
+    // One structure whether or not there is a panel, so a panel appearing on toggle doesn't recreate
+    // the row and drop its focus (SettingsSwitchItemTest pins this).
+    Column(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = rowModifier
+            modifier = modifier
                 .fillMaxWidth()
                 // Before the click/toggle modifier so the requester/observer attach to the row's focus
                 // target. Keyed by title unless the caller overrides (rows with dynamic titles).
@@ -109,13 +111,7 @@ fun SettingsBaseItem(
                 trailingContent = trailingContent,
             )
         }
-    }
-
-    if (content == null) {
-        row(modifier)
-    } else {
-        Column(modifier = modifier.fillMaxWidth()) {
-            row(Modifier)
+        if (content != null) {
             Box(modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 8.dp)) {
                 content()
             }

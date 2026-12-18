@@ -4,15 +4,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Notifications
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -23,8 +30,11 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import io.kotest.assertions.withClue
@@ -113,6 +123,8 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
         composeRule.onAllNodes(isToggleable()).assertCountEquals(0)
         composeRule.onAllNodes(isFocusable).assertCountEquals(1)
         composeRule.onNodeWithTag(TAG).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        composeRule.onNodeWithTag(TAG).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text } shouldBe
+            listOf(TITLE, "Requires upgrade", "PRO", SUBTITLE)
 
         composeRule.onNodeWithTag(TAG).performClick()
 
@@ -165,6 +177,48 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
     }
 
     @Test
+    fun `the row keeps D-pad focus when its panel appears and disappears`() {
+        var checked by mutableStateOf(false)
+        composeRule.setContent {
+            PreviewWrapper {
+                CompositionLocalProvider(LocalInputModeManager provides KeyboardInputModeManager) {
+                    Column {
+                        // A second focus target, so lost focus can't fall back onto the row under test.
+                        SettingsSwitchItem(
+                            title = "Other",
+                            subtitle = null,
+                            checked = false,
+                            onCheckedChange = {},
+                        )
+                        SettingsSwitchItem(
+                            title = TITLE,
+                            subtitle = SUBTITLE,
+                            checked = checked,
+                            onCheckedChange = { checked = it },
+                            content = if (checked) {
+                                { Text(PANEL) }
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        val row = isToggleable() and hasText(TITLE)
+
+        composeRule.onNode(row).requestFocus().assertIsFocused()
+
+        composeRule.runOnIdle { checked = true }
+        composeRule.onNodeWithText(PANEL).assertExists()
+        composeRule.onNode(row).assertIsFocused()
+
+        composeRule.runOnIdle { checked = false }
+        composeRule.onNodeWithText(PANEL).assertDoesNotExist()
+        composeRule.onNode(row).assertIsFocused()
+    }
+
+    @Test
     fun `a badged gated row taps through to the badge action and never toggles`() {
         var badgeClicks = 0
         composeRule.setContent {
@@ -191,6 +245,11 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
             badgeClicks shouldBe 1
             changes.shouldBeEmpty()
         }
+    }
+
+    private object KeyboardInputModeManager : InputModeManager {
+        override val inputMode: InputMode = InputMode.Keyboard
+        override fun requestInputMode(inputMode: InputMode): Boolean = false
     }
 
     companion object {

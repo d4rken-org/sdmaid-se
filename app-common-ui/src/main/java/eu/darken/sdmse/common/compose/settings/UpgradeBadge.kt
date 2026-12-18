@@ -2,6 +2,7 @@ package eu.darken.sdmse.common.compose.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -53,17 +53,19 @@ fun UpgradeBadge(
 ) {
     val density = LocalDensity.current
     val requiresUpgrade = stringResource(CommonR.string.general_requires_upgrade_label)
+    // Two nodes with one text each, like the chip: Android's accessibility node only takes the first
+    // entry of a node's text list (Compose UI 1.12, getInfoText), so one node with both would drop the label.
     if (density.fontScale >= ICON_ONLY_FONT_SCALE) {
-        Icon(
-            imageVector = Icons.TwoTone.Stars,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = modifier
-                .semantics {
-                    this[SemanticsProperties.Text] = listOf(AnnotatedString(requiresUpgrade), AnnotatedString(label))
-                }
-                .size(density.spToDp(18.sp)),
-        )
+        Box(modifier = modifier.semantics { text = AnnotatedString(requiresUpgrade) }) {
+            Icon(
+                imageVector = Icons.TwoTone.Stars,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .semantics { text = AnnotatedString(label) }
+                    .size(density.spToDp(18.sp)),
+            )
+        }
         return
     }
 
