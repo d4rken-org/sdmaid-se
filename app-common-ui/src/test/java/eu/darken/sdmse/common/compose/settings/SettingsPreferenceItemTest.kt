@@ -80,7 +80,7 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `subtitle starts at the row edge, not beside the icon`() {
+    fun `subtitle spans the row from padding to padding, not beside the icon`() {
         composeRule.setContent {
             PreviewWrapper {
                 Container {
@@ -100,6 +100,12 @@ class SettingsPreferenceItemTest : BaseComposeRobolectricTest() {
 
         withClue("subtitle left ${subtitleBounds.left} must start at the row padding (${rowBounds.left + ROW_PADDING})") {
             (subtitleBounds.left - (rowBounds.left + ROW_PADDING)).isAbout(0.dp) shouldBe true
+        }
+        // The text measures its content width, so the right edge is checked through the width it may use.
+        val maxWidth = subtitle(TAG_VALUE).textLayoutResult().layoutInput.constraints.maxWidth
+        val expectedMaxWidth = with(composeRule.density) { (CONTAINER_WIDTH - ROW_PADDING * 2).roundToPx() }
+        withClue("subtitle max width $maxWidth must be the full row width minus padding ($expectedMaxWidth)") {
+            (abs(maxWidth - expectedMaxWidth) <= 1) shouldBe true
         }
     }
 

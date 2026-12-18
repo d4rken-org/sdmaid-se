@@ -7,6 +7,8 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -125,12 +127,19 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
         setContent(checked = true)
 
         val rowBounds = composeRule.onNodeWithTag(TAG).getUnclippedBoundsInRoot()
-        val subtitleBounds = composeRule
+        val subtitle = composeRule
             .onNode(hasText(SUBTITLE) and hasAnyAncestor(hasTestTag(TAG)), useUnmergedTree = true)
-            .getUnclippedBoundsInRoot()
+        val subtitleBounds = subtitle.getUnclippedBoundsInRoot()
 
         withClue("subtitle left ${subtitleBounds.left} must start at the row padding") {
             (abs((subtitleBounds.left - rowBounds.left - 16.dp).value) < 1f) shouldBe true
+        }
+        // The text measures its content width, so the right edge is checked through the width it may use.
+        val results = mutableListOf<TextLayoutResult>()
+        subtitle.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+        val expectedMaxWidth = with(composeRule.density) { (rowBounds.right - rowBounds.left - 32.dp).roundToPx() }
+        withClue("subtitle may use the full row width up to the right padding, not stop before the switch") {
+            (abs(results.first().layoutInput.constraints.maxWidth - expectedMaxWidth) <= 1) shouldBe true
         }
     }
 
