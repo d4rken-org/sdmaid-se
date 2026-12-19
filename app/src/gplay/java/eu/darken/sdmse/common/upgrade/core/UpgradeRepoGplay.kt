@@ -106,14 +106,21 @@ class UpgradeRepoGplay @Inject constructor(
         // must not keep re-stamping the grace window (e.g. after a refund).
         billingManager.freshBillingData
             .onEach { fresh ->
+                // Separately guarded: a failed DataStore write must not kill this process-lifetime
+                // collector, and a failing history write must not cost the entitlement stamps.
                 try {
                     recordProState(fresh)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    log(TAG, WARN) { "Failed to record pro state: ${e.asLog()}" }
+                }
+                try {
                     trackProState(fresh)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    // A failed DataStore write must not kill this process-lifetime collector.
-                    log(TAG, WARN) { "Failed to record pro state: ${e.asLog()}" }
+                    log(TAG, WARN) { "Failed to track pro state: ${e.asLog()}" }
                 }
             }
             .setupCommonEventHandlers(TAG) { "proStateRecorder" }
@@ -468,17 +475,18 @@ class UpgradeRepoGplay @Inject constructor(
     // Reports the Pro-state transition history to CurriculumVitae (grace engaged, Pro lost) —
     // lifetime counters that end up in every debug log recording. Fed from FRESH data only:
     // upgradeInfo's null-seeded replay would fake a PURCHASED->GRACE->PURCHASED round trip on
-    // every app launch. A partial snapshot without a known upgrade proves nothing about absence,
-    // so it records nothing — grace engagements during a TOTAL Play outage are only counted once
-    // Play answers again (accepted trade-off: no false positives).
+    // every app launch. A complete answer without a known upgrade is FREE; a lookup that only
+    // partly answered is GRACE when Pro history carries it. Anything else (a purchase event, a
+    // complete refresh racing one, a partial lookup without history) proves nothing about absence
+    // and records nothing. Grace engagements during a TOTAL Play outage are only counted once Play
+    // answers again (accepted trade-off: no false positives).
     private suspend fun trackProState(fresh: BillingManager.FreshData) {
         val info = Info(billingData = fresh.data)
         val state = when {
             info.upgrades.isNotEmpty() -> CurriculumVitae.ProState.PURCHASED
-            !fresh.isFullSnapshot -> return
-            graceApplies() -> CurriculumVitae.ProState.GRACE
-
-            else -> CurriculumVitae.ProState.FREE
+            fresh.isFullSnapshot -> CurriculumVitae.ProState.FREE
+            fresh.isPartialLookup && graceApplies() -> CurriculumVitae.ProState.GRACE
+            else -> return
         }
         curriculumVitae.updateProState(state)
     }
@@ -567,8 +575,8 @@ class UpgradeRepoGplay @Inject constructor(
         // this app doesn't know maps to zero upgrades and is decided like an empty one. A known
         // purchase is decided before any grace-cache read, so failing local storage can't turn a
         // confirmed purchase into an error episode.
-        // Purchases that aren't a current answer (kept from an earlier lookup, or from a connection
-        // that is gone) are history: what decides then is grace, through the confirmation they left.
+        // Purchases that aren't a current answer (from a connection that is gone) are history: what
+        // decides then is grace, through the confirmation they left.
         val current = this?.let { if (it.isCurrent) it else it.copy(purchases = emptyList()) }
         val mapped = Info(billingData = current, isSettled = settled)
         if (mapped.upgrades.isNotEmpty()) return mapped
@@ -597,9 +605,13 @@ class UpgradeRepoGplay @Inject constructor(
     )
 
     // Play said billing can't work here: not an outage to ride out, so no grace, and whatever an
-    // earlier connection reported is history now.
-    private suspend fun BillingState.toUpgradeInfo(): Info =
-        if (billingUnavailable) Info(billingData = null, isSettled = true) else data.toUpgradeInfo(settled = settled)
+    // earlier connection reported is history now. A purchase in the current answer still counts: the
+    // verdict can come from an acknowledgement or an offer lookup that failed next to it.
+    private suspend fun BillingState.toUpgradeInfo(): Info {
+        if (!billingUnavailable) return data.toUpgradeInfo(settled = settled)
+        val confirmed = Info(billingData = data?.takeIf { it.isCurrent }, isSettled = true)
+        return if (confirmed.upgrades.isNotEmpty()) confirmed else Info(billingData = null, isSettled = true)
+    }
 
     private suspend fun graceEndsAt(): Long = billingCache.lastProStateAt.value() + graceWindowMs()
 
@@ -697,10 +709,10 @@ class UpgradeRepoGplay @Inject constructor(
         private const val STORE_SITE = "https://play.google.com/store/apps/details?id=eu.darken.sdmse"
         private const val UPGRADE_SITE = "https://play.google.com/store/apps/details?id=eu.darken.sdmse"
         private const val BETA_SITE = "https://play.google.com/apps/testing/eu.darken.sdmse"
-        // Keep paying users Pro through transient empty/failed Play Billing responses. A permanent
-        // one-time purchase should almost never be dropped on a hiccup, so it gets a long window; a
-        // subscription legitimately lapses, so it keeps the short one. GRACE_PERIOD_MS is the
-        // subscription/default window (also used when the last-owned SKU is unknown/legacy).
+        // Keep users with recent Pro history Pro through failed or partial Play Billing answers. A
+        // permanent one-time purchase should almost never be dropped on a hiccup, so it gets a long
+        // window; a subscription legitimately lapses, so it keeps the short one. GRACE_PERIOD_MS is
+        // the subscription/default window (also used when the last-owned SKU is unknown/legacy).
         val GRACE_PERIOD_MS = Duration.ofDays(7).toMillis()
         val GRACE_PERIOD_IAP_MS = Duration.ofDays(30).toMillis()
         private const val RESTORE_ON_OWNED_TIMEOUT_MS = 15_000L

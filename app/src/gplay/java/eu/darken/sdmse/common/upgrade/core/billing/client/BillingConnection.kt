@@ -66,6 +66,9 @@ class BillingConnection(
         // so it counts as a failed lookup. That a complete "no purchase" stands through later
         // failures is kept outside, in UpgradeRepoGplay's cache.
         val lastLookupComplete: Boolean = false,
+        // The product types that answered in the LATEST refresh, and the event generation it started at.
+        val lastLookupTypes: Set<Sku.Type> = emptySet(),
+        val lastLookupStartGen: Long = 0L,
     ) {
 
         internal fun withEvent(
@@ -97,6 +100,8 @@ class BillingConnection(
                 iapSnapshot = iap ?: iapSnapshot,
                 subSnapshot = sub ?: subSnapshot,
                 lastLookupComplete = isComplete,
+                lastLookupTypes = clearedTypes,
+                lastLookupStartGen = genAtQueryStart,
                 // A successful per-type query is authoritative for that type: overlay entries it
                 // could have seen (gen <= start) are superseded by its result. Entries of a FAILED
                 // type survive, as do events that arrived after the query started. Untyped entries
@@ -118,11 +123,25 @@ class BillingConnection(
         // data (ack state etc.) is fresher. Dedup by purchaseToken (the stable purchase identity):
         // snapshot and overlay instances of the same purchase can differ in ack state, so Purchase
         // equality or object identity would retain both instead of letting the newer one win.
-        internal fun merged(): Collection<Purchase> {
+        internal fun merged(): Collection<Purchase> = merge(iapSnapshot, subSnapshot, overlay)
+
+        // merged() without what a failed query left behind: what the latest refresh and the purchase
+        // events since its start confirmed. Older events only survived because their type's query failed.
+        internal fun current(): Collection<Purchase> = merge(
+            iapSnapshot.takeIf { Sku.Type.IAP in lastLookupTypes },
+            subSnapshot.takeIf { Sku.Type.SUBSCRIPTION in lastLookupTypes },
+            overlay.filter { it.gen > lastLookupStartGen },
+        )
+
+        private fun merge(
+            iap: Collection<Purchase>?,
+            sub: Collection<Purchase>?,
+            events: List<OverlayEntry>,
+        ): Collection<Purchase> {
             val byToken = LinkedHashMap<String, Purchase>()
-            iapSnapshot.orEmpty().forEach { byToken[it.purchaseToken] = it }
-            subSnapshot.orEmpty().forEach { byToken[it.purchaseToken] = it }
-            overlay.forEach { byToken[it.purchase.purchaseToken] = it.purchase }
+            iap.orEmpty().forEach { byToken[it.purchaseToken] = it }
+            sub.orEmpty().forEach { byToken[it.purchaseToken] = it }
+            events.forEach { byToken[it.purchase.purchaseToken] = it.purchase }
             return byToken.values.sortedByDescending { it.purchaseTime }
         }
     }
@@ -143,6 +162,8 @@ class BillingConnection(
         // around to processing them — see UpgradeRepoGplay.recordProState / BillingCache
         // .stampLastProState.
         val occurredAt: Long = System.currentTimeMillis(),
+        // A refresh where one of the two product queries failed.
+        val isPartialLookup: Boolean = false,
     )
 
     // Guards state mutation + fresh emission as one atomic step. Kept a plain monitor (not a
@@ -161,16 +182,17 @@ class BillingConnection(
     // served a stale failure. Consumed by a single persistent collector chain.
     val purchaseFailures: Flow<BillingResult> = failureChannel.receiveAsFlow()
 
-    // The merged view plus whether it can prove absence, from the SAME committed state: a separate
-    // completeness flow could pair with a different commit.
+    // The merged view plus whether it can prove absence and what of it is current, from the SAME
+    // committed state: a separate completeness flow could pair with a different commit.
     data class Ownership(
         val purchases: Collection<Purchase>,
         val isComplete: Boolean,
+        val current: Collection<Purchase> = purchases,
     )
 
     val purchases: Flow<Ownership> = state
         .mapNotNull { current ->
-            current.takeIf { it.isSettled }?.let { Ownership(it.merged(), it.lastLookupComplete) }
+            current.takeIf { it.isSettled }?.let { Ownership(it.merged(), it.lastLookupComplete, it.current()) }
         }
         .setupCommonEventHandlers(TAG) { "purchases" }
 
@@ -282,7 +304,12 @@ class BillingConnection(
                     // either — a payment in progress would otherwise freeze the episode clock.
                     val provesAbsence = isComplete && next.overlay.none { it.purchase.isPurchased }
                     freshUpdatesChannel.trySend(
-                        FreshUpdate(confirmed, isFullSnapshot = provesAbsence, occurredAt = committedAt)
+                        FreshUpdate(
+                            confirmed,
+                            isFullSnapshot = provesAbsence,
+                            occurredAt = committedAt,
+                            isPartialLookup = !isComplete,
+                        )
                     )
                 }
                 next
