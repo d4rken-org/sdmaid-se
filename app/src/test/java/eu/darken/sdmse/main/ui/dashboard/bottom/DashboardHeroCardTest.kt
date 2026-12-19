@@ -880,7 +880,8 @@ class DashboardHeroCardTest : BaseComposeRobolectricTest() {
      * cleanup, the DELETE branch would have submitted it, after which the settled path's filter
      * against the run's submitted set drops it from `lockedTools` again.
      *
-     * The fail-open `hasProAccess()` read reaches the same shape, but only when the dashboard's own
+     * A tap-time `hasProAccess()` read that disagrees with the rendered state reaches the same
+     * shape, but only when the dashboard's own
      * upgrade flow reports non-Pro AND Deduplicator independently satisfies `lockedSlices`: enabled,
      * with findings, never submitted.
      */

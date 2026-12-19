@@ -26,7 +26,7 @@ import testhelpers.compose.BaseComposeRobolectricTest
 /**
  * The main action button for a LOCKED_ONLY hero must navigate to the upgrade screen, never re-enter
  * the engine. The card's verdict comes from the dashboard's upgrade flow, while the engine's
- * branches re-check `hasProAccess()`, which fails open to `true` on any exception — so handing the tap
+ * branches re-check `hasProAccess()` at tap time, which can answer differently — so handing the tap
  * back could reach a real deletion on a screen that deliberately skipped the confirmation dialog.
  */
 class DashboardLockedMainActionTest : BaseComposeRobolectricTest() {

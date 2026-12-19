@@ -125,8 +125,7 @@ class LowSpaceMonitorTest : BaseTest() {
                 flowOf(history[id].orEmpty())
             }
         }
-        // A StateFlow (which never completes) so a non-Pro hasProAccess() takes its documented
-        // timeout path instead of throwing on an exhausted flow.
+        // A StateFlow, like the production repos, which replay their latest Info to hasProAccess().
         val infoFlow = MutableStateFlow(upgradeInfo(isPro = isPro, isSettled = isSettled))
         val upgradeRepo = mockk<UpgradeRepo>(relaxed = true).apply {
             every { upgradeInfo } returns infoFlow
