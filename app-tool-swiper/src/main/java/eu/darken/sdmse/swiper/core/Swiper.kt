@@ -23,8 +23,7 @@ import eu.darken.sdmse.common.progress.withProgress
 import eu.darken.sdmse.common.sharedresource.SharedResource
 import eu.darken.sdmse.common.sharedresource.keepResourceHoldersAlive
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.isPro
-import eu.darken.sdmse.common.upgrade.isProForUi
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.main.core.SDMTool
 import eu.darken.sdmse.swiper.core.db.SwipeItemDao
 import eu.darken.sdmse.swiper.core.db.SwipeSessionDao
@@ -162,7 +161,7 @@ class Swiper @Inject constructor(
     private suspend fun performScan(task: SwiperScanTask): SwiperScanTask.Result {
         log(TAG) { "performScan(): $task" }
 
-        val isPro = upgradeRepo.isPro()
+        val isPro = upgradeRepo.hasProAccess()
         val itemLimit = if (isPro) null else SwiperSettings.FREE_VERSION_LIMIT
 
         val sessionId = task.sessionId
@@ -357,7 +356,7 @@ class Swiper @Inject constructor(
         require(paths.isNotEmpty()) { "Cannot create session with empty paths" }
         log(TAG, INFO) { "createSession(paths=$paths)" }
         val activeCount = sessionDao.countActiveSessions()
-        if (activeCount >= SwiperSettings.FREE_VERSION_SESSION_LIMIT && !upgradeRepo.isProForUi()) {
+        if (activeCount >= SwiperSettings.FREE_VERSION_SESSION_LIMIT && !upgradeRepo.hasProAccess()) {
             log(TAG, WARN) { "createSession(): Free session limit reached ($activeCount active)" }
             return@withLock SwiperSessionCreator.Result.LimitReached
         }

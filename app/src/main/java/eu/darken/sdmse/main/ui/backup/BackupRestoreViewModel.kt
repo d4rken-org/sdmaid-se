@@ -25,7 +25,7 @@ import eu.darken.sdmse.common.flow.SingleEventFlow
 import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.isProSettled
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -88,7 +88,7 @@ class BackupRestoreViewModel @Inject constructor(
 
     fun requestExport() = launch {
         log(TAG) { "requestExport()" }
-        if (!upgradeRepo.isProSettled()) {
+        if (!upgradeRepo.hasProAccess()) {
             log(TAG) { "Pro upgrade required for export" }
             navTo(UpgradeRoute())
             return@launch

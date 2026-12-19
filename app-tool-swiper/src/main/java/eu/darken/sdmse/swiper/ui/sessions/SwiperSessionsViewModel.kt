@@ -91,14 +91,7 @@ class SwiperSessionsViewModel @Inject constructor(
             selectedPaths = paths,
             isScanning = progress != null,
             progress = progress,
-            // GPlay initially reports non-Pro while its billing handshake is still in flight.
-            // Keep that state unknown so the free-tier card is only shown after a real lookup.
-            // Settledness rides the same Info emission, so it can't pair with stale ownership.
-            isPro = when {
-                upgradeInfo.isPro -> true
-                upgradeInfo.isSettled -> false
-                else -> null
-            },
+            isPro = upgradeInfo.isPro,
             scanningSessionId = scanningId,
             cancellingSessionId = cancellingId,
             refreshingSessionId = refreshingId,

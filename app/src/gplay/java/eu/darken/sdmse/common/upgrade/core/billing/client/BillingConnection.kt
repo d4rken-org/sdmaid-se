@@ -21,6 +21,7 @@ import eu.darken.sdmse.common.upgrade.core.billing.BillingManager.Companion.tryM
 import eu.darken.sdmse.common.upgrade.core.billing.OfferUnavailableBillingException
 import eu.darken.sdmse.common.upgrade.core.billing.Sku
 import eu.darken.sdmse.common.upgrade.core.billing.SkuDetails
+import eu.darken.sdmse.common.upgrade.core.billing.isBillingUnavailable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -60,6 +61,11 @@ class BillingConnection(
         val subSnapshot: Collection<Purchase>? = null,
         val overlay: List<OverlayEntry> = emptyList(),
         val eventGen: Long = 0L,
+        // The LATEST refresh had both product types answer. Only then can the merged view prove that
+        // something is NOT owned: a partial refresh mixes a fresh answer with an older one (or none),
+        // so it counts as a failed lookup. That a complete "no purchase" stands through later
+        // failures is kept outside, in UpgradeRepoGplay's cache.
+        val lastLookupComplete: Boolean = false,
     ) {
 
         internal fun withEvent(
@@ -90,6 +96,7 @@ class BillingConnection(
             return copy(
                 iapSnapshot = iap ?: iapSnapshot,
                 subSnapshot = sub ?: subSnapshot,
+                lastLookupComplete = isComplete,
                 // A successful per-type query is authoritative for that type: overlay entries it
                 // could have seen (gen <= start) are superseded by its result. Entries of a FAILED
                 // type survive, as do events that arrived after the query started. Untyped entries
@@ -154,8 +161,17 @@ class BillingConnection(
     // served a stale failure. Consumed by a single persistent collector chain.
     val purchaseFailures: Flow<BillingResult> = failureChannel.receiveAsFlow()
 
-    val purchases: Flow<Collection<Purchase>> = state
-        .mapNotNull { current -> current.takeIf { it.isSettled }?.merged() }
+    // The merged view plus whether it can prove absence, from the SAME committed state: a separate
+    // completeness flow could pair with a different commit.
+    data class Ownership(
+        val purchases: Collection<Purchase>,
+        val isComplete: Boolean,
+    )
+
+    val purchases: Flow<Ownership> = state
+        .mapNotNull { current ->
+            current.takeIf { it.isSettled }?.let { Ownership(it.merged(), it.lastLookupComplete) }
+        }
         .setupCommonEventHandlers(TAG) { "purchases" }
 
     // Called synchronously from the PurchasesUpdatedListener on Play's callback thread:
@@ -298,7 +314,9 @@ class BillingConnection(
                 },
                 isComplete = isComplete,
                 occurredAt = committedAt,
-                partialError = iap.exceptionOrNull() ?: sub.exceptionOrNull(),
+                partialError = listOfNotNull(iap.exceptionOrNull(), sub.exceptionOrNull()).let { errors ->
+                    errors.firstOrNull { it.isBillingUnavailable() } ?: errors.firstOrNull()
+                },
             )
         }
     }
@@ -554,7 +572,9 @@ class BillingConnection(
             return when {
                 found.isNotEmpty() -> found.sortedByDescending { it.purchaseTime }
                 else -> {
-                    (iap.exceptionOrNull() ?: sub.exceptionOrNull())?.let { throw it }
+                    // BILLING_UNAVAILABLE first: it is definitive, a sibling's network error is not.
+                    val errors = listOfNotNull(iap.exceptionOrNull(), sub.exceptionOrNull())
+                    (errors.firstOrNull { it.isBillingUnavailable() } ?: errors.firstOrNull())?.let { throw it }
                     emptyList()
                 }
             }

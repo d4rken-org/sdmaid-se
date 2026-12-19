@@ -125,8 +125,7 @@ class LowSpaceMonitorTest : BaseTest() {
                 flowOf(history[id].orEmpty())
             }
         }
-        // A StateFlow (which never completes) so a non-Pro isProSettled() takes its documented
-        // timeout path instead of throwing on an exhausted flow.
+        // A StateFlow, like the production repos, which replay their latest Info to hasProAccess().
         val infoFlow = MutableStateFlow(upgradeInfo(isPro = isPro, isSettled = isSettled))
         val upgradeRepo = mockk<UpgradeRepo>(relaxed = true).apply {
             every { upgradeInfo } returns infoFlow
@@ -275,16 +274,27 @@ class LowSpaceMonitorTest : BaseTest() {
     // ─────────────────────────── the observer ───────────────────────────
 
     @Test
-    fun `an unsettled entitlement is not treated as non-Pro, and acts once it settles`() = runTest2 {
-        // The GPlay pre-billing seed reports non-Pro even for paying users, so cancelling on it
-        // would re-arm and re-notify on every process start.
+    fun `an unsettled entitlement kept Pro by grace checks right away`() = runTest2 {
+        val h = harness(primary = reading(), isPro = true, isSettled = false)
+        val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
+
+        h.monitor.start(scope)
+        advanceUntilIdle()
+
+        verify(exactly = 1) { h.notifications.notifyLowSpace(any(), any()) }
+
+        scope.cancel()
+    }
+
+    @Test
+    fun `an unsettled entitlement without Pro is free, and the warning follows once Pro arrives`() = runTest2 {
         val h = harness(primary = reading(), isPro = false, isSettled = false)
         val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
 
         h.monitor.start(scope)
         advanceUntilIdle()
 
-        verify(exactly = 0) { h.notifications.cancel() }
+        verify(exactly = 1) { h.notifications.cancel() }
         verify(exactly = 0) { h.notifications.notifyLowSpace(any(), any()) }
 
         h.upgradeInfo.value = upgradeInfo(isPro = true, isSettled = true)
@@ -297,7 +307,7 @@ class LowSpaceMonitorTest : BaseTest() {
 
     @Test
     fun `a disabled toggle cancels even while the entitlement is unsettled`() = runTest2 {
-        // A warning surviving from a previous process has to go now, not once billing settles -
+        // A warning surviving from a previous process has to go now, not once billing settles:
         // the process may exit before that ever happens.
         val h = harness(enabled = false, armed = false, isPro = false, isSettled = false)
         val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))

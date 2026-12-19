@@ -49,16 +49,24 @@ internal class GeneralSettingsViewModelTest : BaseTest() {
 
     // TestScope extension: safeStateIn uses WhileSubscribed(5000), so without a live subscriber
     // vm.state stays at its initialValue and every assertion below would read State() defaults.
+    private fun <T> writable(stored: T): DataStoreValue<T> = mockk(relaxed = true) {
+        every { flow } returns MutableStateFlow(stored)
+    }
+
     private fun TestScope.harness(
         summaryAutoShow: Boolean = true,
+        isPro: Boolean = true,
+        themeMode: DataStoreValue<ThemeMode> = writable(ThemeMode.DARK),
+        themeStyle: DataStoreValue<ThemeStyle> = writable(ThemeStyle.MEDIUM_CONTRAST),
+        themeColor: DataStoreValue<ThemeColor> = writable(ThemeColor.SUNSET),
     ): Harness {
         val autoShowSetting = mockBool(summaryAutoShow)
         val generalSettings = mockk<GeneralSettings>(relaxed = true).apply {
             every { enableDashboardOneClick } returns mockDataStoreValue(true)
             every { shortcutOneClickEnabled } returns mockDataStoreValue(true)
-            every { themeMode } returns mockDataStoreValue(ThemeMode.SYSTEM)
-            every { themeStyle } returns mockDataStoreValue(ThemeStyle.DEFAULT)
-            every { themeColor } returns mockDataStoreValue(ThemeColor.GREEN)
+            every { this@apply.themeMode } returns themeMode
+            every { this@apply.themeStyle } returns themeStyle
+            every { this@apply.themeColor } returns themeColor
             every { usePreviews } returns mockDataStoreValue(true)
             every { romTypeDetection } returns mockDataStoreValue(RomType.AUTO)
             every { isUpdateCheckEnabled } returns mockDataStoreValue(true)
@@ -84,7 +92,7 @@ internal class GeneralSettingsViewModelTest : BaseTest() {
             every { currentLocales } returns MutableStateFlow(mockk<LocaleList>(relaxed = true))
         }
         val proInfo = mockk<UpgradeRepo.Info>(relaxed = true).apply {
-            every { isPro } returns true
+            every { this@apply.isPro } returns isPro
         }
         val upgradeRepo = mockk<UpgradeRepo>(relaxed = true).apply {
             every { upgradeInfo } returns MutableStateFlow(proInfo)
@@ -106,6 +114,52 @@ internal class GeneralSettingsViewModelTest : BaseTest() {
         }
 
         return Harness(vm = vm, autoShowSetting = autoShowSetting)
+    }
+
+    @Test
+    fun `without Pro the theme rows show the default theme`() = runTest2 {
+        val h = harness(isPro = false)
+        advanceUntilIdle()
+
+        h.vm.state.first().apply {
+            themeMode shouldBe ThemeMode.SYSTEM
+            themeStyle shouldBe ThemeStyle.DEFAULT
+            themeColor shouldBe ThemeColor.GREEN
+        }
+    }
+
+    @Test
+    fun `without Pro theme changes leave every stored theme value alone`() = runTest2 {
+        val mode = writable(ThemeMode.DARK)
+        val style = writable(ThemeStyle.MEDIUM_CONTRAST)
+        val color = writable(ThemeColor.SUNSET)
+        val h = harness(isPro = false, themeMode = mode, themeStyle = style, themeColor = color)
+
+        h.vm.setThemeMode(ThemeMode.LIGHT)
+        h.vm.setThemeStyle(ThemeStyle.HIGH_CONTRAST)
+        h.vm.setThemeColor(ThemeColor.AMOLED)
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { mode.update(any()) }
+        coVerify(exactly = 0) { style.update(any()) }
+        coVerify(exactly = 0) { color.update(any()) }
+    }
+
+    @Test
+    fun `a Pro user's theme changes are all saved`() = runTest2 {
+        val mode = writable(ThemeMode.DARK)
+        val style = writable(ThemeStyle.MEDIUM_CONTRAST)
+        val color = writable(ThemeColor.SUNSET)
+        val h = harness(isPro = true, themeMode = mode, themeStyle = style, themeColor = color)
+
+        h.vm.setThemeMode(ThemeMode.LIGHT)
+        h.vm.setThemeStyle(ThemeStyle.HIGH_CONTRAST)
+        h.vm.setThemeColor(ThemeColor.AMOLED)
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { mode.update(any()) }
+        coVerify(exactly = 1) { style.update(any()) }
+        coVerify(exactly = 1) { color.update(any()) }
     }
 
     @Test

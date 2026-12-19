@@ -179,10 +179,24 @@ class UninstallWatcherControlTest : BaseTest() {
     }
 
     @Test
-    fun `an unsettled entitlement leaves the component untouched`() = runTest2 {
+    fun `an unsettled entitlement without Pro disables the component`() = runTest2 {
         val h = harness(
             isWatcherEnabled = true,
             entitlement = info(isPro = false, isSettled = false),
+            componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+        )
+
+        h.control.start()
+        runCurrent()
+
+        h.verifyWrites(disabled = 1)
+    }
+
+    @Test
+    fun `an unsettled entitlement kept Pro by grace keeps the component enabled`() = runTest2 {
+        val h = harness(
+            isWatcherEnabled = true,
+            entitlement = info(isPro = true, isSettled = false),
             componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
         )
 
@@ -193,7 +207,7 @@ class UninstallWatcherControlTest : BaseTest() {
     }
 
     @Test
-    fun `a settled entitlement carrying an error leaves the component untouched`() = runTest2 {
+    fun `a failed lookup without Pro disables the component`() = runTest2 {
         val h = harness(
             isWatcherEnabled = true,
             entitlement = info(isPro = false, isSettled = true, error = IllegalStateException("cache read failed")),
@@ -203,7 +217,7 @@ class UninstallWatcherControlTest : BaseTest() {
         h.control.start()
         runCurrent()
 
-        verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
+        h.verifyWrites(disabled = 1)
     }
 
     @Test
@@ -230,6 +244,7 @@ class UninstallWatcherControlTest : BaseTest() {
 
         h.control.start()
         runCurrent()
+        // Already disabled, so loading without Pro writes nothing.
         verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
 
         h.upgradeFlow.value = info(isPro = true)

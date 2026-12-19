@@ -8,6 +8,7 @@ import eu.darken.sdmse.common.datastore.DataStoreValue
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.common.upgrade.core.billing.BillingData
 import eu.darken.sdmse.common.upgrade.core.billing.BillingManager
+import eu.darken.sdmse.common.upgrade.core.billing.GplayBillingUnavailableException
 import eu.darken.sdmse.common.upgrade.core.billing.GplayServiceUnavailableException
 import eu.darken.sdmse.common.upgrade.core.billing.ItemAlreadyOwnedBillingException
 import eu.darken.sdmse.common.upgrade.core.billing.PendingPurchaseBillingException
@@ -42,6 +43,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.test.advanceUntilIdle
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
@@ -49,6 +52,7 @@ import testhelpers.coroutine.runTest2
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
+import kotlin.time.Duration.Companion.days
 
 class UpgradeRepoGplayTest : BaseTest() {
 
@@ -60,13 +64,15 @@ class UpgradeRepoGplayTest : BaseTest() {
     private lateinit var lastProAtMock: DataStoreValue<Long>
     private lateinit var lastProSkuMock: DataStoreValue<String>
     private lateinit var proUnconfirmedMock: DataStoreValue<Long>
+    private lateinit var lastAbsentMock: DataStoreValue<Long>
 
     // Builds a repo whose stored last-Pro timestamp is `lastProAt`. The Unconfined scope runs the
     // init collectors (grace stamping, async already-owned) eagerly against the stubbed flows.
     private fun repo(
         lastProAt: Long,
         lastSku: String = "",
-        billingData: BillingData = BillingData(emptySet()),
+        // Without a complete lookup by default: the grace cases are about Play not answering fully.
+        billingData: BillingData = BillingData(emptySet(), isComplete = false),
         billingDataFlow: Flow<BillingData>? = null,
         freshBillingData: BillingManager.FreshData? = null,
         purchaseFailures: List<BillingResult> = emptyList(),
@@ -74,6 +80,8 @@ class UpgradeRepoGplayTest : BaseTest() {
         proUnconfirmedSince: Long = 0L,
         connectionFailures: Flow<Long> = emptyFlow(),
         failureSettled: Flow<Boolean> = flowOf(false),
+        billingUnavailable: Flow<Boolean> = flowOf(false),
+        lastAbsentAt: Long = 0L,
         // The cache-backed flows are dereferenced during construction, so a test that needs a
         // FAILING one has to install it here — overriding the mock afterwards is too late.
         lastProAtFlow: Flow<Long>? = null,
@@ -84,6 +92,7 @@ class UpgradeRepoGplayTest : BaseTest() {
             (freshBillingData?.let { flowOf(it) } ?: emptyFlow())
         every { billingManager.connectionFailures } returns connectionFailures
         every { billingManager.isFailureSettled } returns failureSettled
+        every { billingManager.isBillingUnavailable } returns billingUnavailable
         // A hot flow lets a test drive async already-owned events AFTER construction, e.g. while an
         // earlier recovery is still in flight; the cold list covers the static wiring cases.
         every { billingManager.purchaseFailures } returns when {
@@ -103,7 +112,12 @@ class UpgradeRepoGplayTest : BaseTest() {
             every { flow } returns (proUnconfirmedFlow ?: flowOf(proUnconfirmedSince))
         }
         every { billingCache.proUnconfirmedSince } returns proUnconfirmedMock
+        lastAbsentMock = mockk<DataStoreValue<Long>>(relaxed = true).apply {
+            every { flow } returns flowOf(lastAbsentAt)
+        }
+        every { billingCache.lastAbsentAt } returns lastAbsentMock
         coJustRun { billingCache.stampLastProState(any(), any()) }
+        coJustRun { billingCache.stampLastAbsent(any()) }
         return UpgradeRepoGplay(scope, billingManager, billingCache, curriculumVitae, ackScheduler)
     }
 
@@ -126,6 +140,112 @@ class UpgradeRepoGplayTest : BaseTest() {
     private fun pendingPurchase(productId: String = OurSku.Iap.PRO_UPGRADE.id) = mockk<Purchase>().apply {
         every { products } returns listOf(productId)
         every { purchaseTime } returns 1_000L
+    }
+
+    private val now get() = System.currentTimeMillis()
+
+    @Test fun `a complete answer without a purchase is free even with recent Pro history`() = runTest2 {
+        val repo = repo(lastProAt = now - 1_000L, billingData = BillingData(emptySet(), isComplete = true))
+
+        repo.upgradeInfo.first { it.isSettled }.isPro shouldBe false
+    }
+
+    @Test fun `a missing or partial answer keeps recent Pro history Pro`() = runTest2 {
+        repo(lastProAt = now - 1_000L, billingDataFlow = emptyFlow(), failureSettled = flowOf(true))
+            .upgradeInfo.first().isPro shouldBe true
+        repo(lastProAt = now - 1_000L, billingData = BillingData(emptySet(), isComplete = false))
+            .upgradeInfo.first().isPro shouldBe true
+    }
+
+    @Test fun `a missing or partial answer without Pro history is free`() = runTest2 {
+        repo(lastProAt = 0L, billingDataFlow = emptyFlow(), failureSettled = flowOf(true))
+            .upgradeInfo.first().isPro shouldBe false
+        repo(lastProAt = 0L, billingData = BillingData(emptySet(), isComplete = false))
+            .upgradeInfo.first().isPro shouldBe false
+    }
+
+    @Test fun `Pro history spent by a later complete "no purchase" gives no grace in an outage`() = runTest2 {
+        val repo = repo(
+            lastProAt = now - 2_000L,
+            lastAbsentAt = now - 1_000L,
+            billingDataFlow = emptyFlow(),
+            failureSettled = flowOf(true),
+        )
+
+        repo.upgradeInfo.first().isPro shouldBe false
+    }
+
+    @Test fun `billing unavailable on the device gives no grace`() = runTest2 {
+        val repo = repo(
+            lastProAt = now - 1_000L,
+            billingDataFlow = emptyFlow(),
+            failureSettled = flowOf(true),
+            billingUnavailable = flowOf(true),
+        )
+
+        repo.upgradeInfo.first { it.isSettled }.isPro shouldBe false
+    }
+
+    @Test fun `billing unavailable overrides a purchase an earlier connection reported`() = runTest2 {
+        val repo = repo(
+            lastProAt = now - 1_000L,
+            billingData = BillingData(setOf(proPurchase())),
+            billingUnavailable = flowOf(true),
+        )
+
+        repo.upgradeInfo.first().isPro shouldBe false
+    }
+
+    @Test fun `a purchase that isn't a current answer only counts as history`() = runTest2 {
+        // Kept from a dropped connection, or from the failed type of a partial lookup.
+        val kept = BillingData(setOf(proPurchase()), isComplete = false, isCurrent = false)
+        repo(lastProAt = now - 1_000L, billingData = kept)
+            .upgradeInfo.first { it.isSettled }.isPro shouldBe true
+        repo(lastProAt = now - 40.days.inWholeMilliseconds, billingData = kept)
+            .upgradeInfo.first { it.isSettled }.isPro shouldBe false
+    }
+
+    @Test fun `a confirmation stamped after the answer re-evaluates`() = runTest2 {
+        val lastProAt = MutableStateFlow(0L)
+        val repo = repo(
+            lastProAt = 0L,
+            lastProAtFlow = lastProAt,
+            billingDataFlow = emptyFlow(),
+            failureSettled = flowOf(true),
+        )
+        repo.upgradeInfo.first().isPro shouldBe false
+
+        lastProAt.value = now - 1_000L
+
+        repo.upgradeInfo.first { it.isPro } shouldNotBe null
+    }
+
+    @Test fun `grace ends on its own when the window runs out`() = runTest2 {
+        // Subscription window (no IAP stored): 7 days after the confirmation, 300ms from now. The repo
+        // waits on its own real-time scope, so this waits in real time too.
+        val repo = repo(
+            lastProAt = now - 7.days.inWholeMilliseconds + 300L,
+            billingDataFlow = emptyFlow(),
+            failureSettled = flowOf(true),
+        )
+
+        repo.upgradeInfo.first().isPro shouldBe true
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000L) { repo.upgradeInfo.first { !it.isPro } }
+        }
+    }
+
+    @Test fun `a full snapshot without a purchase records the confirmed absence`() = runTest2 {
+        repo(
+            lastProAt = 0L,
+            freshBillingData = BillingManager.FreshData(
+                data = BillingData(emptySet()),
+                isFullSnapshot = true,
+                occurredAt = 4242L,
+            ),
+        )
+
+        coVerify { billingCache.stampLastAbsent(4242L) }
     }
 
     @Test fun `test upgrade info pro status mapping`() {
@@ -186,8 +306,8 @@ class UpgradeRepoGplayTest : BaseTest() {
     @Test fun `the grace-substituted info keeps the pending payment visible`() = runTest2 {
         // The audience that needs the explanation most: Pro is running on grace while Play is still
         // processing the payment that will renew it. Dropping the data here (as the grace branch
-        // used to) left them with a silent screen.
-        coEvery { billingManager.refresh() } returns BillingData(emptySet(), setOf(pendingPurchase()))
+        // used to) left them with a silent screen. Grace needs a partial answer: a complete one decides.
+        coEvery { billingManager.refresh() } returns BillingData(emptySet(), setOf(pendingPurchase()), isComplete = false)
 
         val outcome = repo(lastProAt = System.currentTimeMillis() - 1_000).restorePurchaseNow()
 
@@ -211,7 +331,7 @@ class UpgradeRepoGplayTest : BaseTest() {
         // carries the refresh's commit time.
         val failures = MutableSharedFlow<Long>(extraBufferCapacity = 1)
         val confirmedAt = System.currentTimeMillis() - 1_000
-        coEvery { billingManager.refresh() } returns BillingData(emptySet(), setOf(pendingPurchase()))
+        coEvery { billingManager.refresh() } returns BillingData(emptySet(), setOf(pendingPurchase()), isComplete = false)
         val repo = repo(lastProAt = confirmedAt, connectionFailures = failures)
 
         repo.restorePurchaseNow().info.isPro shouldBe true
@@ -272,10 +392,24 @@ class UpgradeRepoGplayTest : BaseTest() {
         repo(lastProAt = 0L).restorePurchaseNow().info.isPro shouldBe true
     }
 
-    @Test fun `restore keeps pro within grace when the query comes back empty`() = runTest2 {
+    @Test fun `a restore whose complete query comes back empty ends grace`() = runTest2 {
         coEvery { billingManager.refresh() } returns BillingData(emptySet())
 
+        repo(lastProAt = System.currentTimeMillis() - 1_000).restorePurchaseNow().info.isPro shouldBe false
+    }
+
+    @Test fun `a restore whose query only half answers keeps pro within grace`() = runTest2 {
+        coEvery { billingManager.refresh() } returns BillingData(emptySet(), isComplete = false)
+
         repo(lastProAt = System.currentTimeMillis() - 1_000).restorePurchaseNow().info.isPro shouldBe true
+    }
+
+    @Test fun `a restore that hits BILLING_UNAVAILABLE gets no grace`() = runTest2 {
+        coEvery { billingManager.refresh() } throws GplayBillingUnavailableException(RuntimeException("no Play"))
+
+        shouldThrow<GplayBillingUnavailableException> {
+            repo(lastProAt = System.currentTimeMillis() - 1_000).restorePurchaseNow()
+        }
     }
 
     @Test fun `restore is not pro when the query is empty and grace has expired`() = runTest2 {
@@ -300,7 +434,7 @@ class UpgradeRepoGplayTest : BaseTest() {
     }
 
     @Test fun `permanent IAP keeps grace well beyond the subscription window`() = runTest2 {
-        coEvery { billingManager.refresh() } returns BillingData(emptySet())
+        coEvery { billingManager.refresh() } returns BillingData(emptySet(), isComplete = false)
         // 20 days ago: past the 7-day subscription window, but within the 30-day IAP window.
         val twentyDaysAgo = System.currentTimeMillis() - Duration.ofDays(20).toMillis()
 
@@ -775,7 +909,7 @@ class UpgradeRepoGplayTest : BaseTest() {
             every { products } returns listOf("some.unknown.product")
             every { purchaseTime } returns 1_000L
         }
-        coEvery { billingManager.refresh() } returns BillingData(setOf(unknown))
+        coEvery { billingManager.refresh() } returns BillingData(setOf(unknown), isComplete = false)
 
         repo(lastProAt = System.currentTimeMillis() - 1_000).restorePurchaseNow().info.isPro shouldBe true
     }
@@ -910,14 +1044,14 @@ class UpgradeRepoGplayTest : BaseTest() {
         outcome.info.isPro shouldBe true
     }
 
-    @Test fun `a successful empty query is reported as checked even when grace keeps pro`() = runTest2 {
+    @Test fun `a successful empty query is reported as checked and ends grace`() = runTest2 {
         // Mirror image of the test above: Play DID answer, so escalation copy is warranted.
         coEvery { billingManager.refresh() } returns BillingData(emptySet())
 
         val outcome = repo(lastProAt = System.currentTimeMillis() - 1_000).restorePurchaseNow()
 
         outcome.shouldBeInstanceOf<UpgradeRepoGplay.RestoreOutcome.Checked>()
-        outcome.info.isPro shouldBe true
+        outcome.info.isPro shouldBe false
     }
 
     @Test fun `after a failure the seed settles before the data lands - accepted residual`() = runTest2 {
@@ -948,9 +1082,11 @@ class UpgradeRepoGplayTest : BaseTest() {
             every { products } returns listOf("some.unknown.product")
             every { purchaseTime } returns 1_000L
         }
-        val repo = repo(lastProAt = 0L, billingData = BillingData(setOf(unknown)))
+        val repo = repo(lastProAt = 0L, billingData = BillingData(setOf(unknown), isComplete = false))
 
-        repo.upgradeInfo.first { it.isSettled }.isPro shouldBe false
+        val info = repo.upgradeInfo.first { it.isSettled }
+        info.isPro shouldBe false
+        info.isLookupComplete shouldBe false
     }
 
     // endregion
