@@ -168,8 +168,7 @@ class AnalyzerSettingsViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `a non-Pro user sees the stored value but the row renders unchecked`() = runTest2 {
-        // The screen renders `isPro && notificationEnabled`, so the stored value stays intact.
+    fun `a non-Pro user sees the stored value`() = runTest2 {
         val h = harness(notificationEnabled = true, isPro = false)
         advanceUntilIdle()
 
@@ -197,6 +196,18 @@ class AnalyzerSettingsViewModelTest : BaseTest() {
         advanceUntilIdle()
 
         h.vm.setNotificationEnabled(true)
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { h.notificationEnabled.update(any()) }
+    }
+
+
+    @Test
+    fun `a non-Pro user cannot turn off a stored warning`() = runTest2 {
+        val h = harness(notificationEnabled = true, isPro = false)
+        advanceUntilIdle()
+
+        h.vm.setNotificationEnabled(false)
         advanceUntilIdle()
 
         coVerify(exactly = 0) { h.notificationEnabled.update(any()) }

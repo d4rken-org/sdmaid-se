@@ -19,9 +19,11 @@ fun SettingsPreferenceItem(
     iconPainter: Painter? = null,
     iconTint: Color? = null,
     subtitle: String? = null,
+    disabledReason: String? = null,
     value: String? = null,
     enabled: Boolean = true,
     requiresUpgrade: Boolean = false,
+    showValueArrow: Boolean = true,
     onUpgrade: () -> Unit = {},
     onLongClick: (() -> Unit)? = null,
     focusKey: String? = null,
@@ -36,9 +38,11 @@ fun SettingsPreferenceItem(
         focusKey = focusKey,
         modifier = modifier,
         subtitle = subtitle,
+        disabledReason = disabledReason,
         value = value,
         enabled = enabled,
         requiresUpgrade = requiresUpgrade,
+        showValueArrow = showValueArrow,
     )
 }
 

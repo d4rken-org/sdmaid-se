@@ -30,6 +30,8 @@ import eu.darken.sdmse.common.progress.withProgress
 import eu.darken.sdmse.common.root.RootManager
 import eu.darken.sdmse.common.sharedresource.SharedResource
 import eu.darken.sdmse.common.sharedresource.keepResourceHoldersAlive
+import eu.darken.sdmse.common.upgrade.UpgradeRepo
+import eu.darken.sdmse.common.upgrade.isProSettled
 import eu.darken.sdmse.common.user.UserManager2
 import eu.darken.sdmse.corpsefinder.core.filter.CorpseFilter
 import eu.darken.sdmse.corpsefinder.core.tasks.CorpseFinderDeleteTask
@@ -72,6 +74,7 @@ class CorpseFinder @Inject constructor(
     private val userManager: UserManager2,
     private val pkgOps: PkgOps,
     private val watcherNotifications: WatcherNotifications,
+    private val upgradeRepo: UpgradeRepo,
     rootManager: RootManager,
     settings: CorpseFinderSettings,
     @SetupBinding(SetupModule.Type.INVENTORY) private val inventorySetupCheck: SetupHeartbeat,
@@ -116,7 +119,18 @@ class CorpseFinder @Inject constructor(
         internalData.value = null
     }
 
-    override suspend fun submit(task: SDMTool.Task): SDMTool.Task.Result = toolLock.withLock {
+    override suspend fun submit(task: SDMTool.Task): SDMTool.Task.Result {
+        // Pro feature, checked for every watcher event: the uninstall broadcast and the notification's
+        // delete action can arrive before the receiver is switched off for a lapsed user. Checked before
+        // toolLock so the (possibly waiting) Pro check never blocks other submits.
+        if (task is UninstallWatcherTask && !upgradeRepo.isProSettled()) {
+            log(TAG, WARN) { "submit() skipped, the uninstall watcher requires Pro: $task" }
+            return UninstallWatcherTask.Success(foundItems = 0, affectedSpace = 0L, affectedPaths = emptySet())
+        }
+        return performTask(task)
+    }
+
+    private suspend fun performTask(task: SDMTool.Task): SDMTool.Task.Result = toolLock.withLock {
         task as CorpseFinderTask
         log(TAG, INFO) { "submit($task) starting..." }
         updateProgress { Progress.Data() }

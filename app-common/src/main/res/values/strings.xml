@@ -30,6 +30,7 @@
     <string name="general_fix_action">Fix</string>
     <string name="general_set_up_action">Set up</string>
     <string name="general_unavailable_label">Unavailable</string>
+    <string name="general_requires_upgrade_label">Requires upgrade</string>
     <string name="general_edit_action">Edit</string>
     <string name="general_edit_x_action">Edit %s</string>
     <string name="general_add_action">Add</string>

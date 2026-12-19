@@ -4,9 +4,9 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -184,22 +184,25 @@ class AppControlSettingsScreenTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `non-Pro multi-user row renders the switch as unchecked regardless of stored value`() {
-        // Production behaviour: even if `multiUserEnabled` is true in storage, the UI must show
-        // unchecked when isPro=false (so non-Pro users don't see a misleading "you have this
-        // enabled" state). The state still has multiUserEnabled=true in this test to prove that
-        // the UI overrides the stored value rather than just reflecting it.
+    fun `non-Pro multi-user row with a stored on value is still a button to the upgrade`() {
+        var changed: Boolean? = null
+        var badgeClicks = 0
         composeRule.setSettingsScreen(
-            AppControlSettingsViewModel.State(
+            state = AppControlSettingsViewModel.State(
                 isPro = false,
                 multiUserEnabled = true,
                 canIncludeMultiUser = false,
             ),
+            onMultiUserChanged = { changed = it },
+            onMultiUserBadgeClick = { badgeClicks++ },
         )
 
-        // The "Include other users" label exists.
         composeRule.scrollToText("Include other users")
-        composeRule.onAllNodesWithText("Include other users").fetchSemanticsNodes().size shouldBeAtLeast 1
+        composeRule.onAllNodes(isToggleable() and hasText("Include other users")).assertCountEquals(0)
+        composeRule.onNodeWithText("Include other users").performClick()
+
+        changed shouldBe null
+        badgeClicks shouldBe 1
     }
 
     @Test
@@ -213,9 +216,5 @@ class AppControlSettingsScreenTest : BaseComposeRobolectricTest() {
 
     private infix fun <T> T.shouldBe(expected: T) {
         if (this != expected) throw AssertionError("Expected <$expected> but was <$this>")
-    }
-
-    private infix fun Int.shouldBeAtLeast(min: Int) {
-        if (this < min) throw AssertionError("Expected at least $min but was $this")
     }
 }

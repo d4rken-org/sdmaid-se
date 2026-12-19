@@ -230,6 +230,18 @@ class CorpseFinderSettingsViewModelTest : BaseTest() {
         coVerify(exactly = 0) { h.values.isWatcherEnabled.update(any()) }
     }
 
+
+    @Test
+    fun `a non-Pro user cannot turn off a stored watcher`() = runTest2 {
+        val h = harness(isPro = false, isWatcherEnabled = true)
+        h.vm.state.first()
+
+        h.vm.setWatcherEnabled(false)
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { h.values.isWatcherEnabled.update(any()) }
+    }
+
     @Test
     fun `setWatcherEnabled writes through when pro`() = runTest2 {
         val h = harness(isPro = true)

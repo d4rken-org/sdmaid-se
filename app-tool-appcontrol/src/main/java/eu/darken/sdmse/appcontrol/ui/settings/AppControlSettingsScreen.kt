@@ -127,7 +127,7 @@ internal fun AppControlSettingsScreen(
                     icon = Icons.TwoTone.Groups,
                     title = stringResource(CommonR.string.general_include_multiuser_label),
                     subtitle = multiUserSummary,
-                    // Non-Pro users see an unchecked switch regardless of the stored value.
+                    // The effective state, which is off without Pro.
                     checked = state.isPro && state.multiUserEnabled,
                     onCheckedChange = onMultiUserChanged,
                     onBadgeClick = {

@@ -2,8 +2,11 @@ package eu.darken.sdmse.corpsefinder.ui.settings
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -21,6 +24,8 @@ class CorpseFinderSettingsScreenTest : BaseComposeRobolectricTest() {
 
     private fun ComposeContentTestRule.setSettingsScreen(
         state: CorpseFinderSettingsViewModel.State,
+        onWatcherChanged: (Boolean) -> Unit = {},
+        onWatcherBadgeClick: () -> Unit = {},
         onFilterSdcardChanged: (Boolean) -> Unit = {},
         onIncludeRiskKeeperChanged: (Boolean) -> Unit = {},
         onHelp: () -> Unit = {},
@@ -29,6 +34,8 @@ class CorpseFinderSettingsScreenTest : BaseComposeRobolectricTest() {
             PreviewWrapper {
                 CorpseFinderSettingsScreen(
                     state = state,
+                    onWatcherChanged = onWatcherChanged,
+                    onWatcherBadgeClick = onWatcherBadgeClick,
                     onFilterSdcardChanged = onFilterSdcardChanged,
                     onIncludeRiskKeeperChanged = onIncludeRiskKeeperChanged,
                     onHelp = onHelp,
@@ -58,6 +65,25 @@ class CorpseFinderSettingsScreenTest : BaseComposeRobolectricTest() {
         // "Uninstall watcher" appears twice: once as the category header text and once as the
         // SettingsSwitchItem title. Both are above the fold and visible at startup.
         composeRule.onAllNodesWithText("Uninstall watcher").assertCountEquals(2)
+    }
+
+    @Test
+    fun `non-Pro watcher row opens the upgrade instead of toggling, also with a stored on value`() {
+        var changed: Boolean? = null
+        var badgeClicks = 0
+        composeRule.setSettingsScreen(
+            state = CorpseFinderSettingsViewModel.State(isPro = false, isWatcherEnabled = true),
+            onWatcherChanged = { changed = it },
+            onWatcherBadgeClick = { badgeClicks++ },
+        )
+
+        composeRule.onNode(isToggleable() and hasText("Automatic deletion")).assertIsNotEnabled()
+
+        composeRule.onAllNodes(isToggleable() and hasText("Uninstall watcher")).assertCountEquals(0)
+        composeRule.onNode(hasClickAction() and hasText("Uninstall watcher")).performClick()
+
+        changed shouldBe null
+        badgeClicks shouldBe 1
     }
 
     @Test

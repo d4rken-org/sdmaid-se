@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name_upgrade_postfix" translatable="false">FOSS</string>
+    <!-- Label of the badge next to settings that need the upgrade. Same in every locale. -->
+    <string name="upgrade_badge_label" translatable="false">FOSS</string>
 
 
     <string name="upgrades_dashcard_title">Upgrade SD Maid SE</string>

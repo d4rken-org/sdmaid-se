@@ -141,7 +141,7 @@ internal fun CorpseFinderSettingsScreen(
                     iconPainter = painterResource(UiR.drawable.ic_details_24),
                     title = stringResource(R.string.corpsefinder_watcher_title),
                     subtitle = watcherSummary,
-                    // Matches legacy: unchecked while not pro regardless of stored value.
+                    // The effective state, which is off without Pro.
                     checked = state.isPro && state.isWatcherEnabled,
                     onCheckedChange = onWatcherChanged,
                     requiresUpgrade = !state.isPro,
@@ -155,7 +155,7 @@ internal fun CorpseFinderSettingsScreen(
                     subtitle = stringResource(R.string.corpsefinder_watcher_autodelete_summary),
                     checked = state.isWatcherAutoDeleteEnabled,
                     onCheckedChange = onWatcherAutoDeleteChanged,
-                    // Disabled unless the watcher itself is on (pro-aware view of the flag).
+                    // Disabled unless Pro and the watcher itself is on.
                     enabled = state.isPro && state.isWatcherEnabled,
                 )
             }
