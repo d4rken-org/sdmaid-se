@@ -162,19 +162,19 @@ class AnalyzerSettingsScreenTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `a non-Pro tap on an active warning turns it off`() {
-        var captured: Boolean? = null
+    fun `a non-Pro tap on a stored warning still opens the upgrade flow`() {
+        var toggles = 0
         var upgrades = 0
         composeRule.setSettingsScreen(
             state = AnalyzerSettingsViewModel.State(isPro = false, notificationEnabled = true),
-            onNotificationChanged = { captured = it },
+            onNotificationChanged = { toggles++ },
             onUpgradeClick = { upgrades++ },
         )
 
         composeRule.onNodeWithText("Low space warning").performClick()
 
-        captured shouldBe false
-        upgrades shouldBe 0
+        toggles shouldBe 0
+        upgrades shouldBe 1
     }
 
     @Test

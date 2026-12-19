@@ -100,8 +100,8 @@ class CorpseFinderSettingsViewModel @Inject constructor(
     )
 
     fun setWatcherEnabled(value: Boolean) = launch {
-        // Without Pro the watcher may only be turned off.
-        if (value && !state.value.isPro) return@launch
+        // Without Pro the stored value stays as it is.
+        if (!state.value.isPro) return@launch
         settings.isWatcherEnabled.value(value)
     }
 

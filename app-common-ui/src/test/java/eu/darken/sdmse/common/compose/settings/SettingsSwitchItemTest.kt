@@ -135,24 +135,24 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `a locked row that is on shows it and a tap only turns it off`() {
+    fun `a locked row drawn on is still a button that opens the upgrade screen`() {
         var upgrades = 0
         setContent(checked = true, requiresUpgrade = true, onUpgrade = { upgrades++ })
 
+        composeRule.onAllNodes(isToggleable()).assertCountEquals(0)
         composeRule.onNodeWithTag(TAG).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text } shouldBe
             listOf(TITLE, "Requires upgrade", "PRO", SUBTITLE)
-        composeRule.onNode(isToggleable() and switchRole).assertIsOn().performClick()
+        composeRule.onNodeWithTag(TAG).performClick()
 
         composeRule.runOnIdle {
-            changes shouldBe listOf(false)
-            upgrades shouldBe 0
+            upgrades shouldBe 1
+            changes.shouldBeEmpty()
         }
     }
 
     @Test
-    fun `a locked row keeps D-pad focus when the tap turns it off`() {
-        var checked by mutableStateOf(true)
-        var upgrades = 0
+    fun `a row keeps D-pad focus when it becomes locked`() {
+        var locked by mutableStateOf(false)
         composeRule.setContent {
             PreviewWrapper {
                 CompositionLocalProvider(LocalInputModeManager provides KeyboardInputModeManager) {
@@ -163,33 +163,26 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
                             modifier = Modifier.testTag(TAG),
                             title = TITLE,
                             subtitle = SUBTITLE,
-                            checked = checked,
-                            onCheckedChange = { checked = it },
-                            requiresUpgrade = true,
-                            onUpgrade = { upgrades++ },
+                            checked = true,
+                            onCheckedChange = { changes += it },
+                            requiresUpgrade = locked,
                         )
                     }
                 }
             }
         }
 
-        composeRule.onNodeWithTag(TAG).requestFocus().assertIsFocused().performClick()
+        composeRule.onNodeWithTag(TAG).requestFocus().assertIsFocused()
 
-        composeRule.runOnIdle { checked shouldBe false }
+        composeRule.runOnIdle { locked = true }
         composeRule.onAllNodes(isToggleable() and hasTestTag(TAG)).assertCountEquals(0)
         composeRule.onNodeWithTag(TAG)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
             .assertIsFocused()
-            .performClick()
-
-        composeRule.runOnIdle {
-            checked shouldBe false
-            upgrades shouldBe 1
-        }
     }
 
     @Test
-    fun `a locked row that is off never turns on, also without an upgrade handler`() {
+    fun `a locked row never toggles, also without an upgrade handler`() {
         composeRule.setContent {
             PreviewWrapper {
                 SettingsSwitchItem(

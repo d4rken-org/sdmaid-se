@@ -3,7 +3,6 @@ package eu.darken.sdmse.corpsefinder.ui.settings
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -69,7 +68,7 @@ class CorpseFinderSettingsScreenTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `non-Pro watcher row shows the stored on state and a tap only turns it off`() {
+    fun `non-Pro watcher row opens the upgrade instead of toggling, also with a stored on value`() {
         var changed: Boolean? = null
         var badgeClicks = 0
         composeRule.setSettingsScreen(
@@ -78,23 +77,7 @@ class CorpseFinderSettingsScreenTest : BaseComposeRobolectricTest() {
             onWatcherBadgeClick = { badgeClicks++ },
         )
 
-        // The dependent row stays disabled without Pro, even though the watcher shows on.
         composeRule.onNode(isToggleable() and hasText("Automatic deletion")).assertIsNotEnabled()
-        composeRule.onNode(isToggleable() and hasText("Uninstall watcher")).assertIsOn().performClick()
-
-        changed shouldBe false
-        badgeClicks shouldBe 0
-    }
-
-    @Test
-    fun `non-Pro watcher row that is off opens the upgrade instead of toggling`() {
-        var changed: Boolean? = null
-        var badgeClicks = 0
-        composeRule.setSettingsScreen(
-            state = CorpseFinderSettingsViewModel.State(isPro = false, isWatcherEnabled = false),
-            onWatcherChanged = { changed = it },
-            onWatcherBadgeClick = { badgeClicks++ },
-        )
 
         composeRule.onAllNodes(isToggleable() and hasText("Uninstall watcher")).assertCountEquals(0)
         composeRule.onNode(hasClickAction() and hasText("Uninstall watcher")).performClick()

@@ -202,19 +202,6 @@ class AnalyzerSettingsViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `a non-Pro user can turn the warning off`() = runTest2 {
-        val h = harness(notificationEnabled = true, isPro = false)
-        advanceUntilIdle()
-
-        h.vm.setNotificationEnabled(false)
-        advanceUntilIdle()
-
-        val captured = slot<(Boolean) -> Boolean?>()
-        coVerify(exactly = 1) { h.notificationEnabled.update(capture(captured)) }
-        captured.captured(true) shouldBe false
-    }
-
-    @Test
     fun `help opens the docs page`() = runTest2 {
         val h = harness()
 

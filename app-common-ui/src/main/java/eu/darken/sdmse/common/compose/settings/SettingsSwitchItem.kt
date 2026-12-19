@@ -27,19 +27,14 @@ fun SettingsSwitchItem(
     focusKey: String? = null,
     content: @Composable (() -> Unit)? = null,
 ) {
-    // A locked row shows the stored state. Locked and off it is a plain button that opens the upgrade and
-    // MUST never turn the feature on. Locked and on, a tap can only turn it off, then it is locked off.
-    val lockedOff = requiresUpgrade && !checked
+    // A locked row is a plain button that opens the upgrade and MUST never reach onCheckedChange. Its
+    // disabled switch shows [checked], which callers pass as the effective state of the locked feature.
     SettingsBaseItem(
         icon = icon,
         iconPainter = iconPainter,
         title = title,
-        onClick = when {
-            lockedOff -> onUpgrade
-            requiresUpgrade -> { { onCheckedChange(false) } }
-            else -> { { onCheckedChange(!checked) } }
-        },
-        checked = if (lockedOff) null else checked,
+        onClick = if (requiresUpgrade) onUpgrade else { { onCheckedChange(!checked) } },
+        checked = if (requiresUpgrade) null else checked,
         modifier = modifier,
         focusKey = focusKey,
         subtitle = subtitle,

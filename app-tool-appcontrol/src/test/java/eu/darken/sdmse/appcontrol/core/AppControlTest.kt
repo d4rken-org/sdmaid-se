@@ -27,6 +27,7 @@ import eu.darken.sdmse.common.pkgs.features.Installed
 import eu.darken.sdmse.common.progress.Progress
 import eu.darken.sdmse.common.root.RootManager
 import eu.darken.sdmse.common.sharedresource.SharedResource
+import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.common.user.UserHandle2
 import eu.darken.sdmse.common.user.UserManager2
 import eu.darken.sdmse.common.user.UserProfile2
@@ -48,6 +49,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -114,6 +116,7 @@ class AppControlTest : BaseTest() {
         appsReturnedByScan: Set<AppInfo> = emptySet(),
         usageStatsSetupModuleOverride: SetupModule? = null,
         storageSetupModuleOverride: SetupModule? = null,
+        isPro: Boolean = true,
     ): Setup {
         val appScan = mockk<AppScan>().apply {
             every { sharedResource } returns SharedResource.createKeepAlive("appScan", keepAliveScope)
@@ -171,6 +174,16 @@ class AppControlTest : BaseTest() {
             appExporter?.let { every { get() } returns it }
         }
 
+        val upgradeInfo = mockk<UpgradeRepo.Info>().apply {
+            every { this@apply.isPro } returns isPro
+            every { isSettled } returns true
+            every { error } returns null
+        }
+        val upgradeRepo = mockk<UpgradeRepo>(relaxed = true).apply {
+            // Hot and never-completing like the production repos, so the Pro gate can deny.
+            every { this@apply.upgradeInfo } returns MutableStateFlow(upgradeInfo)
+        }
+
         val appControl = AppControl(
             appScope = keepAliveScope,
             userManager = userManager,
@@ -188,6 +201,7 @@ class AppControlTest : BaseTest() {
             appInventorySetupModule = appInventorySetupModule,
             automationManager = automationSubmitter,
             appScan = appScan,
+            upgradeRepo = upgradeRepo,
         )
         return Setup(
             appControl = appControl,
@@ -311,6 +325,17 @@ class AppControlTest : BaseTest() {
         val rooted = setupAppControl(useRoot = true)
         rooted.appControl.submit(buildScanTask(includeMultiUser = true))
         rooted.appControl.dataFromState()!!.hasIncludedMultiUser shouldBe true
+    }
+
+    @Test
+    fun `without Pro a stored multi-user setting scans only the current user`() = runTest2 {
+        val setup = setupAppControl(useRoot = true, isPro = false)
+
+        setup.appControl.submit(buildScanTask(includeMultiUser = true))
+
+        coVerify { setup.appScan.allApps(systemUserHandle, any(), any(), any()) }
+        coVerify(exactly = 0) { setup.appScan.allApps(null, any(), any(), any()) }
+        setup.appControl.dataFromState()!!.hasIncludedMultiUser shouldBe false
     }
 
     // ─────────────────────────── scan returns Result with item count ───────────────────────────

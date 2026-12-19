@@ -50,6 +50,8 @@ import eu.darken.sdmse.common.root.RootManager
 import eu.darken.sdmse.common.root.canUseRootNow
 import eu.darken.sdmse.common.sharedresource.SharedResource
 import eu.darken.sdmse.common.sharedresource.keepResourceHoldersAlive
+import eu.darken.sdmse.common.upgrade.UpgradeRepo
+import eu.darken.sdmse.common.upgrade.isProSettled
 import eu.darken.sdmse.common.user.UserManager2
 import eu.darken.sdmse.main.core.SDMTool
 import eu.darken.sdmse.setup.IncompleteSetupException
@@ -87,6 +89,7 @@ class AppControl @Inject constructor(
     @SetupBinding(SetupModule.Type.INVENTORY) private val appInventorySetupModule: SetupModule,
     automationManager: AutomationSubmitter,
     private val appScan: AppScan,
+    private val upgradeRepo: UpgradeRepo,
 ) : SDMTool, Progress.Client {
 
     override val sharedResource = SharedResource.createKeepAlive(TAG, appScope)
@@ -171,11 +174,13 @@ class AppControl @Inject constructor(
             }
 
             val curState = state.first()
+            // Pro feature: without Pro only the current user is scanned, whatever the stored setting says.
+            val includeMultiUser = task.includeMultiUser && upgradeRepo.isProSettled()
 
             val appInfos = appScan.withProgress(this) {
                 if (task.refreshPkgCache) refresh()
                 allApps(
-                    user = if (task.includeMultiUser) null else userManager.currentUser().handle,
+                    user = if (includeMultiUser) null else userManager.currentUser().handle,
                     includeActive = task.loadInfoActive && curState.canInfoActive,
                     includeSize = task.loadInfoSize && curState.canInfoSize,
                     includeUsage = task.loadInfoScreenTime && curState.canInfoScreenTime,
@@ -187,7 +192,7 @@ class AppControl @Inject constructor(
                 hasInfoScreenTime = task.loadInfoScreenTime && curState.canInfoScreenTime,
                 hasInfoActive = task.loadInfoActive && curState.canInfoActive,
                 hasInfoSize = task.loadInfoSize && curState.canInfoSize,
-                hasIncludedMultiUser = task.includeMultiUser && curState.canIncludeMultiUser,
+                hasIncludedMultiUser = includeMultiUser && curState.canIncludeMultiUser,
             )
 
             return AppControlScanTask.Result(itemCount = appInfos.size)

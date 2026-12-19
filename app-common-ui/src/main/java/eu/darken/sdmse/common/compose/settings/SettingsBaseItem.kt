@@ -74,12 +74,12 @@ fun SettingsBaseItem(
 
     val role = when {
         checked != null -> Role.Switch
-        // A locked row without a switch state only opens the upgrade screen.
+        // A locked row only opens the upgrade screen.
         requiresUpgrade -> Role.Button
         else -> null
     }
-    // One click element for switch, button and plain rows, so a locked switch that turns off and becomes
-    // a button keeps its focus (SettingsSwitchItemTest pins this).
+    // One click element for switch, button and plain rows, so a switch that becomes locked while focused
+    // keeps its focus (SettingsSwitchItemTest pins this).
     val interaction = if (onLongClick != null) {
         Modifier.combinedClickable(enabled = enabled, role = role, onClick = onClick, onLongClick = onLongClick)
     } else {

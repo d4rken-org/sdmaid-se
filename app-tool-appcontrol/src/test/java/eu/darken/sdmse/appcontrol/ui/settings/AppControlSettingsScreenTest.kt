@@ -2,7 +2,6 @@ package eu.darken.sdmse.appcontrol.ui.settings
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -141,9 +140,9 @@ class AppControlSettingsScreenTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `multi-user row routes to badge handler when not Pro and off`() {
-        // Locked and off, tapping the row should invoke `onMultiUserBadgeClick` (the upgrade route)
-        // instead of `onMultiUserChanged`.
+    fun `multi-user row routes to badge handler when not Pro`() {
+        // The multi-user row uses the upgrade badge for non-Pro users — tapping the row should
+        // invoke `onMultiUserBadgeClick` (the upgrade route) instead of `onMultiUserChanged`.
         var changedCalls = 0
         var badgeClicks = 0
         composeRule.setSettingsScreen(
@@ -159,7 +158,7 @@ class AppControlSettingsScreenTest : BaseComposeRobolectricTest() {
         composeRule.scrollToText("Include other users")
         composeRule.onNodeWithText("Include other users").performClick()
 
-        // Non-Pro and off: tap goes to badge (upgrade), not the value toggle.
+        // Non-Pro: tap goes to badge (upgrade), not the value toggle.
         changedCalls shouldBe 0
         badgeClicks shouldBe 1
     }
@@ -185,7 +184,7 @@ class AppControlSettingsScreenTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `non-Pro multi-user row shows the stored on state and a tap only turns it off`() {
+    fun `non-Pro multi-user row with a stored on value is still a button to the upgrade`() {
         var changed: Boolean? = null
         var badgeClicks = 0
         composeRule.setSettingsScreen(
@@ -199,10 +198,11 @@ class AppControlSettingsScreenTest : BaseComposeRobolectricTest() {
         )
 
         composeRule.scrollToText("Include other users")
-        composeRule.onNode(isToggleable() and hasText("Include other users")).assertIsOn().performClick()
+        composeRule.onAllNodes(isToggleable() and hasText("Include other users")).assertCountEquals(0)
+        composeRule.onNodeWithText("Include other users").performClick()
 
-        changed shouldBe false
-        badgeClicks shouldBe 0
+        changed shouldBe null
+        badgeClicks shouldBe 1
     }
 
     @Test

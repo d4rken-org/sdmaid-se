@@ -141,7 +141,8 @@ internal fun CorpseFinderSettingsScreen(
                     iconPainter = painterResource(UiR.drawable.ic_details_24),
                     title = stringResource(R.string.corpsefinder_watcher_title),
                     subtitle = watcherSummary,
-                    checked = state.isWatcherEnabled,
+                    // The effective state, which is off without Pro.
+                    checked = state.isPro && state.isWatcherEnabled,
                     onCheckedChange = onWatcherChanged,
                     requiresUpgrade = !state.isPro,
                     onUpgrade = onWatcherBadgeClick,
