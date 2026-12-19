@@ -3,7 +3,7 @@
     <string name="app_name_upgrade_postfix">Pro</string>
     <string name="upgrades_dashcard_title">Surclassez SD Maid SE</string>
     <string name="upgrades_dashcard_body">SD Maid SE Pro offre de meilleurs résultats, plus de fonctions et davantage d’options pour une utilisation avancée.</string>
-    <string name="upgrades_dashcard_upgrade_action">Surclassez l’appli</string>
+    <string name="upgrades_dashcard_upgrade_action">Surclasser l’appli</string>
     <string name="upgrades_gplay_unavailable_error_title">Google Play est inaccessible</string>
     <string name="upgrades_gplay_unavailable_error_description">SD Maid ne parvient pas à se connecter à Google Play. L’appli Google Play est-elle installée et à jour ? Une session est-elle ouverte sur cet appareil avec votre compte Google ? Essayez de vider le cache de l’appli Google Play et de redémarrer votre appareil.</string>
     <string name="upgrades_gplay_billing_error_label">Problème avec Google Play</string>
