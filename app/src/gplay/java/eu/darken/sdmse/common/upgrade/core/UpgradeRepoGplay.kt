@@ -577,7 +577,7 @@ class UpgradeRepoGplay @Inject constructor(
         // confirmed purchase into an error episode.
         // Purchases that aren't a current answer (from a connection that is gone) are history: what
         // decides then is grace, through the confirmation they left.
-        val current = this?.let { if (it.isCurrent) it else it.copy(purchases = emptyList()) }
+        val current = this?.withoutHistory()
         val mapped = Info(billingData = current, isSettled = settled)
         if (mapped.upgrades.isNotEmpty()) return mapped
         // Play answered for both product types and found nothing: that is the answer, not an outage.
@@ -604,13 +604,16 @@ class UpgradeRepoGplay @Inject constructor(
         val billingUnavailable: Boolean,
     )
 
+    // Owned purchases of a gone connection don't count; its pending payments stay visible.
+    private fun BillingData.withoutHistory(): BillingData = if (isCurrent) this else copy(purchases = emptyList())
+
     // Play said billing can't work here: not an outage to ride out, so no grace, and whatever an
     // earlier connection reported is history now. A purchase in the current answer still counts: the
-    // verdict can come from an acknowledgement or an offer lookup that failed next to it.
+    // verdict can come from an acknowledgement or an offer lookup that failed next to it. The
+    // start-up placeholder (no data, not settled) stays unsettled.
     private suspend fun BillingState.toUpgradeInfo(): Info {
         if (!billingUnavailable) return data.toUpgradeInfo(settled = settled)
-        val confirmed = Info(billingData = data?.takeIf { it.isCurrent }, isSettled = true)
-        return if (confirmed.upgrades.isNotEmpty()) confirmed else Info(billingData = null, isSettled = true)
+        return Info(billingData = data?.withoutHistory(), isSettled = settled)
     }
 
     private suspend fun graceEndsAt(): Long = billingCache.lastProStateAt.value() + graceWindowMs()

@@ -120,6 +120,7 @@ class BillingManagerTest : BaseTest() {
                 BillingConnection.PurchaseRefresh(
                     purchases = it,
                     confirmed = it,
+                    current = it,
                     hasConfirmedProPurchase = it.isNotEmpty(),
                     isComplete = refreshComplete,
                 )
@@ -137,7 +138,9 @@ class BillingManagerTest : BaseTest() {
     private fun partialRefresh(
         purchases: Collection<Purchase> = emptyList(),
         confirmed: Collection<Purchase> = emptyList(),
+        current: Collection<Purchase> = confirmed,
         hasConfirmedPro: Boolean = false,
+        hasCurrentPro: Boolean = hasConfirmedPro,
         occurredAt: Long = 4242L,
         error: Throwable = GplayServiceUnavailableException(
             BillingClientException(result(BillingResponseCode.ERROR))
@@ -145,7 +148,9 @@ class BillingManagerTest : BaseTest() {
     ) = BillingConnection.PurchaseRefresh(
         purchases = purchases,
         confirmed = confirmed,
+        current = current,
         hasConfirmedProPurchase = hasConfirmedPro,
+        hasCurrentProPurchase = hasCurrentPro,
         isComplete = false,
         occurredAt = occurredAt,
         partialError = error,
@@ -154,6 +159,7 @@ class BillingManagerTest : BaseTest() {
     private fun completeRefresh(purchases: Collection<Purchase> = emptyList()) = BillingConnection.PurchaseRefresh(
         purchases = purchases,
         confirmed = purchases,
+        current = purchases,
         hasConfirmedProPurchase = purchases.isNotEmpty(),
         isComplete = true,
     )
@@ -413,6 +419,26 @@ class BillingManagerTest : BaseTest() {
         )
     }
 
+    @Test fun `a purchase owned in the current answer is not also listed as pending`() = runTest2 {
+        // E.g. an unknown product's older pending event survived a partial lookup that found it owned.
+        val owned = mockk<Purchase>().apply {
+            every { purchaseState } returns PurchaseState.PURCHASED
+            every { purchaseTime } returns 1_000L
+            every { purchaseToken } returns "same"
+            every { isAcknowledged } returns true
+        }
+        val pending = pendingPurchase(token = "same")
+        val manager = manager(
+            connection(
+                purchasesFlow = flowOf(listOf(pending)),
+                ownershipComplete = false,
+                ownershipCurrent = listOf(owned),
+            ),
+        )
+
+        manager.billingData.first() shouldBe BillingData(listOf(owned), isComplete = false, isCurrent = true)
+    }
+
     @Test fun `billing data says whether both product types answered`() = runTest2 {
         manager(connection(ownershipComplete = true)).billingData.first().isComplete shouldBe true
         manager(connection(ownershipComplete = false)).billingData.first().isComplete shouldBe false
@@ -645,7 +671,7 @@ class BillingManagerTest : BaseTest() {
         // arriving user-friendly-MAPPED, the way the refresh path actually delivers it.
         val dead = connection().apply {
             coEvery { refreshPurchases() } returns
-                BillingConnection.PurchaseRefresh(emptyList(), isComplete = true) andThenThrows
+                BillingConnection.PurchaseRefresh(emptyList(), current = emptyList(), isComplete = true) andThenThrows
                 GplayServiceUnavailableException(
                     BillingClientException(result(BillingResponseCode.SERVICE_DISCONNECTED))
                 )
@@ -778,7 +804,7 @@ class BillingManagerTest : BaseTest() {
         // the invalidation tears the connection down, which the connect loop sees as a failure.
         val dead = connection().apply {
             coEvery { refreshPurchases() } returns
-                BillingConnection.PurchaseRefresh(emptyList(), isComplete = true) andThenThrows
+                BillingConnection.PurchaseRefresh(emptyList(), current = emptyList(), isComplete = true) andThenThrows
                 GplayServiceUnavailableException(
                     BillingClientException(result(BillingResponseCode.SERVICE_DISCONNECTED))
                 )
@@ -1024,7 +1050,7 @@ class BillingManagerTest : BaseTest() {
         manager.refresh() shouldBe BillingData(listOf(owned))
     }
 
-    @Test fun `a partial refresh returns only what its queries confirmed, as a current answer`() = runTest2 {
+    @Test fun `a partial refresh returns its current view, events included, as a current answer`() = runTest2 {
         fun owned(token: String) = mockk<Purchase>().apply {
             every { purchaseState } returns PurchaseState.PURCHASED
             every { purchaseTime } returns 1_000L
@@ -1035,18 +1061,25 @@ class BillingManagerTest : BaseTest() {
         // The kept one is the failed type's older snapshot.
         val kept = owned("kept")
         val confirmed = owned("confirmed")
+        // A payment that completed while the queries ran: not confirmed by them, but current.
+        val event = owned("event")
         val pending = pendingPurchase()
         val conn = connection(
             refreshes = listOf(
                 completeRefresh(),
-                partialRefresh(purchases = listOf(kept, confirmed, pending), confirmed = listOf(confirmed), hasConfirmedPro = true),
+                partialRefresh(
+                    purchases = listOf(event, kept, confirmed, pending),
+                    confirmed = listOf(confirmed),
+                    current = listOf(event, confirmed),
+                    hasConfirmedPro = true,
+                ),
             ),
         )
         val manager = manager(conn)
         runCurrent()
 
         manager.refresh() shouldBe BillingData(
-            purchases = listOf(confirmed),
+            purchases = listOf(event, confirmed),
             pendingPurchases = listOf(pending),
             isComplete = false,
             isCurrent = true,
@@ -1062,6 +1095,26 @@ class BillingManagerTest : BaseTest() {
         runCurrent()
 
         shouldThrow<GplayBillingUnavailableException> { manager.refresh() }
+        manager.isBillingUnavailable.first() shouldBe true
+    }
+
+    @Test fun `a known purchase in the current view outranks BILLING_UNAVAILABLE on restore`() = runTest2 {
+        // The payment completed while one query said BILLING_UNAVAILABLE: the live state lists it as owned.
+        val unavailable = GplayBillingUnavailableException(
+            BillingClientException(result(BillingResponseCode.BILLING_UNAVAILABLE)),
+        )
+        val event = purchase()
+        val conn = connection(
+            refreshes = listOf(
+                completeRefresh(),
+                partialRefresh(purchases = listOf(event), current = listOf(event), hasCurrentPro = true, error = unavailable),
+            ),
+        )
+        val manager = manager(conn)
+        runCurrent()
+
+        manager.refresh() shouldBe BillingData(listOf(event), isComplete = false, isCurrent = true)
+        // The verdict itself still stands for everything else.
         manager.isBillingUnavailable.first() shouldBe true
     }
 

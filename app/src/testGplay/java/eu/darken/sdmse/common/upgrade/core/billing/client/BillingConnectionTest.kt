@@ -451,6 +451,71 @@ class BillingConnectionTest : BaseTest() {
         connection.purchases.first().purchases.map { it.purchaseToken } shouldBe listOf("raced")
     }
 
+    @Test fun `a partial refresh reports an event that raced it as current`() = runTest2 {
+        val pendingListeners = mutableListOf<PurchasesResponseListener>()
+        val client = mockk<BillingClient>().apply {
+            every { queryPurchasesAsync(any<QueryPurchasesParams>(), any()) } answers {
+                pendingListeners.add(secondArg())
+            }
+        }
+        val connection = BillingConnection(client = client)
+
+        // A first, complete lookup leaves an IAP snapshot that the partial one below can't confirm.
+        val first = async(start = CoroutineStart.UNDISPATCHED) { connection.refreshPurchases() }
+        runCurrent()
+        pendingListeners[0].onQueryPurchasesResponse(result(BillingResponseCode.OK), mutableListOf(purchase(100, token = "old-iap")))
+        pendingListeners[1].onQueryPurchasesResponse(result(BillingResponseCode.OK), mutableListOf())
+        runCurrent()
+        first.await()
+        pendingListeners.clear()
+
+        val refresh = async(start = CoroutineStart.UNDISPATCHED) { connection.refreshPurchases() }
+        runCurrent()
+
+        val racedPurchase = purchase(1_000, token = "raced")
+        connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(racedPurchase))
+
+        val sibling = purchase(500, token = "sub")
+        pendingListeners[0].onQueryPurchasesResponse(result(BillingResponseCode.ERROR), mutableListOf())
+        pendingListeners[1].onQueryPurchasesResponse(result(BillingResponseCode.OK), mutableListOf(sibling))
+        runCurrent()
+
+        refresh.await().apply {
+            isComplete shouldBe false
+            purchases.map { it.purchaseToken } shouldContainExactly listOf("raced", "sub", "old-iap")
+            confirmed.map { it.purchaseToken } shouldContainExactly listOf("sub")
+            current.map { it.purchaseToken } shouldContainExactly listOf("raced", "sub")
+        }
+        connection.purchases.first().current.map { it.purchaseToken } shouldContainExactly listOf("raced", "sub")
+    }
+
+    @Test fun `a payment completing during a partial refresh is current Pro, not confirmed Pro`() = runTest2 {
+        val pendingListeners = mutableListOf<PurchasesResponseListener>()
+        val client = mockk<BillingClient>().apply {
+            every { queryPurchasesAsync(any<QueryPurchasesParams>(), any()) } answers {
+                pendingListeners.add(secondArg())
+            }
+        }
+        val connection = BillingConnection(client = client)
+
+        val refresh = async(start = CoroutineStart.UNDISPATCHED) { connection.refreshPurchases() }
+        runCurrent()
+
+        connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(purchase(1_000, token = "pay")))
+        pendingListeners[0].onQueryPurchasesResponse(
+            result(BillingResponseCode.OK),
+            mutableListOf(pendingPurchase(1_000, token = "pay")),
+        )
+        pendingListeners[1].onQueryPurchasesResponse(result(BillingResponseCode.BILLING_UNAVAILABLE), mutableListOf())
+        runCurrent()
+
+        refresh.await().apply {
+            isComplete shouldBe false
+            hasConfirmedProPurchase shouldBe false
+            hasCurrentProPurchase shouldBe true
+        }
+    }
+
     @Test fun `verified absence survives a failed sibling query`() = runTest2 {
         // The IAP query successfully confirms the purchase is GONE (refund) while the SUB query
         // fails: the refresh reports the couldn't-verify error, but the verified absence must

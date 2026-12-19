@@ -245,9 +245,15 @@ class BillingConnection(
         // ONLY what these queries returned: never retained state of a failed type, so a consumer
         // can tell "Play said so just now" from "we still remember this".
         val confirmed: Collection<Purchase> = emptyList(),
+        // The committed state's current(): what these queries confirmed plus purchase events since
+        // they started, the same view the purchases flow lists as current for this commit.
+        val current: Collection<Purchase>,
         // A confirmed PURCHASED purchase of a product this app knows. Fail-safe default: "we
         // couldn't confirm Pro" is the direction that keeps the grace bookkeeping honest.
         val hasConfirmedProPurchase: Boolean = false,
+        // A PURCHASED purchase of a product this app knows in `current`: what decides ownership for
+        // the caller, while bookkeeping stays on hasConfirmedProPurchase.
+        val hasCurrentProPurchase: Boolean = hasConfirmedProPurchase,
         val isComplete: Boolean,
         // Commit time under reducerLock — the same instant stamped on this refresh's FreshUpdate,
         // so a confirmation and a later failure signal are ordered by when they HAPPENED.
@@ -336,8 +342,12 @@ class BillingConnection(
             PurchaseRefresh(
                 purchases = committed.merged(),
                 confirmed = confirmed,
+                current = committed.current(),
                 hasConfirmedProPurchase = confirmed.any { purchase ->
                     purchase.products.any { skuTypeOf(it) != null }
+                },
+                hasCurrentProPurchase = committed.current().any { purchase ->
+                    purchase.isPurchased && purchase.products.any { skuTypeOf(it) != null }
                 },
                 isComplete = isComplete,
                 occurredAt = committedAt,

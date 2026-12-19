@@ -247,15 +247,11 @@ class BillingManager @Inject constructor(
     // After the connection is gone, nothing it listed is current.
     val billingData: Flow<BillingData> = purchases
         .runningFold<BillingConnection.Ownership?, BillingData?>(null) { last, ownership ->
-            ownership?.let {
-                BillingData.from(
-                    it.current.filter { p -> p.isPurchased } + it.purchases.filterNot { p -> p.isPurchased },
-                    isComplete = it.isComplete,
-                    isCurrent = true,
-                )
-            } ?: last?.copy(isCurrent = false)
+            ownership?.let { BillingData.fromLookup(it.current, it.purchases, it.isComplete) }
+                ?: last?.copy(isCurrent = false)
         }
         .filterNotNull()
+        .distinctUntilChanged()
         .shareIn(scope, WhileSubscribed(3000L, 0L), replay = 1)
 
     val purchaseFailures: Flow<BillingResult> = connectionHolder
@@ -644,14 +640,10 @@ class BillingManager @Inject constructor(
         // reducer's commit, in commit order — not here.
         val fresh = useConnection { refreshPurchases() }
         processReconciliation(fresh)
-        fresh.definitiveFailure()?.let { throw it.tryMapUserFriendly() }
-        // A partial refresh keeps the failed type's older snapshot: only what the queries confirmed
-        // (plus pending payments, for display) is a current answer.
-        return if (fresh.isComplete) {
-            BillingData.from(fresh.purchases, isComplete = true, isCurrent = true)
-        } else {
-            BillingData.from(fresh.confirmed + fresh.purchases.filterNot { it.isPurchased }, isComplete = false, isCurrent = true)
-        }
+        // A known purchase in the current view outranks BILLING_UNAVAILABLE, as it does in the live state.
+        fresh.definitiveFailure()?.takeUnless { fresh.hasCurrentProPurchase }?.let { throw it.tryMapUserFriendly() }
+        // The same view billingData builds for this commit, so a restore and the live state agree.
+        return BillingData.fromLookup(fresh.current, fresh.purchases, fresh.isComplete)
     }
 
     // Strict variant for the pre-purchase gates: unlike refresh(), anything short of a COMPLETE

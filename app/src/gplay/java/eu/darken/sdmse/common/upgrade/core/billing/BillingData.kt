@@ -34,5 +34,22 @@ data class BillingData(
                 isCurrent = isCurrent,
             )
         }
+
+        // A lookup's answer from a connection's two views: owned purchases from `current` only,
+        // payments in progress from `current` and `merged` (one of a failed type stays visible). One
+        // entry per purchase token, the current answer winning, so a purchase is never listed as
+        // both owned and pending.
+        fun fromLookup(
+            current: Collection<Purchase>,
+            merged: Collection<Purchase>,
+            isComplete: Boolean,
+        ): BillingData {
+            val owned = current.filter { it.isPurchased }
+            val ownedTokens = owned.mapTo(mutableSetOf()) { it.purchaseToken }
+            val pending = (current + merged)
+                .filter { !it.isPurchased && it.purchaseToken !in ownedTokens }
+                .distinctBy { it.purchaseToken }
+            return from(owned + pending, isComplete = isComplete, isCurrent = true)
+        }
     }
 }
