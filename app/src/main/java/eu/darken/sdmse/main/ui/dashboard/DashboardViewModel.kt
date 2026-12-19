@@ -222,7 +222,7 @@ class DashboardViewModel @Inject constructor(
         }
         // Emit null immediately so the dashboard's all-or-nothing combine (and every upgrade-gated
         // card + the bottom bar) never blocks waiting for upgrade state to resolve on a warm restart.
-        // Consumers already null-guard (it?.isPro ?: false, nullable Info? in items).
+        // Consumers already null-guard (it?.hasProAccess ?: true, nullable Info? in items).
         .onStart { emit(null) }
         .setupCommonEventHandlers(TAG) { "upgradeInfo" }
         .replayingShare(vmScope)
