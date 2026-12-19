@@ -47,11 +47,12 @@ class CorpseFinderSettingsViewModelTest : BaseTest() {
         isFilterEncryptedAppResourcesAvailable = rooted,
     )
 
-    private fun upgradeInfo(isPro: Boolean): UpgradeRepo.Info = mockk<UpgradeRepo.Info>().apply {
-        every { this@apply.isPro } returns isPro
-        every { this@apply.error } returns null
-        every { isSettled } returns true
-    }
+    private fun upgradeInfo(isPro: Boolean, isSettled: Boolean = true): UpgradeRepo.Info =
+        mockk<UpgradeRepo.Info>().apply {
+            every { this@apply.isPro } returns isPro
+            every { this@apply.error } returns null
+            every { this@apply.isSettled } returns isSettled
+        }
 
     private class Values(
         val isWatcherEnabled: DataStoreValue<Boolean>,
@@ -81,6 +82,7 @@ class CorpseFinderSettingsViewModelTest : BaseTest() {
 
     private fun harness(
         isPro: Boolean = false,
+        isSettled: Boolean = true,
         isWatcherEnabled: Boolean = false,
         isWatcherAutoDeleteEnabled: Boolean = true,
         includeRiskKeeper: Boolean = false,
@@ -138,7 +140,7 @@ class CorpseFinderSettingsViewModelTest : BaseTest() {
             every { state } returns flowOf(cfState)
         }
         val upgradeRepo = mockk<UpgradeRepo>().apply {
-            every { upgradeInfo } returns flowOf(upgradeInfo(isPro = isPro))
+            every { upgradeInfo } returns flowOf(upgradeInfo(isPro = isPro, isSettled = isSettled))
         }
         val rootManager = mockk<RootManager>().apply {
             every { accessState } returns flowOf(rootAccess)
@@ -218,6 +220,13 @@ class CorpseFinderSettingsViewModelTest : BaseTest() {
 
         val state = h.vm.state.first()
         state.isFilterPrivateDataAvailable shouldBe true
+    }
+
+    @Test
+    fun `an unconfirmed entitlement counts as Pro`() = runTest2 {
+        val h = harness(isPro = false, isSettled = false)
+
+        h.vm.state.first().isPro shouldBe true
     }
 
     @Test

@@ -12,12 +12,10 @@ import kotlin.time.Duration.Companion.seconds
 
 private val TAG = logTag("Upgrade", "Repo", "Extensions")
 
-suspend fun UpgradeRepo.isPro(): Boolean = upgradeInfo.first().isPro
-
 /**
  * Whether the entitlement lookup answered and found no Pro. Unknown, loading, unanswered and failed
- * lookups are not a confirmed "no": every Pro gate applies the free default only when this is true,
- * because a paying user losing a feature is worse than a free user rarely getting one.
+ * lookups are not a confirmed "no". Pro gates apply the free default only when this is true: a paying
+ * user losing a feature is worse than a free user rarely getting one.
  */
 val UpgradeRepo.Info.isConfirmedFree: Boolean
     get() = !isPro && isSettled && error == null && (this as? UpgradeRepo.MaybeUnanswered)?.isAnswered != false
@@ -42,8 +40,9 @@ val UpgradeRepo.Info.hasProAccess: Boolean
  * The FOSS flavor reads from a synchronous cache, so the fast path resolves immediately there.
  */
 suspend fun UpgradeRepo.isProSettled(timeout: Duration = 5.seconds): Boolean = try {
-    val initial = upgradeInfo.first()
-    if (initial.isPro || (initial.isSettled && !initial.isConfirmedFree)) {
+    // A repo that hasn't emitted anything within the budget is no answer either.
+    val initial = withTimeoutOrNull(timeout) { upgradeInfo.first() }
+    if (initial == null || initial.isPro || (initial.isSettled && !initial.isConfirmedFree)) {
         true
     } else {
         // One budget for the WHOLE reconciliation: refresh + wait. Waiting only for isPro (not
@@ -77,13 +76,10 @@ suspend fun UpgradeRepo.isProSettled(timeout: Duration = 5.seconds): Boolean = t
  * stale ownership.
  */
 suspend fun UpgradeRepo.isProForUi(timeout: Duration = 3.seconds): Boolean = try {
-    val current = upgradeInfo.first()
-    if (current.isPro || current.isSettled) {
-        current.hasProAccess
-    } else {
-        val settled = withTimeoutOrNull(timeout) { upgradeInfo.first { it.isSettled } }
-        settled?.hasProAccess ?: true
-    }
+    withTimeoutOrNull(timeout) {
+        val current = upgradeInfo.first()
+        if (current.isPro || current.isSettled) current else upgradeInfo.first { it.isSettled }
+    }?.hasProAccess ?: true
 } catch (e: CancellationException) {
     // A cancelled caller must not continue down the Pro path via the fail-open below.
     throw e

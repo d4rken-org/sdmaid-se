@@ -110,14 +110,18 @@ class GeneralSettingsViewModel @Inject constructor(
     }
 
     fun setThemeMode(mode: ThemeMode) = launch {
+        // A picker opened before billing confirmed "not Pro" must not replace the stored choice.
+        if (!state.value.isPro) return@launch
         generalSettings.themeMode.value(mode)
     }
 
     fun setThemeStyle(style: ThemeStyle) = launch {
+        if (!state.value.isPro) return@launch
         generalSettings.themeStyle.value(style)
     }
 
     fun setThemeColor(color: ThemeColor) = launch {
+        if (!state.value.isPro) return@launch
         generalSettings.themeColor.value(color)
     }
 
@@ -172,7 +176,8 @@ class GeneralSettingsViewModel @Inject constructor(
     }
 
     data class State(
-        val isPro: Boolean = false,
+        // Unknown until the entitlement loads, which counts as Pro.
+        val isPro: Boolean = true,
         val isUpdateCheckSupported: Boolean = false,
         val enableDashboardOneClick: Boolean = false,
         val shortcutOneClickEnabled: Boolean = false,

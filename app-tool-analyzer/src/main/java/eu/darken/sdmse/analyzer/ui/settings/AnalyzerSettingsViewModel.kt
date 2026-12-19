@@ -79,7 +79,8 @@ class AnalyzerSettingsViewModel @Inject constructor(
         val primaryCapacityBytes: Long? = null,
         val effectiveThresholdBytes: Long? = null,
         val notificationEnabled: Boolean = false,
-        val isPro: Boolean = false,
+        // Unknown until the entitlement loads, which counts as Pro.
+        val isPro: Boolean = true,
     )
 
     companion object {

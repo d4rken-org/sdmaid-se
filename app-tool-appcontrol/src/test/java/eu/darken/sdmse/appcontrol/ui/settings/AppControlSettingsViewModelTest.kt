@@ -60,13 +60,14 @@ class AppControlSettingsViewModelTest : BaseTest() {
         canRestore = false,
     )
 
-    private fun upgradeInfo(isPro: Boolean): UpgradeRepo.Info = mockk<UpgradeRepo.Info>().apply {
-        every { this@apply.isPro } returns isPro
-        every { isSettled } returns true
-        every { type } returns UpgradeRepo.Type.FOSS
-        every { upgradedAt } returns null
-        every { error } returns null
-    }
+    private fun upgradeInfo(isPro: Boolean, isSettled: Boolean = true): UpgradeRepo.Info =
+        mockk<UpgradeRepo.Info>().apply {
+            every { this@apply.isPro } returns isPro
+            every { this@apply.isSettled } returns isSettled
+            every { type } returns UpgradeRepo.Type.FOSS
+            every { upgradedAt } returns null
+            every { error } returns null
+        }
 
     private class Harness(
         val vm: AppControlSettingsViewModel,
@@ -83,6 +84,7 @@ class AppControlSettingsViewModelTest : BaseTest() {
 
     private fun harness(
         isPro: Boolean = true,
+        isSettled: Boolean = true,
         sizingEnabled: Boolean = true,
         activityEnabled: Boolean = true,
         multiUserEnabled: Boolean = false,
@@ -120,7 +122,7 @@ class AppControlSettingsViewModelTest : BaseTest() {
             )
         }
         val upgradeRepo = mockk<UpgradeRepo>().apply {
-            every { upgradeInfo } returns MutableStateFlow(upgradeInfo(isPro = isPro))
+            every { upgradeInfo } returns MutableStateFlow(upgradeInfo(isPro = isPro, isSettled = isSettled))
         }
 
         val rootManager = mockk<RootManager>().apply {
@@ -228,6 +230,13 @@ class AppControlSettingsViewModelTest : BaseTest() {
         val captured = slot<(Boolean) -> Boolean?>()
         coVerify(exactly = 1) { h.includeMultiUserEnabled.update(capture(captured)) }
         captured.captured(false) shouldBe true
+    }
+
+    @Test
+    fun `an unconfirmed entitlement counts as Pro`() = runTest2 {
+        val h = harness(isPro = false, isSettled = false)
+
+        h.vm.state.first().isPro shouldBe true
     }
 
     @Test

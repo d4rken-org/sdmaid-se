@@ -8,8 +8,8 @@ import eu.darken.sdmse.common.flow.SingleEventFlow
 import eu.darken.sdmse.common.flow.intervalFlow
 import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.isProForUi
 import eu.darken.sdmse.common.upgrade.hasProAccess
+import eu.darken.sdmse.common.upgrade.isProForUi
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.main.core.SDMTool
 import eu.darken.sdmse.stats.core.Report
@@ -86,7 +86,8 @@ class ReportsViewModel @Inject constructor(
 
     data class State(
         val rows: List<Row>? = null,
-        val isPro: Boolean = false,
+        // Unknown until the entitlement loads, which counts as Pro.
+        val isPro: Boolean = true,
         val now: Instant = Instant.EPOCH,
     )
 

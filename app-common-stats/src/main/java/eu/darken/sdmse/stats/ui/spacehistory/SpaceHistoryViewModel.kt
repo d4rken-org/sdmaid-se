@@ -13,8 +13,8 @@ import eu.darken.sdmse.common.stats.R
 import eu.darken.sdmse.common.storage.StorageId
 import eu.darken.sdmse.common.storage.StorageManager2
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.isProForUi
 import eu.darken.sdmse.common.upgrade.hasProAccess
+import eu.darken.sdmse.common.upgrade.isProForUi
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.stats.core.SpaceHistoryRepo
 import eu.darken.sdmse.stats.core.StatsSettings
@@ -163,7 +163,8 @@ class SpaceHistoryViewModel @Inject constructor(
     }
 
     data class State(
-        val isPro: Boolean = false,
+        // Unknown until the entitlement loads, which counts as Pro.
+        val isPro: Boolean = true,
         val showUpgradePrompt: Boolean = false,
         val storages: List<StorageOption> = emptyList(),
         val selectedStorageId: String? = null,

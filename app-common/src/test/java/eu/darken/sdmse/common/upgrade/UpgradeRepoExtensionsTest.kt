@@ -8,6 +8,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
@@ -37,6 +38,15 @@ class UpgradeRepoExtensionsTest : BaseTest() {
         override val error: Throwable? = null
         override val upgradedAt: Instant? = null
         override val isAnswered: Boolean = false
+    }
+
+    // A repo whose upgradeInfo never emits, e.g. a cold pipeline stuck before its first Info.
+    private class SilentRepo : UpgradeRepo {
+        override val storeSite: String = ""
+        override val upgradeSite: String = ""
+        override val betaSite: String = ""
+        override val upgradeInfo: Flow<UpgradeRepo.Info> = flow { awaitCancellation() }
+        override suspend fun refresh() = Unit
     }
 
     private class FakeRepo(
@@ -213,7 +223,23 @@ class UpgradeRepoExtensionsTest : BaseTest() {
         repo.isProSettled() shouldBe true
     }
 
+    @Test
+    fun `isProSettled allows when the repo emits nothing within the budget`() = runTest {
+        val repo = SilentRepo()
+
+        repo.isProSettled(timeout = 2.seconds) shouldBe true
+        currentTime shouldBe 2_000
+    }
+
     // endregion
+
+    @Test
+    fun `isProForUi allows when the repo emits nothing within the budget`() = runTest {
+        val repo = SilentRepo()
+
+        repo.isProForUi() shouldBe true
+        currentTime shouldBe 3_000
+    }
 
     @Test
     fun `pro user resolves true without waiting`() = runTest {

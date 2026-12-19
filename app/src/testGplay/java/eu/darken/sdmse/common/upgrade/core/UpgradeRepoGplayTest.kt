@@ -955,10 +955,13 @@ class UpgradeRepoGplayTest : BaseTest() {
         }
         val repo = repo(lastProAt = 0L, billingData = BillingData(setOf(unknown)))
 
-        repo.upgradeInfo.first { it.isSettled }.apply {
-            isPro shouldBe false
-            isConfirmedFree shouldBe true
-        }
+        repo.upgradeInfo.first { it.isSettled }.isPro shouldBe false
+    }
+
+    @Test fun `an empty Play answer is a confirmed non-Pro state`() = runTest2 {
+        val repo = repo(lastProAt = 0L, billingData = BillingData(emptySet()))
+
+        repo.upgradeInfo.first { it.isSettled }.isConfirmedFree shouldBe true
     }
 
     // endregion

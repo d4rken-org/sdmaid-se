@@ -21,6 +21,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -51,12 +52,14 @@ internal class GeneralSettingsViewModelTest : BaseTest() {
     // vm.state stays at its initialValue and every assertion below would read State() defaults.
     private fun TestScope.harness(
         summaryAutoShow: Boolean = true,
+        isPro: Boolean = true,
+        themeMode: DataStoreValue<ThemeMode> = mockDataStoreValue(ThemeMode.SYSTEM),
     ): Harness {
         val autoShowSetting = mockBool(summaryAutoShow)
         val generalSettings = mockk<GeneralSettings>(relaxed = true).apply {
             every { enableDashboardOneClick } returns mockDataStoreValue(true)
             every { shortcutOneClickEnabled } returns mockDataStoreValue(true)
-            every { themeMode } returns mockDataStoreValue(ThemeMode.SYSTEM)
+            every { this@apply.themeMode } returns themeMode
             every { themeStyle } returns mockDataStoreValue(ThemeStyle.DEFAULT)
             every { themeColor } returns mockDataStoreValue(ThemeColor.GREEN)
             every { usePreviews } returns mockDataStoreValue(true)
@@ -84,7 +87,7 @@ internal class GeneralSettingsViewModelTest : BaseTest() {
             every { currentLocales } returns MutableStateFlow(mockk<LocaleList>(relaxed = true))
         }
         val proInfo = mockk<UpgradeRepo.Info>(relaxed = true).apply {
-            every { isPro } returns true
+            every { this@apply.isPro } returns isPro
             every { this@apply.isSettled } returns true
             every { this@apply.error } returns null
         }
@@ -108,6 +111,22 @@ internal class GeneralSettingsViewModelTest : BaseTest() {
         }
 
         return Harness(vm = vm, autoShowSetting = autoShowSetting)
+    }
+
+    @Test
+    fun `without confirmed Pro the theme rows show the default theme and keep the stored one`() = runTest2 {
+        val stored = mockk<DataStoreValue<ThemeMode>>(relaxed = true).apply {
+            every { flow } returns flowOf(ThemeMode.DARK)
+        }
+        val h = harness(isPro = false, themeMode = stored)
+        advanceUntilIdle()
+
+        h.vm.state.first().themeMode shouldBe ThemeMode.SYSTEM
+
+        h.vm.setThemeMode(ThemeMode.LIGHT)
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { stored.update(any()) }
     }
 
     @Test

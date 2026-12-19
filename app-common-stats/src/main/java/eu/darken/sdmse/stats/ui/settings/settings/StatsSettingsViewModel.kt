@@ -78,7 +78,8 @@ class StatsSettingsViewModel @Inject constructor(
         val retentionReports: Duration = StatsSettings.DEFAULT_RETENTION_REPORTS,
         val retentionPaths: Duration = StatsSettings.DEFAULT_RETENTION_PATHS,
         val retentionSnapshots: Duration = StatsSettings.DEFAULT_RETENTION_SNAPSHOTS,
-        val isPro: Boolean = false,
+        // Unknown until the entitlement loads, which counts as Pro.
+        val isPro: Boolean = true,
     )
 
     companion object {

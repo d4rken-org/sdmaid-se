@@ -188,7 +188,8 @@ class SystemCleanerSettingsViewModel @Inject constructor(
     }
 
     data class State(
-        val isPro: Boolean = false,
+        // Unknown until the entitlement loads, which counts as Pro.
+        val isPro: Boolean = true,
         val areSystemFilterAvailable: Boolean = false,
         val rootAccess: AccessState = AccessState.Undecided,
         val systemFilterGate: FeatureGateState = FeatureGateState.SETUP,

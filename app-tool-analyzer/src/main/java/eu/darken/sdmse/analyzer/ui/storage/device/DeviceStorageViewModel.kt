@@ -110,7 +110,8 @@ class DeviceStorageViewModel @Inject constructor(
     data class Row(
         val storage: DeviceStorage,
         val snapshots: List<SpaceSnapshotEntity> = emptyList(),
-        val isPro: Boolean = false,
+        // Unknown until the entitlement loads, which counts as Pro.
+        val isPro: Boolean = true,
     )
 
     // No re-arm: unlike the scheduler's battery hint there is no condition that can clear and

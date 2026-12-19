@@ -39,8 +39,8 @@ interface UpgradeRepo {
     }
 
     /**
-     * For an [Info] that can be settled without its store having answered, e.g. GPlay while Play is
-     * unreachable. An [Info] without it has an answer once it is settled.
+     * For an [Info] that can be settled without its store having answered, e.g. because the store
+     * couldn't be reached. An [Info] without it has an answer once it is settled.
      */
     interface MaybeUnanswered {
         val isAnswered: Boolean

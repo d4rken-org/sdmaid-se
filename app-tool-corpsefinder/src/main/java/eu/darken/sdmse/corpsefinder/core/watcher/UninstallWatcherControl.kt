@@ -21,7 +21,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import java.util.concurrent.atomic.AtomicBoolean
@@ -55,16 +54,10 @@ class UninstallWatcherControl @Inject constructor(
             settings.isWatcherEnabled.flow,
             upgradeRepo.upgradeInfo,
         ) { enabled, info ->
-            when {
-                !enabled -> false
-                // Only a confirmed "not pro" disables the receiver; a failed or unanswered lookup keeps it on.
-                info.isSettled -> info.hasProAccess
-                // Still loading after process start: leave the component as it is instead of toggling it
-                // on every launch.
-                else -> null
-            }
+            // Only a confirmed "not pro" disables the receiver. While billing loads after a launch it is
+            // switched on, so a free user with the setting stored on sees it switched on and off again.
+            enabled && info.hasProAccess
         }
-            .filterNotNull()
             .catch {
                 // DataStoreValue.flow carries no catch and @AppScope has no CoroutineExceptionHandler,
                 // so an escaping throw here would kill the process at app start. No retry: a corrupt

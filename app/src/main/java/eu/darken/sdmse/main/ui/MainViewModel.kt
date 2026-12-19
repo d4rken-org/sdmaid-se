@@ -62,7 +62,7 @@ class MainViewModel @Inject constructor(
     // Seeded blocking: the first composition reads this StateFlow's current value, so a default here
     // renders the wrong theme until the DataStore flow emits. Constructing this ViewModel is what
     // MainActivity.onCreate does right before setContent(), so no frame has been drawn yet. The seed is
-    // the stored theme: Pro is still unknown at this point, which gets the benefit of the doubt.
+    // the stored theme, which a confirmed "not Pro" replaces once the entitlement emits.
     val themeState = generalSettings.effectiveThemeState(upgradeRepo)
         .stateIn(vmScope, SharingStarted.WhileSubscribed(5000), generalSettings.themeStateBlocking)
 

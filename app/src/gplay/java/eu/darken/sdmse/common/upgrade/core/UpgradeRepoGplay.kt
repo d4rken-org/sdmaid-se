@@ -431,9 +431,9 @@ class UpgradeRepoGplay @Inject constructor(
     /**
      * Provenance of an explicit restore, kept apart from [Info] so entitlement stays untouched.
      *
-     * [Info] alone can't carry this: a grace-substituted `Info(gracePeriod = true, billingData =
-     * null)` is produced both by a successful empty query (a real answer) and by a swallowed Play
-     * error (no answer at all). Those need opposite UI treatment.
+     * [Info] alone can't carry this: a grace-substituted `Info(gracePeriod = true)` is produced both
+     * by a successful query without a purchase (a real answer) and by a swallowed Play error (no
+     * answer at all). Those need opposite UI treatment.
      */
     sealed interface RestoreOutcome {
         val info: Info
@@ -534,8 +534,8 @@ class UpgradeRepoGplay @Inject constructor(
     // Shared Pro/grace mapping used by both the reactive upgradeInfo flow and restorePurchaseNow().
     // Only relinquishes Pro if we haven't had it for a while (grace period). READ-ONLY: this runs on
     // replayed shared-flow data too, so it must never stamp the grace cache — see recordProState().
-    // settled comes from the caller, never from billingData nullness: a null-data Info can be
-    // perfectly settled (a real empty snapshot), and the grace branch carries data through anyway.
+    // settled comes from the caller, never from billingData nullness: the null seed settles too when
+    // Play is unreachable, and the grace branch carries data through anyway.
     private suspend fun BillingData?.toUpgradeInfo(settled: Boolean): Info {
         // Branch on MAPPED upgrades, not raw purchases: a purchase list containing only products
         // this app doesn't know maps to zero upgrades and must fall through to the grace check —
@@ -582,7 +582,8 @@ class UpgradeRepoGplay @Inject constructor(
         override val isSettled: Boolean = false,
     ) : UpgradeRepo.Info, UpgradeRepo.MaybeUnanswered {
 
-        // Null data settles only when Play is unreachable: no Play round-trip has answered yet.
+        // A Play answer always carries data, an empty one included. Null data is the seed, settled when
+        // Play is unreachable or latched by the retry in upgradeInfo.
         override val isAnswered: Boolean
             get() = billingData != null
 

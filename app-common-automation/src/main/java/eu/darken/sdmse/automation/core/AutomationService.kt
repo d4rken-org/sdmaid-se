@@ -506,7 +506,8 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
             throw AutomationNoConsentException()
         }
 
-        val themeStateSnapshot = generalSettings.effectiveThemeState(upgradeRepo).first()
+        val themeStates = generalSettings.effectiveThemeState(upgradeRepo)
+        val initialThemeState = themeStates.first()
         val overlay = OverlayHandle()
 
         try {
@@ -525,7 +526,8 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
                         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
                         alpha = 0f
                         setContent {
-                            SdmSeTheme(state = themeStateSnapshot) {
+                            val themeState by themeStates.collectAsState(initial = initialThemeState)
+                            SdmSeTheme(state = themeState) {
                                 val s by overlayState.collectAsState()
                                 AutomationOverlay(
                                     state = s,

@@ -143,7 +143,8 @@ class AppControlSettingsViewModel @Inject constructor(
     }
 
     data class State(
-        val isPro: Boolean = false,
+        // Unknown until the entitlement loads, which counts as Pro.
+        val isPro: Boolean = true,
         val sizingEnabled: Boolean = true,
         val activityEnabled: Boolean = true,
         val multiUserEnabled: Boolean = false,

@@ -179,7 +179,7 @@ class UninstallWatcherControlTest : BaseTest() {
     }
 
     @Test
-    fun `an unsettled entitlement leaves the component untouched`() = runTest2 {
+    fun `an unsettled entitlement keeps an enabled component as it is`() = runTest2 {
         val h = harness(
             isWatcherEnabled = true,
             entitlement = info(isPro = false, isSettled = false),
@@ -190,6 +190,20 @@ class UninstallWatcherControlTest : BaseTest() {
         runCurrent()
 
         verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
+    }
+
+    @Test
+    fun `an unsettled entitlement enables a disabled component`() = runTest2 {
+        val h = harness(
+            isWatcherEnabled = true,
+            entitlement = info(isPro = false, isSettled = false),
+            componentState = PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+        )
+
+        h.control.start()
+        runCurrent()
+
+        h.verifyWrites(enabled = 1)
     }
 
     @Test
@@ -221,21 +235,21 @@ class UninstallWatcherControlTest : BaseTest() {
     }
 
     @Test
-    fun `an entitlement that settles as pro after start enables the component`() = runTest2 {
+    fun `an entitlement that settles as non-pro after start disables the component`() = runTest2 {
         val h = harness(
             isWatcherEnabled = true,
             entitlement = info(isPro = false, isSettled = false),
-            componentState = PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
         )
 
         h.control.start()
         runCurrent()
         verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
 
-        h.upgradeFlow.value = info(isPro = true)
+        h.upgradeFlow.value = info(isPro = false)
         runCurrent()
 
-        h.verifyWrites(enabled = 1)
+        h.verifyWrites(disabled = 1)
     }
 
     @Test
