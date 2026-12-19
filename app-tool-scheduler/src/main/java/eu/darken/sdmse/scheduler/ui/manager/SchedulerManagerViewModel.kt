@@ -200,11 +200,12 @@ class SchedulerManagerViewModel @Inject constructor(
     fun toggleSchedule(id: ScheduleId) = launch {
         log(TAG) { "toggleSchedule($id)" }
         val live = schedulerManager.state.first().schedules.firstOrNull { it.id == id } ?: return@launch
-        if (!upgradeRepo.hasProAccess()) {
+        val enabling = !live.isEnabled
+        // Only switching on needs Pro: without it a user must still be able to stop a schedule.
+        if (enabling && !upgradeRepo.hasProAccess()) {
             navTo(UpgradeRoute())
             return@launch
         }
-        val enabling = !live.isEnabled
         schedulerManager.saveSchedule(
             live.copy(
                 scheduledAt = if (enabling) Instant.now() else null,

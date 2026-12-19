@@ -20,7 +20,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import java.util.concurrent.atomic.AtomicBoolean
@@ -54,15 +53,9 @@ class UninstallWatcherControl @Inject constructor(
             settings.isWatcherEnabled.flow,
             upgradeRepo.upgradeInfo,
         ) { enabled, info ->
-            when {
-                !enabled -> false
-                info.isSettled && info.error == null -> info.isPro
-                // An entitlement that hasn't resolved yet, or whose lookup failed, is not an answer of
-                // "not pro" - acting on it would disable a paying user's receiver. Leave it untouched.
-                else -> null
-            }
+            // Info.isPro already keeps Pro through a failed or missing answer for an install with Pro history.
+            enabled && info.isPro
         }
-            .filterNotNull()
             .catch {
                 // DataStoreValue.flow carries no catch and @AppScope has no CoroutineExceptionHandler,
                 // so an escaping throw here would kill the process at app start. No retry: a corrupt

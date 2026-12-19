@@ -3,9 +3,15 @@ package eu.darken.sdmse.main.core
 import eu.darken.sdmse.common.coroutine.AppScope
 import eu.darken.sdmse.common.theming.ThemeState
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
+import eu.darken.sdmse.common.debug.logging.Logging.Priority.ERROR
+import eu.darken.sdmse.common.debug.logging.asLog
+import eu.darken.sdmse.common.debug.logging.log
+import eu.darken.sdmse.common.debug.logging.logTag
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -27,7 +33,12 @@ class AppTheme @Inject constructor(
     upgradeRepo: UpgradeRepo,
 ) {
     val state: StateFlow<ThemeState> = combine(
-        generalSettings.themeState,
+        generalSettings.themeState.catch { e ->
+            // Same values themeStateBlocking guards: @AppScope has no handler, a throw here ends the process.
+            if (e is CancellationException) throw e
+            log(TAG, ERROR) { "Failed to read theme, using defaults: ${e.asLog()}" }
+            emit(ThemeState())
+        },
         upgradeRepo.upgradeInfo.map { it.isPro }.distinctUntilChanged(),
     ) { stored, isPro -> effectiveTheme(stored, isPro) }
         .stateIn(
@@ -47,6 +58,7 @@ class AppTheme @Inject constructor(
 
     private companion object {
         const val FIRST_ANSWER_MS = 500L
+        val TAG = logTag("Theme", "App")
     }
 }
 

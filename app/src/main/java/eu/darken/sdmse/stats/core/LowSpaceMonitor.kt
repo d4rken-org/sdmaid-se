@@ -68,34 +68,26 @@ class LowSpaceMonitor @Inject constructor(
 
         combine(
             analyzerSettings.lowSpaceNotificationEnabled.flow,
-            // `null` means "not known yet", not "not Pro": the pre-billing seed reports non-Pro even
-            // for paying users, and acting on it would cancel and re-arm on every process start,
-            // re-notifying a user who already dismissed the warning. Mapping (instead of filtering
-            // the unsettled emissions away) keeps the toggle-off branch below reachable while
-            // billing is still settling.
-            upgradeRepo.upgradeInfo.map { if (it.isSettled) it.isPro else null },
+            // Same answer as the check's gate: isPro keeps Pro through an outage only with Pro history.
+            upgradeRepo.upgradeInfo.map { it.isPro },
         ) { enabled, isPro -> enabled to isPro }
             .distinctUntilChanged()
             .onEach { (enabled, isPro) ->
                 when {
-                    // Switched off wins over an unknown entitlement: a warning left over from a
-                    // previous process must go away now, not once billing settles.
                     !enabled -> {
                         log(TAG) { "Low space warning is disabled, cancelling" }
                         cancelAndRearm()
                     }
 
-                    isPro == true -> {
+                    isPro -> {
                         log(TAG) { "Low space warning became active, checking now" }
                         check()
                     }
 
-                    isPro == false -> {
+                    else -> {
                         log(TAG) { "Low space warning is not available without Pro, cancelling" }
                         cancelAndRearm()
                     }
-
-                    else -> log(TAG, VERBOSE) { "Entitlement is unsettled, waiting" }
                 }
             }
             .launchIn(scope)
@@ -129,7 +121,6 @@ class LowSpaceMonitor @Inject constructor(
             return
         }
 
-        // hasProAccess() is the background gate; hasProAccess() is for tap routing.
         val isPro = if (enabled) upgradeRepo.hasProAccess() else false
 
         val forecast = if (enabled && isPro) {

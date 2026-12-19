@@ -21,7 +21,6 @@ import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.main.core.AppTheme
 import eu.darken.sdmse.main.core.GeneralSettings
 import eu.darken.sdmse.main.core.shortcuts.OneTapCleaner
-import eu.darken.sdmse.main.core.themeState
 import eu.darken.sdmse.main.ui.navigation.OnboardingWelcomeRoute
 import eu.darken.sdmse.main.core.SDMTool
 import eu.darken.sdmse.main.core.taskmanager.TaskManager

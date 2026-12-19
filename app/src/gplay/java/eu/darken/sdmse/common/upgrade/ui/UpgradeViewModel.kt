@@ -508,7 +508,7 @@ class UpgradeViewModel @Inject constructor(
                 !restored.info.isLookupComplete -> {
                     // One product type failed and the other found nothing of ours: Play only half
                     // answered, so this is not a check that came back empty.
-                    log(tag, WARN) { "Restore purchase lookup was incomplete" }
+                    log(TAG, WARN) { "Restore purchase lookup was incomplete" }
                     events.tryEmit(UpgradeEvents.RestoreInconclusive)
                 }
 

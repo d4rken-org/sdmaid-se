@@ -207,11 +207,11 @@ class SwiperSessionsViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `state keeps Pro status unknown until a non-Pro entitlement is settled`() = runTest2 {
+    fun `an unsettled entitlement without Pro is free`() = runTest2 {
         val h = harness(isPro = false, isUpgradeSettled = false)
         advanceUntilIdle()
 
-        h.vm.state.first().isPro shouldBe null
+        h.vm.state.first().isPro shouldBe false
 
         // Settledness arrives ON the Info emission itself, never on a parallel signal.
         h.upgradeFlow.value = mockk<UpgradeRepo.Info>(relaxed = true).apply {

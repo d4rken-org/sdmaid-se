@@ -95,7 +95,8 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
     private val automationProcessor: AutomationProcessor by lazy { automationProcessorFactory.create(this) }
 
     @Inject lateinit var generalSettings: GeneralSettings
-    @Inject lateinit var appTheme: AppTheme
+    // Lazy: building AppTheme reads blocking, which must not happen in onCreate on the main thread.
+    @Inject lateinit var appTheme: dagger.Lazy<AppTheme>
 
     /** `by lazy` because `generalSettings` is field-injected, i.e. not available at construction time. */
     private val acsConsent by lazy { AcsConsent(generalSettings.hasAcsConsent.flow, serviceScope) }
@@ -504,6 +505,7 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
             throw AutomationNoConsentException()
         }
 
+        val themeStates = appTheme.get().state
         val overlay = OverlayHandle()
 
         try {
@@ -522,7 +524,7 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
                         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
                         alpha = 0f
                         setContent {
-                            val themeState by appTheme.state.collectAsState()
+                            val themeState by themeStates.collectAsState()
                             SdmSeTheme(state = themeState) {
                                 val s by overlayState.collectAsState()
                                 AutomationOverlay(

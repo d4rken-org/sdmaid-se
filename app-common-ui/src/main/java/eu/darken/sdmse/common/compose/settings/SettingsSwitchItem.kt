@@ -9,8 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
@@ -43,7 +41,8 @@ fun SettingsSwitchItem(
         title = title,
         onClick = if (requiresUpgrade) onUpgrade else { { onCheckedChange(!checked) } },
         checked = if (requiresUpgrade) null else checked,
-        modifier = if (requiresUpgrade) modifier.semantics { stateDescription = lockedState } else modifier,
+        stateDescription = if (requiresUpgrade) lockedState else null,
+        modifier = modifier,
         focusKey = focusKey,
         subtitle = subtitle,
         enabled = enabled,
