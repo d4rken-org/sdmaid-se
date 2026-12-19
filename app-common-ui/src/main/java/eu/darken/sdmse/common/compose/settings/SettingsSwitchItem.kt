@@ -28,7 +28,7 @@ fun SettingsSwitchItem(
     content: @Composable (() -> Unit)? = null,
 ) {
     // A locked row is a plain button that opens the upgrade and MUST never reach onCheckedChange. Its
-    // disabled switch shows [checked], which callers pass as the effective state of the locked feature.
+    // disabled switch shows [checked], so pass the effective state (off without Pro), not the stored one.
     SettingsBaseItem(
         icon = icon,
         iconPainter = iconPainter,

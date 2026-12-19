@@ -140,6 +140,7 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
         setContent(checked = true, requiresUpgrade = true, onUpgrade = { upgrades++ })
 
         composeRule.onAllNodes(isToggleable()).assertCountEquals(0)
+        composeRule.onNodeWithTag(TAG).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
         composeRule.onNodeWithTag(TAG).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text } shouldBe
             listOf(TITLE, "Requires upgrade", "PRO", SUBTITLE)
         composeRule.onNodeWithTag(TAG).performClick()
@@ -151,7 +152,7 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `a row keeps D-pad focus when it becomes locked`() {
+    fun `a row keeps D-pad focus when it becomes locked and unlocked`() {
         var locked by mutableStateOf(false)
         composeRule.setContent {
             PreviewWrapper {
@@ -179,6 +180,10 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
         composeRule.onNodeWithTag(TAG)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
             .assertIsFocused()
+
+        // A purchase that completes while the row is focused.
+        composeRule.runOnIdle { locked = false }
+        composeRule.onNode(isToggleable() and hasTestTag(TAG)).assertIsFocused()
     }
 
     @Test

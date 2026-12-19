@@ -51,7 +51,7 @@ import eu.darken.sdmse.common.root.canUseRootNow
 import eu.darken.sdmse.common.sharedresource.SharedResource
 import eu.darken.sdmse.common.sharedresource.keepResourceHoldersAlive
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.isProSettled
+import eu.darken.sdmse.common.upgrade.isProForUi
 import eu.darken.sdmse.common.user.UserManager2
 import eu.darken.sdmse.main.core.SDMTool
 import eu.darken.sdmse.setup.IncompleteSetupException
@@ -175,7 +175,9 @@ class AppControl @Inject constructor(
 
             val curState = state.first()
             // Pro feature: without Pro only the current user is scanned, whatever the stored setting says.
-            val includeMultiUser = task.includeMultiUser && upgradeRepo.isProSettled()
+            // isProForUi() answers a settled non-Pro state at once, and a wrong "no" only shortens the list
+            // until the next scan.
+            val includeMultiUser = task.includeMultiUser && upgradeRepo.isProForUi()
 
             val appInfos = appScan.withProgress(this) {
                 if (task.refreshPkgCache) refresh()

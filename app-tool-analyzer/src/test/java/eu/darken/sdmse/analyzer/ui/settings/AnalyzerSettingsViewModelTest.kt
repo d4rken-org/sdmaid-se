@@ -201,6 +201,18 @@ class AnalyzerSettingsViewModelTest : BaseTest() {
         coVerify(exactly = 0) { h.notificationEnabled.update(any()) }
     }
 
+
+    @Test
+    fun `a non-Pro user cannot turn off a stored warning`() = runTest2 {
+        val h = harness(notificationEnabled = true, isPro = false)
+        advanceUntilIdle()
+
+        h.vm.setNotificationEnabled(false)
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { h.notificationEnabled.update(any()) }
+    }
+
     @Test
     fun `help opens the docs page`() = runTest2 {
         val h = harness()

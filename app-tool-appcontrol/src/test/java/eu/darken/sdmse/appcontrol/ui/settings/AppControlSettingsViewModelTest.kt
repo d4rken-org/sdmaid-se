@@ -243,6 +243,18 @@ class AppControlSettingsViewModelTest : BaseTest() {
         coVerify(exactly = 0) { h.includeMultiUserEnabled.update(any()) }
     }
 
+
+    @Test
+    fun `a non-Pro user cannot turn off a stored multi-user setting`() = runTest2 {
+        val h = harness(isPro = false, multiUserEnabled = true)
+        h.vm.state.first()
+
+        h.vm.setMultiUserEnabled(false)
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { h.includeMultiUserEnabled.update(any()) }
+    }
+
     // ─────────────────────────── badge navigation ───────────────────────────
 
     @Test

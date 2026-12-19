@@ -336,6 +336,8 @@ class AppControlTest : BaseTest() {
         coVerify { setup.appScan.allApps(systemUserHandle, any(), any(), any()) }
         coVerify(exactly = 0) { setup.appScan.allApps(null, any(), any(), any()) }
         setup.appControl.dataFromState()!!.hasIncludedMultiUser shouldBe false
+        // A settled non-Pro state is an answer, the scan must not wait for a purchase to show up.
+        testScheduler.currentTime shouldBe 0L
     }
 
     // ─────────────────────────── scan returns Result with item count ───────────────────────────

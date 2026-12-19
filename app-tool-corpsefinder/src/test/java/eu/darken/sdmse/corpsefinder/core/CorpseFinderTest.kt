@@ -11,6 +11,7 @@ import eu.darken.sdmse.common.pkgs.Pkg
 import eu.darken.sdmse.common.pkgs.pkgops.PkgOps
 import eu.darken.sdmse.common.root.RootManager
 import eu.darken.sdmse.common.sharedresource.SharedResource
+import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.common.user.UserHandle2
 import eu.darken.sdmse.common.user.UserManager2
 import eu.darken.sdmse.common.user.UserProfile2
@@ -113,6 +114,7 @@ class CorpseFinderTest : BaseTest() {
         userHasMultiUserSupport: Boolean = false,
         exclusionHolders: List<UserExclusion> = emptyList(),
         savedExclusions: Collection<Exclusion> = emptyList(),
+        isPro: Boolean = true,
     ): Setup {
         val fileForensics = mockk<FileForensics>().apply {
             every { sharedResource } returns SharedResource.createKeepAlive("ff", keepAliveScope)
@@ -142,6 +144,15 @@ class CorpseFinderTest : BaseTest() {
             coEvery { systemUser() } returns UserProfile2(handle = UserHandle2(handleId = -1))
         }
         val setupHeartbeat = SetupHeartbeat { /* no-op: setup is considered complete */ }
+        val upgradeInfo = mockk<UpgradeRepo.Info>().apply {
+            every { this@apply.isPro } returns isPro
+            every { isSettled } returns true
+            every { error } returns null
+        }
+        val upgradeRepo = mockk<UpgradeRepo>(relaxed = true).apply {
+            // Hot and never-completing like the production repos, so the Pro gate can deny.
+            every { this@apply.upgradeInfo } returns MutableStateFlow(upgradeInfo)
+        }
 
         val finder = CorpseFinder(
             appScope = keepAliveScope,
@@ -152,6 +163,7 @@ class CorpseFinderTest : BaseTest() {
             userManager = userManager,
             pkgOps = pkgOps,
             watcherNotifications = watcherNotifications,
+            upgradeRepo = upgradeRepo,
             rootManager = rootManager,
             settings = settings,
             inventorySetupCheck = setupHeartbeat,
@@ -670,6 +682,24 @@ class CorpseFinderTest : BaseTest() {
         capturedScan.captured.foundItems shouldBe 1
 
         // No deletion notification.
+        coVerify(exactly = 0) { setup.watcherNotifications.notifyOfDeletion(any()) }
+    }
+
+    @Test
+    fun `without Pro an UninstallWatcherTask neither scans nor deletes`() = runTest2 {
+        val targetPkg = Pkg.Id(name = "com.target")
+        val matching = corpse("matching", 100, ownerPkgId = targetPkg)
+        val factory = fakeFactory(enabled = true, producesProvider = { listOf(matching) })
+        val setup = setupFinder(filterFactories = setOf(factory), isPro = false)
+
+        val result = setup.finder.submit(
+            UninstallWatcherTask(target = targetPkg, autoDelete = true),
+        )
+
+        result.shouldBeInstanceOf<UninstallWatcherTask.Success>()
+        result.affectedPaths shouldBe emptySet()
+        factory.scanInvocations shouldBe 0
+        coVerify(exactly = 0) { setup.watcherNotifications.notifyOfScan(any()) }
         coVerify(exactly = 0) { setup.watcherNotifications.notifyOfDeletion(any()) }
     }
 
