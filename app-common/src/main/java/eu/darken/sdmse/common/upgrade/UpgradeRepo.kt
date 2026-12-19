@@ -29,21 +29,13 @@ interface UpgradeRepo {
          * be observed out of step with the ownership data it describes. On GPlay the seed emitted
          * before the first billing result after process start is unsettled (and reports non-Pro
          * even for paying users); FOSS reads a local cache and is settled from the first
-         * emission. See `isProForUi` for the gate that uses this.
+         * emission.
          */
         val isSettled: Boolean
 
         val upgradedAt: Instant?
 
         val error: Throwable?
-    }
-
-    /**
-     * For an [Info] that can be settled without its store having answered, e.g. because the store
-     * couldn't be reached. An [Info] without it has an answer once it is settled.
-     */
-    interface MaybeUnanswered {
-        val isAnswered: Boolean
     }
 
     enum class Type {

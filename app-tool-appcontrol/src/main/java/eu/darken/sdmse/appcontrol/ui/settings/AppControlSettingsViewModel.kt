@@ -18,7 +18,6 @@ import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import eu.darken.sdmse.common.root.RootManager
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.setup.SetupModule
 import eu.darken.sdmse.setup.SetupRoute
 import eu.darken.sdmse.setup.SetupScreenOptions
@@ -61,7 +60,7 @@ class AppControlSettingsViewModel @Inject constructor(
 
     val state: StateFlow<State> = combine(
         appControl.state,
-        upgradeRepo.upgradeInfo.map { it.hasProAccess },
+        upgradeRepo.upgradeInfo.map { it.isPro },
         settings.moduleSizingEnabled.flow,
         settings.moduleActivityEnabled.flow,
         settings.includeMultiUserEnabled.flow,
@@ -143,8 +142,7 @@ class AppControlSettingsViewModel @Inject constructor(
     }
 
     data class State(
-        // Unknown until the entitlement loads, which counts as Pro.
-        val isPro: Boolean = true,
+        val isPro: Boolean = false,
         val sizingEnabled: Boolean = true,
         val activityEnabled: Boolean = true,
         val multiUserEnabled: Boolean = false,

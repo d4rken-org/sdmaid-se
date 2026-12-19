@@ -379,7 +379,7 @@ class GplayUpgradeViewModelTest : BaseTest() {
     @Test
     fun `restore with no purchase emits RestoreFailed`() = runTest2(context = testDispatcher) {
         val repo = mockRepo()
-        coEvery { repo.restorePurchaseNow() } returns checked(UpgradeRepoGplay.Info(false, null, null))
+        coEvery { repo.restorePurchaseNow() } returns checked(UpgradeRepoGplay.Info(false, BillingData(emptyList()), null))
         val vm = buildVm(repo)
 
         val event = async { vm.events.first() }
@@ -387,6 +387,21 @@ class GplayUpgradeViewModelTest : BaseTest() {
         advanceUntilIdle()
 
         event.await() shouldBe UpgradeEvents.RestoreFailed
+    }
+
+    @Test
+    fun `a restore where only one product type answered emits RestoreInconclusive`() = runTest2(context = testDispatcher) {
+        // One query failed and the other found nothing of ours: not a check that came back empty.
+        val repo = mockRepo()
+        coEvery { repo.restorePurchaseNow() } returns
+            checked(UpgradeRepoGplay.Info(false, BillingData(emptyList(), isComplete = false), null, isSettled = true))
+        val vm = buildVm(repo)
+
+        val event = async { vm.events.first() }
+        vm.restorePurchase()
+        advanceUntilIdle()
+
+        event.await() shouldBe UpgradeEvents.RestoreInconclusive
     }
 
     @Test
@@ -1125,7 +1140,8 @@ class GplayUpgradeViewModelTest : BaseTest() {
     fun `restore that only finds grace shows the troubleshooting dialog`() = runTest2(context = testDispatcher) {
         val repo = mockRepo()
         // Grace keeps isPro=true, but no actual purchase came back — not a restore success.
-        coEvery { repo.restorePurchaseNow() } returns checked(UpgradeRepoGplay.Info(gracePeriod = true, billingData = null, isSettled = true))
+        coEvery { repo.restorePurchaseNow() } returns
+            checked(UpgradeRepoGplay.Info(gracePeriod = true, billingData = BillingData(emptyList()), isSettled = true))
         val vm = buildVm(repo)
 
         val event = async { vm.events.first() }

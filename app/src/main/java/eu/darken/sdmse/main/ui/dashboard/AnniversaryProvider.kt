@@ -12,7 +12,6 @@ import eu.darken.sdmse.common.debug.logging.Logging.Priority.VERBOSE
 import eu.darken.sdmse.common.debug.logging.log
 import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.main.core.CurriculumVitae
 import eu.darken.sdmse.main.core.GeneralSettings
 import eu.darken.sdmse.stats.core.StatsRepo
@@ -50,7 +49,7 @@ class AnniversaryProvider @Inject constructor(
         zone: ZoneId = ZoneId.systemDefault(),
         today: LocalDate = LocalDate.now(zone),
     ): AnniversaryDashboardCardItem? {
-        if (!upgradeInfo.hasProAccess) {
+        if (!upgradeInfo.isPro) {
             log(TAG, VERBOSE) { "User is not PRO, skipping anniversary check." }
             return null
         }

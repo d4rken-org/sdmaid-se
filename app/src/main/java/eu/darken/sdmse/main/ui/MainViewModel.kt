@@ -17,23 +17,21 @@ import eu.darken.sdmse.common.navigation.routes.DashboardRoute
 import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.isProForUi
+import eu.darken.sdmse.common.upgrade.hasProAccess
+import eu.darken.sdmse.main.core.AppTheme
 import eu.darken.sdmse.main.core.GeneralSettings
 import eu.darken.sdmse.main.core.shortcuts.OneTapCleaner
-import eu.darken.sdmse.main.core.effectiveThemeState
-import eu.darken.sdmse.main.core.themeStateBlocking
+import eu.darken.sdmse.main.core.themeState
 import eu.darken.sdmse.main.ui.navigation.OnboardingWelcomeRoute
 import eu.darken.sdmse.main.core.SDMTool
 import eu.darken.sdmse.main.core.taskmanager.TaskManager
 import eu.darken.sdmse.main.core.taskmanager.getLatestTask
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.Instant
@@ -44,6 +42,7 @@ class MainViewModel @Inject constructor(
     dispatcherProvider: DispatcherProvider,
     @Suppress("unused") private val handle: SavedStateHandle,
     private val upgradeRepo: UpgradeRepo,
+    appTheme: AppTheme,
     private val taskManager: TaskManager,
     private val generalSettings: GeneralSettings,
     private val oneTapCleaner: OneTapCleaner,
@@ -59,12 +58,7 @@ class MainViewModel @Inject constructor(
     val keepScreenOn: Flow<Boolean> = taskManager.state
         .map { !it.isIdle || BuildConfigWrap.DEBUG }
 
-    // Seeded blocking: the first composition reads this StateFlow's current value, so a default here
-    // renders the wrong theme until the DataStore flow emits. Constructing this ViewModel is what
-    // MainActivity.onCreate does right before setContent(), so no frame has been drawn yet. The seed is
-    // the stored theme, which a confirmed "not Pro" replaces once the entitlement emits.
-    val themeState = generalSettings.effectiveThemeState(upgradeRepo)
-        .stateIn(vmScope, SharingStarted.WhileSubscribed(5000), generalSettings.themeStateBlocking)
+    val themeState = appTheme.state
 
     fun checkUpgrades() = launch {
         log(TAG) { "checkUpgrades()" }
@@ -94,7 +88,7 @@ class MainViewModel @Inject constructor(
         launch {
             generalSettings.widgetOneClickEnabled.value(true)
             generalSettings.widgetOneClickConsentAsked.value(true)
-            if (!upgradeRepo.isProForUi()) {
+            if (!upgradeRepo.hasProAccess()) {
                 navTo(UpgradeRoute())
                 return@launch
             }

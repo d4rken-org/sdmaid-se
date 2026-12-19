@@ -13,7 +13,6 @@ import eu.darken.sdmse.common.navigation.routes.CustomFilterListRoute
 import eu.darken.sdmse.common.root.RootManager
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.setup.SetupModule
 import eu.darken.sdmse.setup.SetupRoute
 import eu.darken.sdmse.setup.SetupScreenOptions
@@ -98,7 +97,7 @@ class SystemCleanerSettingsViewModel @Inject constructor(
 
     val state: StateFlow<State> = combine(
         systemCleaner.state,
-        upgradeRepo.upgradeInfo.map { it.hasProAccess },
+        upgradeRepo.upgradeInfo.map { it.isPro },
         settings.filterScreenshotsAge.flow,
         genericFilterFlow,
         specificFilterFlow,
@@ -188,8 +187,7 @@ class SystemCleanerSettingsViewModel @Inject constructor(
     }
 
     data class State(
-        // Unknown until the entitlement loads, which counts as Pro.
-        val isPro: Boolean = true,
+        val isPro: Boolean = false,
         val areSystemFilterAvailable: Boolean = false,
         val rootAccess: AccessState = AccessState.Undecided,
         val systemFilterGate: FeatureGateState = FeatureGateState.SETUP,

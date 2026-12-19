@@ -45,8 +45,8 @@ import eu.darken.sdmse.common.sharedresource.SharedResource
 import eu.darken.sdmse.common.sharedresource.keepResourceHoldersAlive
 import eu.darken.sdmse.common.shell.ShellOps
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.common.upgrade.UpgradeRequiredException
-import eu.darken.sdmse.common.upgrade.isProSettled
 import eu.darken.sdmse.exclusion.core.ExclusionManager
 import eu.darken.sdmse.exclusion.core.types.Exclusion
 import eu.darken.sdmse.exclusion.core.types.ExclusionId
@@ -156,7 +156,7 @@ class AppCleaner @Inject constructor(
         // Pro gate at the API boundary: defense-in-depth so a UI mistake can't run a Pro-only task
         // for free. Checked before acquiring toolLock so the (possibly waiting) Pro check never
         // holds the lock and blocks other submits.
-        if (task.requiresPro && !upgradeRepo.isProSettled()) {
+        if (task.requiresPro && !upgradeRepo.hasProAccess()) {
             log(TAG, WARN) { "submit() denied, Pro upgrade required: $task" }
             throw UpgradeRequiredException(type)
         }

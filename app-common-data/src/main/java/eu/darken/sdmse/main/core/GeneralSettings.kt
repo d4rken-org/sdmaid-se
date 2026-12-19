@@ -18,16 +18,12 @@ import eu.darken.sdmse.common.theming.ThemeMode
 import eu.darken.sdmse.common.theming.ThemeState
 import eu.darken.sdmse.common.theming.ThemeStyle
 import eu.darken.sdmse.common.updater.UpdateChecker
-import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.main.core.motd.MotdSettings
 import eu.darken.sdmse.main.core.tour.TourPreferences
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -134,15 +130,6 @@ val GeneralSettings.themeState: Flow<ThemeState>
         themeStyle.flow,
         themeColor.flow,
     ) { mode, style, color -> ThemeState(mode = mode, style = style, color = color) }
-
-/**
- * The theme in use: the stored choice with Pro, the defaults on a confirmed "not Pro". The stored
- * choice is kept, so it comes back with Pro.
- */
-fun GeneralSettings.effectiveThemeState(upgradeRepo: UpgradeRepo): Flow<ThemeState> = combine(
-    themeState,
-    upgradeRepo.upgradeInfo.map { it.hasProAccess }.distinctUntilChanged(),
-) { theme, hasPro -> if (hasPro) theme else ThemeState() }
 
 /**
  * Read once, blocking, for callers that must have a theme before they render anything.

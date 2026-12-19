@@ -15,12 +15,12 @@ import eu.darken.sdmse.common.error.hasCause
 import eu.darken.sdmse.common.pkgs.isSelfComponentExplicitlyEnabled
 import eu.darken.sdmse.common.pkgs.toggleSelfComponent
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.corpsefinder.core.CorpseFinderSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import java.util.concurrent.atomic.AtomicBoolean
@@ -28,7 +28,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Keeps the [UninstallWatcherReceiver] component's enabled state in sync with `hasProAccess && isWatcherEnabled`.
+ * Keeps the [UninstallWatcherReceiver] component's enabled state in sync with `isPro && isWatcherEnabled`.
  *
  * The flag lives in our DataStore while the enabled state lives in the system's package restrictions,
  * and routes exist that move one without the other (Auto Backup / device transfer, the in-app config
@@ -54,10 +54,15 @@ class UninstallWatcherControl @Inject constructor(
             settings.isWatcherEnabled.flow,
             upgradeRepo.upgradeInfo,
         ) { enabled, info ->
-            // Only a confirmed "not pro" disables the receiver. While billing loads after a launch it is
-            // switched on, so a free user with the setting stored on sees it switched on and off again.
-            enabled && info.hasProAccess
+            when {
+                !enabled -> false
+                info.isSettled && info.error == null -> info.isPro
+                // An entitlement that hasn't resolved yet, or whose lookup failed, is not an answer of
+                // "not pro" - acting on it would disable a paying user's receiver. Leave it untouched.
+                else -> null
+            }
         }
+            .filterNotNull()
             .catch {
                 // DataStoreValue.flow carries no catch and @AppScope has no CoroutineExceptionHandler,
                 // so an escaping throw here would kill the process at app start. No retry: a corrupt

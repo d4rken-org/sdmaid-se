@@ -405,7 +405,7 @@ internal fun DashboardScreen(
     //
     // Decided here, from the rendered state, rather than by handing the tap back to the engine: the
     // LOCKED_ONLY verdict comes from the dashboard's upgradeInfo flow, while the engine's branches
-    // re-check isProForUi(), which fails open to `true` on any exception. Re-entering the engine
+    // re-check hasProAccess() at tap time, which can answer differently. Re-entering the engine
     // could therefore reach runCleanup() and delete for real on a screen that deliberately skipped
     // the confirmation. Navigating is the only outcome the UI's own decision can justify.
     val mainAction: () -> Unit = {

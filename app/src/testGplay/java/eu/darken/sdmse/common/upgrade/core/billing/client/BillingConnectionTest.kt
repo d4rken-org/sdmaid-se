@@ -89,6 +89,15 @@ class BillingConnectionTest : BaseTest() {
 
     // region combinePurchaseResults (pure)
 
+    @Test fun `BILLING_UNAVAILABLE wins over a sibling's temporary error`() {
+        val network = BillingClientException(result(BillingResponseCode.NETWORK_ERROR))
+        val unavailable = BillingClientException(result(BillingResponseCode.BILLING_UNAVAILABLE))
+
+        shouldThrow<BillingClientException> {
+            BillingConnection.combinePurchaseResults(Result.failure(network), Result.failure(unavailable), typeOf)
+        }.result.responseCode shouldBe BillingResponseCode.BILLING_UNAVAILABLE
+    }
+
     @Test fun `combines both product types, newest first`() {
         val older = purchase(1_000)
         val newer = purchase(2_000)
@@ -291,7 +300,48 @@ class BillingConnectionTest : BaseTest() {
 
         refresh.purchases shouldBe listOf(owned)
         refresh.isComplete shouldBe false
-        connection.purchases.first() shouldBe listOf(owned)
+        connection.purchases.first().purchases shouldBe listOf(owned)
+        // The failed type never answered, so this view can't prove anything is missing.
+        connection.purchases.first().isComplete shouldBe false
+    }
+
+    @Test fun `two partial refreshes that failed different types are not a complete lookup`() = runTest2 {
+        val pending = pendingPurchase(1_000)
+        val connection = BillingConnection(
+            client = clientReturning(
+                // Refresh 1: IAP answers (a pending payment), SUB fails.
+                result(BillingResponseCode.OK) to listOf(pending),
+                result(BillingResponseCode.ERROR) to emptyList(),
+                // Refresh 2: IAP fails, SUB answers empty.
+                result(BillingResponseCode.ERROR) to emptyList(),
+                result(BillingResponseCode.OK) to emptyList(),
+            ),
+        )
+
+        connection.refreshPurchases()
+        runCatching { connection.refreshPurchases() }
+
+        connection.purchases.first().isComplete shouldBe false
+    }
+
+    @Test fun `only a view both product types answered for is complete`() = runTest2 {
+        val pending = pendingPurchase(1_000)
+        val connection = BillingConnection(
+            client = clientReturning(
+                // Refresh 1: a pending payment, the other type fails.
+                result(BillingResponseCode.OK) to listOf(pending),
+                result(BillingResponseCode.ERROR) to emptyList(),
+                // Refresh 2: both answer.
+                result(BillingResponseCode.OK) to listOf(pending),
+                result(BillingResponseCode.OK) to emptyList(),
+            ),
+        )
+
+        connection.refreshPurchases()
+        connection.purchases.first().isComplete shouldBe false
+
+        connection.refreshPurchases()
+        connection.purchases.first().isComplete shouldBe true
     }
 
     @Test fun `a failed sibling query keeps the previous refresh's snapshot for its type`() = runTest2 {
@@ -314,7 +364,9 @@ class BillingConnectionTest : BaseTest() {
         // The IAP purchase from refresh 1 is retained — its query failing is not proof of absence.
         second.isComplete shouldBe false
         second.purchases.map { it.purchaseToken } shouldContainExactly listOf("sub", "iap")
-        connection.purchases.first().map { it.purchaseToken } shouldContainExactly listOf("sub", "iap")
+        connection.purchases.first().purchases.map { it.purchaseToken } shouldContainExactly listOf("sub", "iap")
+        // The latest lookup was partial: a failed lookup, whatever an earlier one said.
+        connection.purchases.first().isComplete shouldBe false
     }
 
     @Test fun `a complete refresh clears event purchases it could have seen`() = runTest2 {
@@ -331,7 +383,7 @@ class BillingConnectionTest : BaseTest() {
         val refresh = connection.refreshPurchases()
 
         refresh.purchases shouldBe emptyList()
-        connection.purchases.first() shouldBe emptyList()
+        connection.purchases.first().purchases shouldBe emptyList()
     }
 
     @Test fun `an event arriving while the query is in flight survives the commit`() = runTest2 {
@@ -356,7 +408,7 @@ class BillingConnectionTest : BaseTest() {
 
         // The queries began before the purchase existed — empty results must not erase it.
         refresh.await().purchases.map { it.purchaseToken } shouldBe listOf("raced")
-        connection.purchases.first().map { it.purchaseToken } shouldBe listOf("raced")
+        connection.purchases.first().purchases.map { it.purchaseToken } shouldBe listOf("raced")
     }
 
     @Test fun `verified absence survives a failed sibling query`() = runTest2 {
@@ -378,7 +430,7 @@ class BillingConnectionTest : BaseTest() {
 
         shouldThrow<Exception> { connection.refreshPurchases() }
 
-        connection.purchases.first() shouldBe emptyList()
+        connection.purchases.first().purchases shouldBe emptyList()
     }
 
     @Test fun `a refresh commits exactly one reactive emission`() = runTest2 {
@@ -392,7 +444,7 @@ class BillingConnectionTest : BaseTest() {
         )
         val emissions = mutableListOf<Collection<Purchase>>()
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            connection.purchases.collect { emissions.add(it) }
+            connection.purchases.collect { emissions.add(it.purchases) }
         }
 
         connection.refreshPurchases()
@@ -461,7 +513,7 @@ class BillingConnectionTest : BaseTest() {
         connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(owned))
         connection.onPurchasesUpdated(result(BillingResponseCode.USER_CANCELED), null)
 
-        connection.purchases.first() shouldBe listOf(owned)
+        connection.purchases.first().purchases shouldBe listOf(owned)
         connection.purchaseFailures.first().responseCode shouldBe BillingResponseCode.USER_CANCELED
     }
 
@@ -484,7 +536,7 @@ class BillingConnectionTest : BaseTest() {
         runCurrent()
 
         // Visible as state (the UI must be able to show a payment in progress)...
-        connection.purchases.first().map { it.purchaseToken } shouldBe listOf("pending")
+        connection.purchases.first().purchases.map { it.purchaseToken } shouldBe listOf("pending")
         // ...but the fresh stream feeds the entitlement and grace bookkeeping, so only the
         // refresh's own emission is on it — a pending payment confirms nothing.
         freshUpdates.size shouldBe 1
@@ -505,7 +557,7 @@ class BillingConnectionTest : BaseTest() {
         refresh.purchases.map { it.purchaseToken } shouldBe listOf("pending")
         refresh.confirmed shouldBe emptyList()
         refresh.hasConfirmedProPurchase shouldBe false
-        connection.purchases.first().map { it.purchaseToken } shouldBe listOf("pending")
+        connection.purchases.first().purchases.map { it.purchaseToken } shouldBe listOf("pending")
         val update = connection.freshUpdates.first()
         update.purchases shouldBe emptyList()
         update.isFullSnapshot shouldBe true
@@ -527,7 +579,7 @@ class BillingConnectionTest : BaseTest() {
         connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(pending))
         connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(purchased))
 
-        val merged = connection.purchases.first()
+        val merged = connection.purchases.first().purchases
         merged.size shouldBe 1
         merged.single().purchaseState shouldBe PurchaseState.PURCHASED
         // The completion is fresh Play data: it must reach the grace bookkeeping, unlike the
@@ -551,7 +603,7 @@ class BillingConnectionTest : BaseTest() {
 
         // Neither owned nor a payment in progress: it must not reach state, refresh or UI.
         refresh.purchases shouldBe emptyList()
-        connection.purchases.first() shouldBe emptyList()
+        connection.purchases.first().purchases shouldBe emptyList()
     }
 
     @Test fun `a pending-only overlay survivor does not suppress absence bookkeeping`() = runTest2 {
@@ -687,7 +739,7 @@ class BillingConnectionTest : BaseTest() {
         // re-emitting it would keep re-stamping the grace window without a real round-trip.
         updates[1].purchases shouldBe emptyList()
         updates[1].isFullSnapshot shouldBe false
-        connection.purchases.first().map { it.purchaseToken } shouldBe listOf("iap")
+        connection.purchases.first().purchases.map { it.purchaseToken } shouldBe listOf("iap")
     }
 
     @Test fun `an empty complete refresh racing a purchase event is not a full snapshot`() = runTest2 {

@@ -125,7 +125,7 @@ class LowSpaceMonitorTest : BaseTest() {
                 flowOf(history[id].orEmpty())
             }
         }
-        // A StateFlow (which never completes) so a non-Pro isProSettled() takes its documented
+        // A StateFlow (which never completes) so a non-Pro hasProAccess() takes its documented
         // timeout path instead of throwing on an exhausted flow.
         val infoFlow = MutableStateFlow(upgradeInfo(isPro = isPro, isSettled = isSettled))
         val upgradeRepo = mockk<UpgradeRepo>(relaxed = true).apply {
@@ -275,8 +275,9 @@ class LowSpaceMonitorTest : BaseTest() {
     // ─────────────────────────── the observer ───────────────────────────
 
     @Test
-    fun `an unsettled entitlement is treated as Pro`() = runTest2 {
-        // The GPlay pre-billing seed reports non-Pro even for paying users.
+    fun `an unsettled entitlement is not treated as non-Pro, and acts once it settles`() = runTest2 {
+        // The GPlay pre-billing seed reports non-Pro even for paying users, so cancelling on it
+        // would re-arm and re-notify on every process start.
         val h = harness(primary = reading(), isPro = false, isSettled = false)
         val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
 
@@ -284,7 +285,7 @@ class LowSpaceMonitorTest : BaseTest() {
         advanceUntilIdle()
 
         verify(exactly = 0) { h.notifications.cancel() }
-        verify(exactly = 1) { h.notifications.notifyLowSpace(any(), any()) }
+        verify(exactly = 0) { h.notifications.notifyLowSpace(any(), any()) }
 
         h.upgradeInfo.value = upgradeInfo(isPro = true, isSettled = true)
         advanceUntilIdle()

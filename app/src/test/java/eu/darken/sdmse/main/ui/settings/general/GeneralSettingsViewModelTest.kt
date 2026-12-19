@@ -21,7 +21,6 @@ import io.mockk.mockk
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -50,18 +49,24 @@ internal class GeneralSettingsViewModelTest : BaseTest() {
 
     // TestScope extension: safeStateIn uses WhileSubscribed(5000), so without a live subscriber
     // vm.state stays at its initialValue and every assertion below would read State() defaults.
+    private fun <T> writable(stored: T): DataStoreValue<T> = mockk(relaxed = true) {
+        every { flow } returns MutableStateFlow(stored)
+    }
+
     private fun TestScope.harness(
         summaryAutoShow: Boolean = true,
         isPro: Boolean = true,
-        themeMode: DataStoreValue<ThemeMode> = mockDataStoreValue(ThemeMode.SYSTEM),
+        themeMode: DataStoreValue<ThemeMode> = writable(ThemeMode.DARK),
+        themeStyle: DataStoreValue<ThemeStyle> = writable(ThemeStyle.MEDIUM_CONTRAST),
+        themeColor: DataStoreValue<ThemeColor> = writable(ThemeColor.SUNSET),
     ): Harness {
         val autoShowSetting = mockBool(summaryAutoShow)
         val generalSettings = mockk<GeneralSettings>(relaxed = true).apply {
             every { enableDashboardOneClick } returns mockDataStoreValue(true)
             every { shortcutOneClickEnabled } returns mockDataStoreValue(true)
             every { this@apply.themeMode } returns themeMode
-            every { themeStyle } returns mockDataStoreValue(ThemeStyle.DEFAULT)
-            every { themeColor } returns mockDataStoreValue(ThemeColor.GREEN)
+            every { this@apply.themeStyle } returns themeStyle
+            every { this@apply.themeColor } returns themeColor
             every { usePreviews } returns mockDataStoreValue(true)
             every { romTypeDetection } returns mockDataStoreValue(RomType.AUTO)
             every { isUpdateCheckEnabled } returns mockDataStoreValue(true)
@@ -88,8 +93,6 @@ internal class GeneralSettingsViewModelTest : BaseTest() {
         }
         val proInfo = mockk<UpgradeRepo.Info>(relaxed = true).apply {
             every { this@apply.isPro } returns isPro
-            every { this@apply.isSettled } returns true
-            every { this@apply.error } returns null
         }
         val upgradeRepo = mockk<UpgradeRepo>(relaxed = true).apply {
             every { upgradeInfo } returns MutableStateFlow(proInfo)
@@ -114,19 +117,49 @@ internal class GeneralSettingsViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `without confirmed Pro the theme rows show the default theme and keep the stored one`() = runTest2 {
-        val stored = mockk<DataStoreValue<ThemeMode>>(relaxed = true).apply {
-            every { flow } returns flowOf(ThemeMode.DARK)
-        }
-        val h = harness(isPro = false, themeMode = stored)
+    fun `without Pro the theme rows show the default theme`() = runTest2 {
+        val h = harness(isPro = false)
         advanceUntilIdle()
 
-        h.vm.state.first().themeMode shouldBe ThemeMode.SYSTEM
+        h.vm.state.first().apply {
+            themeMode shouldBe ThemeMode.SYSTEM
+            themeStyle shouldBe ThemeStyle.DEFAULT
+            themeColor shouldBe ThemeColor.GREEN
+        }
+    }
+
+    @Test
+    fun `without Pro theme changes leave every stored theme value alone`() = runTest2 {
+        val mode = writable(ThemeMode.DARK)
+        val style = writable(ThemeStyle.MEDIUM_CONTRAST)
+        val color = writable(ThemeColor.SUNSET)
+        val h = harness(isPro = false, themeMode = mode, themeStyle = style, themeColor = color)
 
         h.vm.setThemeMode(ThemeMode.LIGHT)
+        h.vm.setThemeStyle(ThemeStyle.HIGH_CONTRAST)
+        h.vm.setThemeColor(ThemeColor.AMOLED)
         advanceUntilIdle()
 
-        coVerify(exactly = 0) { stored.update(any()) }
+        coVerify(exactly = 0) { mode.update(any()) }
+        coVerify(exactly = 0) { style.update(any()) }
+        coVerify(exactly = 0) { color.update(any()) }
+    }
+
+    @Test
+    fun `a Pro user's theme changes are all saved`() = runTest2 {
+        val mode = writable(ThemeMode.DARK)
+        val style = writable(ThemeStyle.MEDIUM_CONTRAST)
+        val color = writable(ThemeColor.SUNSET)
+        val h = harness(isPro = true, themeMode = mode, themeStyle = style, themeColor = color)
+
+        h.vm.setThemeMode(ThemeMode.LIGHT)
+        h.vm.setThemeStyle(ThemeStyle.HIGH_CONTRAST)
+        h.vm.setThemeColor(ThemeColor.AMOLED)
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { mode.update(any()) }
+        coVerify(exactly = 1) { style.update(any()) }
+        coVerify(exactly = 1) { color.update(any()) }
     }
 
     @Test

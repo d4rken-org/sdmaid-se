@@ -92,8 +92,7 @@ class RecorderViewModelTest : BaseTest() {
             webpageTool = mockk(relaxed = true),
             sessionManager = sessionManager,
             debugLogZipper = debugLogZipper,
-            generalSettings = mockk(relaxed = true),
-            upgradeRepo = mockk(relaxed = true),
+            appTheme = mockk(relaxed = true),
         )
 
         vm.share()

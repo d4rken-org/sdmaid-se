@@ -55,8 +55,6 @@ class AnniversaryProviderTest : BaseTest() {
 
     private fun upgradeInfo(isPro: Boolean) = mockk<UpgradeRepo.Info>().apply {
         every { this@apply.isPro } returns isPro
-        every { this@apply.isSettled } returns true
-        every { this@apply.error } returns null
     }
 
     private fun stub(dismissedOrdinal: Int?, installedAt: Instant, isPro: Boolean = true) {

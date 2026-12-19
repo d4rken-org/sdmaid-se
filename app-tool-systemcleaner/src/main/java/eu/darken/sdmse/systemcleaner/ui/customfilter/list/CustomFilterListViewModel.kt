@@ -20,7 +20,6 @@ import eu.darken.sdmse.common.readAsText
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.common.upgrade.hasProAccess
-import eu.darken.sdmse.common.upgrade.isProForUi
 import eu.darken.sdmse.systemcleaner.core.SystemCleanerSettings
 import eu.darken.sdmse.systemcleaner.core.filter.custom.CustomFilterConfig
 import eu.darken.sdmse.systemcleaner.core.filter.custom.CustomFilterRepo
@@ -63,7 +62,7 @@ class CustomFilterListViewModel @Inject constructor(
         State(
             rows = rows,
             loading = false,
-            isPro = upgradeInfo?.hasProAccess,
+            isPro = upgradeInfo?.isPro,
         )
     }.safeStateIn(
         initialValue = State(),
@@ -76,7 +75,7 @@ class CustomFilterListViewModel @Inject constructor(
 
     fun onEditClick(row: FilterRow) = launch {
         log(TAG) { "onEditClick($row)" }
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(UpgradeRoute())
             return@launch
         }
@@ -85,7 +84,7 @@ class CustomFilterListViewModel @Inject constructor(
 
     fun onCreateClick() = launch {
         log(TAG) { "onCreateClick()" }
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(UpgradeRoute())
             return@launch
         }
@@ -139,7 +138,7 @@ class CustomFilterListViewModel @Inject constructor(
 
     fun exportRows(rows: Collection<FilterRow>) = launch {
         log(TAG) { "exportRows($rows)" }
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(UpgradeRoute())
             return@launch
         }

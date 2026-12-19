@@ -14,7 +14,6 @@ import eu.darken.sdmse.common.storage.StorageId
 import eu.darken.sdmse.common.storage.StorageManager2
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.common.upgrade.hasProAccess
-import eu.darken.sdmse.common.upgrade.isProForUi
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.stats.core.SpaceHistoryRepo
 import eu.darken.sdmse.stats.core.StatsSettings
@@ -80,7 +79,7 @@ class SpaceHistoryViewModel @Inject constructor(
     private val effectiveRange = combine(
         requestedRange,
         snapshotRetention,
-        upgradeRepo.upgradeInfo.map { it.hasProAccess },
+        upgradeRepo.upgradeInfo.map { it.isPro },
     ) { requested, retention, isPro ->
         Companion.effectiveRange(requested, retention, isPro)
     }.distinctUntilChanged()
@@ -107,7 +106,7 @@ class SpaceHistoryViewModel @Inject constructor(
         .flatMapLatest { since -> spaceHistoryRepo.getReports(since) }
 
     val state: StateFlow<State> = eu.darken.sdmse.common.flow.combine(
-        upgradeRepo.upgradeInfo.map { it.hasProAccess },
+        upgradeRepo.upgradeInfo.map { it.isPro },
         storages,
         selectedStorageId,
         effectiveRange,
@@ -137,7 +136,7 @@ class SpaceHistoryViewModel @Inject constructor(
 
     fun selectRange(range: Range) = launch {
         log(TAG) { "selectRange($range)" }
-        if (range != Range.DAYS_7 && !upgradeRepo.isProForUi()) {
+        if (range != Range.DAYS_7 && !upgradeRepo.hasProAccess()) {
             navTo(UpgradeRoute())
             return@launch
         }
@@ -163,8 +162,7 @@ class SpaceHistoryViewModel @Inject constructor(
     }
 
     data class State(
-        // Unknown until the entitlement loads, which counts as Pro.
-        val isPro: Boolean = true,
+        val isPro: Boolean = false,
         val showUpgradePrompt: Boolean = false,
         val storages: List<StorageOption> = emptyList(),
         val selectedStorageId: String? = null,

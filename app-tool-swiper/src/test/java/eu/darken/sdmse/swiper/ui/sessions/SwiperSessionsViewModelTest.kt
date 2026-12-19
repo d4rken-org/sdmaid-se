@@ -119,7 +119,6 @@ class SwiperSessionsViewModelTest : BaseTest() {
         val progressFlow = MutableStateFlow(progress)
         val upgradeInfo: UpgradeRepo.Info = mockk<UpgradeRepo.Info>(relaxed = true).apply {
             every { this@apply.isPro } returns isPro
-            every { this@apply.error } returns null
             every { this@apply.isSettled } returns isUpgradeSettled
         }
         val upgradeFlow = MutableStateFlow(upgradeInfo)
@@ -208,16 +207,15 @@ class SwiperSessionsViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `state treats an unsettled entitlement as Pro until a non-Pro one is settled`() = runTest2 {
+    fun `state keeps Pro status unknown until a non-Pro entitlement is settled`() = runTest2 {
         val h = harness(isPro = false, isUpgradeSettled = false)
         advanceUntilIdle()
 
-        h.vm.state.first().isPro shouldBe true
+        h.vm.state.first().isPro shouldBe null
 
         // Settledness arrives ON the Info emission itself, never on a parallel signal.
         h.upgradeFlow.value = mockk<UpgradeRepo.Info>(relaxed = true).apply {
             every { isPro } returns false
-            every { this@apply.error } returns null
             every { isSettled } returns true
         }
         advanceUntilIdle()

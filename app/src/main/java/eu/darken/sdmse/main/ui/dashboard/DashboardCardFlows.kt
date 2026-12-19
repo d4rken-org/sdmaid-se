@@ -17,7 +17,6 @@ import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.navigation.routes.AppControlListRoute
 import eu.darken.sdmse.common.navigation.routes.DeviceStorageRoute
 import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
-import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.corpsefinder.core.CorpseFinder
 import eu.darken.sdmse.corpsefinder.core.hasData
 import eu.darken.sdmse.corpsefinder.core.tasks.CorpseFinderDeleteTask
@@ -256,7 +255,7 @@ internal fun DashboardViewModel.buildSystemCleanerItem(): Flow<ToolDashboardCard
 internal fun DashboardViewModel.buildAppCleanerItem(): Flow<ToolDashboardCardItem> = combine(
     (appCleaner.state as Flow<AppCleaner.State?>).onStart { emit(null) },
     taskManager.state.map { it.getLatestResult(SDMTool.Type.APPCLEANER) },
-    upgradeInfo.map { it?.hasProAccess ?: true },
+    upgradeInfo.map { it?.isPro ?: false },
 ) { state, lastResult, isPro ->
     val data = state?.data
     // The single value the card renders: a frozen cleanup receipt, or a summary rebuilt from live
@@ -305,7 +304,7 @@ internal fun DashboardViewModel.buildAppCleanerItem(): Flow<ToolDashboardCardIte
 internal fun DashboardViewModel.buildDeduplicatorItem(): Flow<ToolDashboardCardItem?> = combine(
     (deduplicator.state as Flow<Deduplicator.State?>).onStart { emit(null) },
     taskManager.state.map { it.getLatestResult(SDMTool.Type.DEDUPLICATOR) },
-    upgradeInfo.map { it?.hasProAccess ?: true },
+    upgradeInfo.map { it?.isPro ?: false },
 ) { state, lastResult, isPro ->
     val data = state?.data
     // The single value the card renders: a frozen cleanup receipt, or a summary rebuilt from live
@@ -494,7 +493,7 @@ internal fun DashboardViewModel.buildMotdItem(): Flow<MotdDashboardCardItem?> = 
 
 internal fun DashboardViewModel.buildStatsItem(): Flow<StatsDashboardCardItem?> = eu.darken.sdmse.common.flow.combine(
     statsRepo.state,
-    upgradeInfo.map { it?.hasProAccess ?: true },
+    upgradeInfo.map { it?.isPro ?: false },
     statsSettings.retentionReports.flow,
     statsSettings.retentionPaths.flow,
     statsSettings.retentionSnapshots.flow,

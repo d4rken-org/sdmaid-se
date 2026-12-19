@@ -80,7 +80,6 @@ class DeduplicatorDetailsScreenHostTest : BaseComposeRobolectricTest() {
         }
         val info = mockk<UpgradeRepo.Info>().apply {
             every { isPro } returns true
-            every { this@apply.error } returns null
             every { isSettled } returns true
         }
         val upgradeRepo = mockk<UpgradeRepo>().apply {

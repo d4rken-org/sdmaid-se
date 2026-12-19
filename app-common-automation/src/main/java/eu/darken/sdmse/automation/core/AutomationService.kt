@@ -47,9 +47,8 @@ import eu.darken.sdmse.common.hasApiLevel
 import eu.darken.sdmse.common.isValidAndroidEntryPoint
 import eu.darken.sdmse.common.pkgs.Pkg
 import eu.darken.sdmse.common.progress.Progress
-import eu.darken.sdmse.common.upgrade.UpgradeRepo
+import eu.darken.sdmse.main.core.AppTheme
 import eu.darken.sdmse.main.core.GeneralSettings
-import eu.darken.sdmse.main.core.effectiveThemeState
 import eu.darken.sdmse.setup.SetupModule
 import eu.darken.sdmse.setup.automation.mightBeRestrictedDueToSideload
 import kotlinx.coroutines.CancellationException
@@ -67,7 +66,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -97,7 +95,7 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
     private val automationProcessor: AutomationProcessor by lazy { automationProcessorFactory.create(this) }
 
     @Inject lateinit var generalSettings: GeneralSettings
-    @Inject lateinit var upgradeRepo: UpgradeRepo
+    @Inject lateinit var appTheme: AppTheme
 
     /** `by lazy` because `generalSettings` is field-injected, i.e. not available at construction time. */
     private val acsConsent by lazy { AcsConsent(generalSettings.hasAcsConsent.flow, serviceScope) }
@@ -506,8 +504,6 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
             throw AutomationNoConsentException()
         }
 
-        val themeStates = generalSettings.effectiveThemeState(upgradeRepo)
-        val initialThemeState = themeStates.first()
         val overlay = OverlayHandle()
 
         try {
@@ -526,7 +522,7 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
                         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
                         alpha = 0f
                         setContent {
-                            val themeState by themeStates.collectAsState(initial = initialThemeState)
+                            val themeState by appTheme.state.collectAsState()
                             SdmSeTheme(state = themeState) {
                                 val s by overlayState.collectAsState()
                                 AutomationOverlay(

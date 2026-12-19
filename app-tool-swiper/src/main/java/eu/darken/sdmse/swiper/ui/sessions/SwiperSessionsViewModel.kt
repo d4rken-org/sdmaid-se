@@ -23,7 +23,6 @@ import eu.darken.sdmse.common.picker.PickerRoute
 import eu.darken.sdmse.common.progress.Progress
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.main.core.SDMTool
 import eu.darken.sdmse.main.core.taskmanager.TaskSubmitter
 import eu.darken.sdmse.swiper.core.FileTypeFilter
@@ -92,8 +91,14 @@ class SwiperSessionsViewModel @Inject constructor(
             selectedPaths = paths,
             isScanning = progress != null,
             progress = progress,
-            // Only a confirmed "no" shows the free-tier card and applies the session limit.
-            isPro = upgradeInfo.hasProAccess,
+            // GPlay initially reports non-Pro while its billing handshake is still in flight.
+            // Keep that state unknown so the free-tier card is only shown after a real lookup.
+            // Settledness rides the same Info emission, so it can't pair with stale ownership.
+            isPro = when {
+                upgradeInfo.isPro -> true
+                upgradeInfo.isSettled -> false
+                else -> null
+            },
             scanningSessionId = scanningId,
             cancellingSessionId = cancellingId,
             refreshingSessionId = refreshingId,

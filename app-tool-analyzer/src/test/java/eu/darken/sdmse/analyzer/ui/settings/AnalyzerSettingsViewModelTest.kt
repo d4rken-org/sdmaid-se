@@ -51,7 +51,6 @@ class AnalyzerSettingsViewModelTest : BaseTest() {
         ),
         notificationEnabled: Boolean = false,
         isPro: Boolean = false,
-        isSettled: Boolean = true,
     ): Harness {
         val threshold = rwDataStoreValue(customThresholdBytes)
         val notification = rwDataStoreValue(notificationEnabled)
@@ -64,8 +63,6 @@ class AnalyzerSettingsViewModelTest : BaseTest() {
         }
         val info = mockk<UpgradeRepo.Info>().apply {
             every { this@apply.isPro } returns isPro
-            every { this@apply.isSettled } returns isSettled
-            every { this@apply.error } returns null
         }
         val upgradeRepo = mockk<UpgradeRepo>().apply {
             every { upgradeInfo } returns flowOf(info)
@@ -191,14 +188,6 @@ class AnalyzerSettingsViewModelTest : BaseTest() {
         val captured = slot<(Boolean) -> Boolean?>()
         coVerify(exactly = 1) { h.notificationEnabled.update(capture(captured)) }
         captured.captured(false) shouldBe true
-    }
-
-    @Test
-    fun `an unconfirmed entitlement counts as Pro`() = runTest2 {
-        val h = harness(isPro = false, isSettled = false)
-        advanceUntilIdle()
-
-        h.vm.state.first().isPro shouldBe true
     }
 
     @Test

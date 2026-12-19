@@ -9,7 +9,6 @@ import eu.darken.sdmse.common.flow.intervalFlow
 import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.common.upgrade.hasProAccess
-import eu.darken.sdmse.common.upgrade.isProForUi
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.main.core.SDMTool
 import eu.darken.sdmse.stats.core.Report
@@ -39,7 +38,7 @@ class ReportsViewModel @Inject constructor(
     val state: StateFlow<State> = combine(
         statsRepo.reports,
         nowTicks,
-        upgradeRepo.upgradeInfo.map { it.hasProAccess },
+        upgradeRepo.upgradeInfo.map { it.isPro },
     ) { reports, now, isPro ->
         State(
             rows = reports.reversed().map { it.toRow() },
@@ -67,7 +66,7 @@ class ReportsViewModel @Inject constructor(
 
     fun onStorageTrendClick() = launch {
         log(TAG) { "onStorageTrendClick()" }
-        if (upgradeRepo.isProForUi()) {
+        if (upgradeRepo.hasProAccess()) {
             navTo(SpaceHistoryRoute())
         } else {
             navTo(UpgradeRoute(forced = true))
@@ -86,8 +85,7 @@ class ReportsViewModel @Inject constructor(
 
     data class State(
         val rows: List<Row>? = null,
-        // Unknown until the entitlement loads, which counts as Pro.
-        val isPro: Boolean = true,
+        val isPro: Boolean = false,
         val now: Instant = Instant.EPOCH,
     )
 

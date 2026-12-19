@@ -31,7 +31,7 @@ import eu.darken.sdmse.common.root.RootManager
 import eu.darken.sdmse.common.sharedresource.SharedResource
 import eu.darken.sdmse.common.sharedresource.keepResourceHoldersAlive
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.isProSettled
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.common.user.UserManager2
 import eu.darken.sdmse.corpsefinder.core.filter.CorpseFilter
 import eu.darken.sdmse.corpsefinder.core.tasks.CorpseFinderDeleteTask
@@ -123,7 +123,7 @@ class CorpseFinder @Inject constructor(
         // Pro feature, checked for every watcher event: the uninstall broadcast and the notification's
         // delete action can arrive before the receiver is switched off for a lapsed user. Checked before
         // toolLock so the (possibly waiting) Pro check never blocks other submits.
-        if (task is UninstallWatcherTask && !upgradeRepo.isProSettled()) {
+        if (task is UninstallWatcherTask && !upgradeRepo.hasProAccess()) {
             log(TAG, WARN) { "submit() skipped, the uninstall watcher requires Pro: $task" }
             return UninstallWatcherTask.Success(foundItems = 0, affectedSpace = 0L, affectedPaths = emptySet())
         }

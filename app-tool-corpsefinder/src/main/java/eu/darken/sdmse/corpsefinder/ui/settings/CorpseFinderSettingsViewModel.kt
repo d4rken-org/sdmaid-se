@@ -13,7 +13,6 @@ import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import eu.darken.sdmse.common.root.RootManager
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.corpsefinder.core.CorpseFinder
 import eu.darken.sdmse.corpsefinder.core.CorpseFinderSettings
 import eu.darken.sdmse.setup.SetupModule
@@ -66,7 +65,7 @@ class CorpseFinderSettingsViewModel @Inject constructor(
 
     val state: StateFlow<State> = combine(
         corpseFinder.state,
-        upgradeRepo.upgradeInfo.map { it.hasProAccess },
+        upgradeRepo.upgradeInfo.map { it.isPro },
         settings.isWatcherEnabled.flow,
         settings.isWatcherAutoDeleteEnabled.flow,
         settings.includeRiskKeeper.flow,
@@ -151,8 +150,7 @@ class CorpseFinderSettingsViewModel @Inject constructor(
     }
 
     data class State(
-        // Unknown until the entitlement loads, which counts as Pro.
-        val isPro: Boolean = true,
+        val isPro: Boolean = false,
         val rootAccess: AccessState = AccessState.Undecided,
         val rootFilterGate: FeatureGateState = FeatureGateState.SETUP,
         val isWatcherEnabled: Boolean = false,

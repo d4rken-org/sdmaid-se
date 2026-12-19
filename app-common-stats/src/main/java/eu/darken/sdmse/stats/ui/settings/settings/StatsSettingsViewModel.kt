@@ -9,7 +9,6 @@ import eu.darken.sdmse.common.flow.combine
 import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.stats.core.StatsRepo
 import eu.darken.sdmse.stats.core.StatsSettings
 import eu.darken.sdmse.stats.ui.ReportsRoute
@@ -28,7 +27,7 @@ class StatsSettingsViewModel @Inject constructor(
 
     val state: StateFlow<State> = kotlinx.coroutines.flow.combine(
         statsRepo.state,
-        upgradeRepo.upgradeInfo.map { it.hasProAccess },
+        upgradeRepo.upgradeInfo.map { it.isPro },
         settings.retentionReports.flow,
         settings.retentionPaths.flow,
         settings.retentionSnapshots.flow,
@@ -78,8 +77,7 @@ class StatsSettingsViewModel @Inject constructor(
         val retentionReports: Duration = StatsSettings.DEFAULT_RETENTION_REPORTS,
         val retentionPaths: Duration = StatsSettings.DEFAULT_RETENTION_PATHS,
         val retentionSnapshots: Duration = StatsSettings.DEFAULT_RETENTION_SNAPSHOTS,
-        // Unknown until the entitlement loads, which counts as Pro.
-        val isPro: Boolean = true,
+        val isPro: Boolean = false,
     )
 
     companion object {
