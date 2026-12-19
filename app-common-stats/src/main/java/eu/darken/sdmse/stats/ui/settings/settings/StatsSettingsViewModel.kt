@@ -9,6 +9,7 @@ import eu.darken.sdmse.common.flow.combine
 import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.stats.core.StatsRepo
 import eu.darken.sdmse.stats.core.StatsSettings
 import eu.darken.sdmse.stats.ui.ReportsRoute
@@ -27,7 +28,7 @@ class StatsSettingsViewModel @Inject constructor(
 
     val state: StateFlow<State> = kotlinx.coroutines.flow.combine(
         statsRepo.state,
-        upgradeRepo.upgradeInfo.map { it.isPro },
+        upgradeRepo.upgradeInfo.map { it.hasProAccess },
         settings.retentionReports.flow,
         settings.retentionPaths.flow,
         settings.retentionSnapshots.flow,

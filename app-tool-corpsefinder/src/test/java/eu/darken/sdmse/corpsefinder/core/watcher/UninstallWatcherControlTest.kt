@@ -193,17 +193,17 @@ class UninstallWatcherControlTest : BaseTest() {
     }
 
     @Test
-    fun `a settled entitlement carrying an error leaves the component untouched`() = runTest2 {
+    fun `a settled entitlement carrying an error keeps the component on`() = runTest2 {
         val h = harness(
             isWatcherEnabled = true,
             entitlement = info(isPro = false, isSettled = true, error = IllegalStateException("cache read failed")),
-            componentState = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            componentState = PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
         )
 
         h.control.start()
         runCurrent()
 
-        verify(exactly = 0) { h.packageManager.setComponentEnabledSetting(any(), any(), any()) }
+        h.verifyWrites(enabled = 1)
     }
 
     @Test

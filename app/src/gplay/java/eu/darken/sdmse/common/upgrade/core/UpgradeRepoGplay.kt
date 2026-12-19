@@ -580,7 +580,11 @@ class UpgradeRepoGplay @Inject constructor(
         // settles" (loud), never as a settled pre-reconciliation flash. Mapping-only
         // constructions (trackProState, recordProState) never read this.
         override val isSettled: Boolean = false,
-    ) : UpgradeRepo.Info {
+    ) : UpgradeRepo.Info, UpgradeRepo.MaybeUnanswered {
+
+        // Null data settles only when Play is unreachable: no Play round-trip has answered yet.
+        override val isAnswered: Boolean
+            get() = billingData != null
 
         override val type: UpgradeRepo.Type = UpgradeRepo.Type.GPLAY
 

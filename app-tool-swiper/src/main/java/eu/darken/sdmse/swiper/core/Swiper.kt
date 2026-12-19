@@ -23,7 +23,6 @@ import eu.darken.sdmse.common.progress.withProgress
 import eu.darken.sdmse.common.sharedresource.SharedResource
 import eu.darken.sdmse.common.sharedresource.keepResourceHoldersAlive
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.isPro
 import eu.darken.sdmse.common.upgrade.isProForUi
 import eu.darken.sdmse.main.core.SDMTool
 import eu.darken.sdmse.swiper.core.db.SwipeItemDao
@@ -162,7 +161,7 @@ class Swiper @Inject constructor(
     private suspend fun performScan(task: SwiperScanTask): SwiperScanTask.Result {
         log(TAG) { "performScan(): $task" }
 
-        val isPro = upgradeRepo.isPro()
+        val isPro = upgradeRepo.isProForUi()
         val itemLimit = if (isPro) null else SwiperSettings.FREE_VERSION_LIMIT
 
         val sessionId = task.sessionId

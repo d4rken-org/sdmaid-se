@@ -13,6 +13,7 @@ import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import eu.darken.sdmse.common.root.RootManager
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.corpsefinder.core.CorpseFinder
 import eu.darken.sdmse.corpsefinder.core.CorpseFinderSettings
 import eu.darken.sdmse.setup.SetupModule
@@ -65,7 +66,7 @@ class CorpseFinderSettingsViewModel @Inject constructor(
 
     val state: StateFlow<State> = combine(
         corpseFinder.state,
-        upgradeRepo.upgradeInfo.map { it.isPro },
+        upgradeRepo.upgradeInfo.map { it.hasProAccess },
         settings.isWatcherEnabled.flow,
         settings.isWatcherAutoDeleteEnabled.flow,
         settings.includeRiskKeeper.flow,

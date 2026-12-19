@@ -10,6 +10,7 @@ import eu.darken.sdmse.common.debug.logging.log
 import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.common.upgrade.isProSettled
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.stats.core.forecast.StorageForecaster
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -73,7 +74,7 @@ class LowSpaceMonitor @Inject constructor(
             // re-notifying a user who already dismissed the warning. Mapping (instead of filtering
             // the unsettled emissions away) keeps the toggle-off branch below reachable while
             // billing is still settling.
-            upgradeRepo.upgradeInfo.map { if (it.isSettled) it.isPro else null },
+            upgradeRepo.upgradeInfo.map { if (it.isSettled) it.hasProAccess else null },
         ) { enabled, isPro -> enabled to isPro }
             .distinctUntilChanged()
             .onEach { (enabled, isPro) ->

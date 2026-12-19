@@ -21,8 +21,9 @@ import eu.darken.sdmse.common.debug.recorder.core.SessionId
 import eu.darken.sdmse.common.flow.SingleEventFlow
 import eu.darken.sdmse.common.theming.ThemeState
 import eu.darken.sdmse.common.uix.ViewModel4
+import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.main.core.GeneralSettings
-import eu.darken.sdmse.main.core.themeState
+import eu.darken.sdmse.main.core.effectiveThemeState
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filter
@@ -50,6 +51,7 @@ class RecorderViewModel @Inject constructor(
     private val sessionManager: DebugLogSessionManager,
     private val debugLogZipper: DebugLogZipper,
     generalSettings: GeneralSettings,
+    upgradeRepo: UpgradeRepo,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
 
     private val sessionId = SessionId(
@@ -60,7 +62,7 @@ class RecorderViewModel @Inject constructor(
     private val sessionFlow = sessionManager.sessions
         .map { sessions -> sessions.find { it.id == sessionId } }
 
-    val themeState: StateFlow<ThemeState> = generalSettings.themeState
+    val themeState: StateFlow<ThemeState> = generalSettings.effectiveThemeState(upgradeRepo)
         .stateIn(vmScope, SharingStarted.WhileSubscribed(5000), ThemeState())
 
     val state: StateFlow<State> = sessionFlow

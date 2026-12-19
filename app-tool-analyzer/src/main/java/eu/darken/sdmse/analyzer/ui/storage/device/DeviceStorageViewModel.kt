@@ -16,6 +16,7 @@ import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import eu.darken.sdmse.common.progress.Progress
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.setup.SetupRoute
 import eu.darken.sdmse.stats.core.SpaceHistoryRepo
 import eu.darken.sdmse.stats.core.db.SpaceSnapshotEntity
@@ -58,7 +59,7 @@ class DeviceStorageViewModel @Inject constructor(
         intervalFlow(1.hours).flatMapLatest {
             spaceHistoryRepo.getAllHistory(Instant.now() - Duration.ofDays(7))
         },
-        upgradeRepo.upgradeInfo.map { it.isPro },
+        upgradeRepo.upgradeInfo.map { it.hasProAccess },
         analyzerSettings.hintLowSpaceDismissed.flow,
     ) { data, snapshots, isPro, hintDismissed ->
         val snapshotsByStorage = snapshots.groupBy { it.storageId }

@@ -85,6 +85,8 @@ internal class GeneralSettingsViewModelTest : BaseTest() {
         }
         val proInfo = mockk<UpgradeRepo.Info>(relaxed = true).apply {
             every { isPro } returns true
+            every { this@apply.isSettled } returns true
+            every { this@apply.error } returns null
         }
         val upgradeRepo = mockk<UpgradeRepo>(relaxed = true).apply {
             every { upgradeInfo } returns MutableStateFlow(proInfo)

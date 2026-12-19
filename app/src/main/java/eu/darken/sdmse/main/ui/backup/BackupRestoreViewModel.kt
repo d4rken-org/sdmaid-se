@@ -26,6 +26,7 @@ import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.common.upgrade.isProSettled
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -73,7 +74,7 @@ class BackupRestoreViewModel @Inject constructor(
         recoveryCheckTrigger.map { configBackupManager.findRecoveryBackup() },
         busyOps,
     ) { upgradeInfo, recovery, busy ->
-        State(isPro = upgradeInfo.isPro, recoveryBackup = recovery, isBusy = busy > 0)
+        State(isPro = upgradeInfo.hasProAccess, recoveryBackup = recovery, isBusy = busy > 0)
     }.safeStateIn(initialValue = State(), onError = { State() })
 
     /** Tracks a long-running operation in [State.isBusy] so the UI can show progress + disable actions. */

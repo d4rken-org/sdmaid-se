@@ -10,6 +10,7 @@ import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.navigation.routes.UpgradeRoute
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.stats.core.LowStorage
 import eu.darken.sdmse.stats.core.SpaceTracker
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +39,7 @@ class AnalyzerSettingsViewModel @Inject constructor(
         settings.lowStorageThresholdBytes.flow,
         primaryCapacity,
         settings.lowSpaceNotificationEnabled.flow,
-        upgradeRepo.upgradeInfo.map { it.isPro },
+        upgradeRepo.upgradeInfo.map { it.hasProAccess },
     ) { custom, capacity, notificationEnabled, isPro ->
         State(
             customThresholdBytes = custom,

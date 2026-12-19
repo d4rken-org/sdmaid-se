@@ -56,6 +56,8 @@ class DeviceStorageViewModelTest : BaseTest() {
         }
         val info = mockk<UpgradeRepo.Info>().apply {
             every { this@apply.isPro } returns isPro
+            every { this@apply.isSettled } returns true
+            every { this@apply.error } returns null
         }
         val webpageTool = mockk<WebpageTool>(relaxed = true)
         val vm = DeviceStorageViewModel(

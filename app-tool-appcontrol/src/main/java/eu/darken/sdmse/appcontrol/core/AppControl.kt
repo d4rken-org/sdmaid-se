@@ -175,8 +175,7 @@ class AppControl @Inject constructor(
 
             val curState = state.first()
             // Pro feature: without Pro only the current user is scanned, whatever the stored setting says.
-            // isProForUi() answers a settled non-Pro state at once, and a wrong "no" only shortens the list
-            // until the next scan.
+            // isProForUi() answers a confirmed "no" at once instead of waiting out isProSettled()'s window.
             val includeMultiUser = task.includeMultiUser && upgradeRepo.isProForUi()
 
             val appInfos = appScan.withProgress(this) {

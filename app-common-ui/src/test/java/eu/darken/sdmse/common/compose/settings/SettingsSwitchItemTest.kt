@@ -116,6 +116,15 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
     }
 
     @Test
+    fun `an unlocked row leaves its on-off state to the switch semantics`() {
+        setContent(checked = true)
+
+        composeRule.onNodeWithTag(TAG)
+            .assertIsOn()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+    }
+
+    @Test
     fun `a locked row is a plain button that opens the upgrade screen`() {
         var upgrades = 0
         setContent(checked = false, requiresUpgrade = true, onUpgrade = { upgrades++ })
@@ -123,6 +132,7 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
         composeRule.onAllNodes(isToggleable()).assertCountEquals(0)
         composeRule.onAllNodes(isFocusable).assertCountEquals(1)
         composeRule.onNodeWithTag(TAG).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        composeRule.onNodeWithTag(TAG).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Off"))
         composeRule.onNodeWithTag(TAG).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text } shouldBe
             listOf(TITLE, "Requires upgrade", "PRO", SUBTITLE)
 
@@ -141,6 +151,7 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
 
         composeRule.onAllNodes(isToggleable()).assertCountEquals(0)
         composeRule.onNodeWithTag(TAG).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        composeRule.onNodeWithTag(TAG).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "On"))
         composeRule.onNodeWithTag(TAG).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text } shouldBe
             listOf(TITLE, "Requires upgrade", "PRO", SUBTITLE)
         composeRule.onNodeWithTag(TAG).performClick()

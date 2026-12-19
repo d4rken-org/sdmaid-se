@@ -14,6 +14,7 @@ import eu.darken.sdmse.common.storage.StorageId
 import eu.darken.sdmse.common.storage.StorageManager2
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.common.upgrade.isProForUi
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.stats.core.SpaceHistoryRepo
 import eu.darken.sdmse.stats.core.StatsSettings
@@ -79,7 +80,7 @@ class SpaceHistoryViewModel @Inject constructor(
     private val effectiveRange = combine(
         requestedRange,
         snapshotRetention,
-        upgradeRepo.upgradeInfo.map { it.isPro },
+        upgradeRepo.upgradeInfo.map { it.hasProAccess },
     ) { requested, retention, isPro ->
         Companion.effectiveRange(requested, retention, isPro)
     }.distinctUntilChanged()
@@ -106,7 +107,7 @@ class SpaceHistoryViewModel @Inject constructor(
         .flatMapLatest { since -> spaceHistoryRepo.getReports(since) }
 
     val state: StateFlow<State> = eu.darken.sdmse.common.flow.combine(
-        upgradeRepo.upgradeInfo.map { it.isPro },
+        upgradeRepo.upgradeInfo.map { it.hasProAccess },
         storages,
         selectedStorageId,
         effectiveRange,

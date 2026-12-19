@@ -15,6 +15,7 @@ import eu.darken.sdmse.common.error.hasCause
 import eu.darken.sdmse.common.pkgs.isSelfComponentExplicitlyEnabled
 import eu.darken.sdmse.common.pkgs.toggleSelfComponent
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.corpsefinder.core.CorpseFinderSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -28,7 +29,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Keeps the [UninstallWatcherReceiver] component's enabled state in sync with `isPro && isWatcherEnabled`.
+ * Keeps the [UninstallWatcherReceiver] component's enabled state in sync with `hasProAccess && isWatcherEnabled`.
  *
  * The flag lives in our DataStore while the enabled state lives in the system's package restrictions,
  * and routes exist that move one without the other (Auto Backup / device transfer, the in-app config
@@ -56,9 +57,10 @@ class UninstallWatcherControl @Inject constructor(
         ) { enabled, info ->
             when {
                 !enabled -> false
-                info.isSettled && info.error == null -> info.isPro
-                // An entitlement that hasn't resolved yet, or whose lookup failed, is not an answer of
-                // "not pro" - acting on it would disable a paying user's receiver. Leave it untouched.
+                // Only a confirmed "not pro" disables the receiver; a failed or unanswered lookup keeps it on.
+                info.isSettled -> info.hasProAccess
+                // Still loading after process start: leave the component as it is instead of toggling it
+                // on every launch.
                 else -> null
             }
         }

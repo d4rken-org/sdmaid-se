@@ -157,6 +157,7 @@ class SystemCleanerSettingsViewModelTest : BaseTest() {
             every { upgradeInfo } returns flowOf(
                 mockk<UpgradeRepo.Info>().apply {
                     every { this@apply.isPro } returns isPro
+                    every { this@apply.error } returns null
                     every { isSettled } returns true
                 },
             )

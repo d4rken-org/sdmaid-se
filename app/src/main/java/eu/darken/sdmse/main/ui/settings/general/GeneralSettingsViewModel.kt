@@ -19,9 +19,10 @@ import eu.darken.sdmse.common.theming.ThemeStyle
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.updater.UpdateChecker
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.main.core.GeneralSettings
 import eu.darken.sdmse.main.core.motd.MotdSettings
-import eu.darken.sdmse.main.core.themeState
+import eu.darken.sdmse.main.core.effectiveThemeState
 import eu.darken.sdmse.common.compose.tour.GuidedTourController
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
@@ -41,11 +42,12 @@ class GeneralSettingsViewModel @Inject constructor(
 ) : ViewModel4(dispatcherProvider, TAG) {
 
     val state: StateFlow<State> = combine(
-        upgradeRepo.upgradeInfo.map { it.isPro },
+        upgradeRepo.upgradeInfo.map { it.hasProAccess },
         flow { emit(updateChecker.isCheckSupported()) },
         generalSettings.enableDashboardOneClick.flow,
         generalSettings.shortcutOneClickEnabled.flow,
-        generalSettings.themeState,
+        // The theme in use, so locked rows show the defaults a free user actually gets.
+        generalSettings.effectiveThemeState(upgradeRepo),
         generalSettings.usePreviews.flow,
         generalSettings.romTypeDetection.flow,
         generalSettings.isUpdateCheckEnabled.flow,

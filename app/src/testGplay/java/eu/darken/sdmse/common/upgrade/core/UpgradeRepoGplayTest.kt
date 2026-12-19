@@ -6,6 +6,7 @@ import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.Purchase
 import eu.darken.sdmse.common.datastore.DataStoreValue
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
+import eu.darken.sdmse.common.upgrade.isConfirmedFree
 import eu.darken.sdmse.common.upgrade.core.billing.BillingData
 import eu.darken.sdmse.common.upgrade.core.billing.BillingManager
 import eu.darken.sdmse.common.upgrade.core.billing.GplayServiceUnavailableException
@@ -856,7 +857,11 @@ class UpgradeRepoGplayTest : BaseTest() {
     @Test fun `a connect-loop failure settles the seed`() = runTest2 {
         val repo = repo(lastProAt = 0L, billingDataFlow = emptyFlow(), failureSettled = flowOf(true))
 
-        repo.upgradeInfo.first { it.isSettled }.isPro shouldBe false
+        repo.upgradeInfo.first { it.isSettled }.apply {
+            isPro shouldBe false
+            // Play never answered, so this is no confirmed "not Pro" and gates still allow.
+            isConfirmedFree shouldBe false
+        }
     }
 
     @Test fun `a connect-loop failure settles the grace mapping for a recent owner`() = runTest2 {
@@ -950,7 +955,10 @@ class UpgradeRepoGplayTest : BaseTest() {
         }
         val repo = repo(lastProAt = 0L, billingData = BillingData(setOf(unknown)))
 
-        repo.upgradeInfo.first { it.isSettled }.isPro shouldBe false
+        repo.upgradeInfo.first { it.isSettled }.apply {
+            isPro shouldBe false
+            isConfirmedFree shouldBe true
+        }
     }
 
     // endregion

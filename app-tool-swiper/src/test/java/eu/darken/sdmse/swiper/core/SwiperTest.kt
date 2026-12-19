@@ -127,15 +127,13 @@ class SwiperTest : BaseTest() {
     }
 
     @Test
-    fun `session limit applies when billing never settles`() = runTest2 {
-        val (swiper, dao) = create(
+    fun `billing that never settles gets the benefit of the doubt`() = runTest2 {
+        val (swiper, _) = create(
             activeSessions = SwiperSettings.FREE_VERSION_SESSION_LIMIT,
             upgradeInfo = MutableStateFlow(info(isPro = false, isSettled = false)),
         )
 
-        swiper.createSession(paths) shouldBe SwiperSessionCreator.Result.LimitReached
-
-        coVerify(exactly = 0) { dao.insert(any()) }
+        swiper.createSession(paths).shouldBeInstanceOf<SwiperSessionCreator.Result.Created>()
     }
 
     private fun createForDelete(

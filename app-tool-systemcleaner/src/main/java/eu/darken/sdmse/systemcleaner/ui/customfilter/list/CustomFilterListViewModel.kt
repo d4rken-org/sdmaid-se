@@ -20,6 +20,7 @@ import eu.darken.sdmse.common.readAsText
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.common.upgrade.isProForUi
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.systemcleaner.core.SystemCleanerSettings
 import eu.darken.sdmse.systemcleaner.core.filter.custom.CustomFilterConfig
 import eu.darken.sdmse.systemcleaner.core.filter.custom.CustomFilterRepo
@@ -62,7 +63,7 @@ class CustomFilterListViewModel @Inject constructor(
         State(
             rows = rows,
             loading = false,
-            isPro = upgradeInfo?.isPro,
+            isPro = upgradeInfo?.hasProAccess,
         )
     }.safeStateIn(
         initialValue = State(),

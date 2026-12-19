@@ -84,6 +84,7 @@ class DeduplicatorListViewModelTest : BaseTest() {
 
     private fun upgradeInfo(isPro: Boolean): UpgradeRepo.Info = mockk<UpgradeRepo.Info>().apply {
         every { this@apply.isPro } returns isPro
+        every { this@apply.error } returns null
         every { isSettled } returns true
     }
 

@@ -1,5 +1,8 @@
 package eu.darken.sdmse.corpsefinder.ui.settings
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -80,6 +83,9 @@ class CorpseFinderSettingsScreenTest : BaseComposeRobolectricTest() {
         composeRule.onNode(isToggleable() and hasText("Automatic deletion")).assertIsNotEnabled()
 
         composeRule.onAllNodes(isToggleable() and hasText("Uninstall watcher")).assertCountEquals(0)
+        // The drawn switch shows the effective state, which TalkBack announces too.
+        composeRule.onNode(hasClickAction() and hasText("Uninstall watcher"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Off"))
         composeRule.onNode(hasClickAction() and hasText("Uninstall watcher")).performClick()
 
         changed shouldBe null

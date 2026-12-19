@@ -93,6 +93,7 @@ class RecorderViewModelTest : BaseTest() {
             sessionManager = sessionManager,
             debugLogZipper = debugLogZipper,
             generalSettings = mockk(relaxed = true),
+            upgradeRepo = mockk(relaxed = true),
         )
 
         vm.share()

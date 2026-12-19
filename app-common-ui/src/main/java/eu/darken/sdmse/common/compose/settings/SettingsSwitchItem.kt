@@ -8,7 +8,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 
@@ -29,13 +33,17 @@ fun SettingsSwitchItem(
 ) {
     // A locked row is a plain button that opens the upgrade and MUST never reach onCheckedChange. Its
     // disabled switch shows [checked], so pass the effective state (off without Pro), not the stored one.
+    // Being no switch, it announces that state itself.
+    val lockedState = stringResource(
+        if (checked) CommonR.string.general_state_on_label else CommonR.string.general_state_off_label,
+    )
     SettingsBaseItem(
         icon = icon,
         iconPainter = iconPainter,
         title = title,
         onClick = if (requiresUpgrade) onUpgrade else { { onCheckedChange(!checked) } },
         checked = if (requiresUpgrade) null else checked,
-        modifier = modifier,
+        modifier = if (requiresUpgrade) modifier.semantics { stateDescription = lockedState } else modifier,
         focusKey = focusKey,
         subtitle = subtitle,
         enabled = enabled,

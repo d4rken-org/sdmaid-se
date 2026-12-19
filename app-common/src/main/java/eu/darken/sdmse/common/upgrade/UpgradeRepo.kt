@@ -38,6 +38,14 @@ interface UpgradeRepo {
         val error: Throwable?
     }
 
+    /**
+     * For an [Info] that can be settled without its store having answered, e.g. GPlay while Play is
+     * unreachable. An [Info] without it has an answer once it is settled.
+     */
+    interface MaybeUnanswered {
+        val isAnswered: Boolean
+    }
+
     enum class Type {
         GPLAY,
         FOSS

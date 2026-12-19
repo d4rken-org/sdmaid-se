@@ -63,6 +63,8 @@ class AnalyzerSettingsViewModelTest : BaseTest() {
         }
         val info = mockk<UpgradeRepo.Info>().apply {
             every { this@apply.isPro } returns isPro
+            every { this@apply.isSettled } returns true
+            every { this@apply.error } returns null
         }
         val upgradeRepo = mockk<UpgradeRepo>().apply {
             every { upgradeInfo } returns flowOf(info)

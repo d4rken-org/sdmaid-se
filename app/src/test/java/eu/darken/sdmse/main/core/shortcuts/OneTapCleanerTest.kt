@@ -45,6 +45,7 @@ class OneTapCleanerTest : BaseTest() {
         val info = mockk<UpgradeRepo.Info> {
             every { isPro } returns pro
             every { isSettled } returns true
+            every { error } returns null
         }
         every { upgradeRepo.upgradeInfo } returns flowOf(info)
         every { generalSettings.oneClickCorpseFinderEnabled } returns mockSetting(corpse)

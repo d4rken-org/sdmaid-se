@@ -17,6 +17,7 @@ import eu.darken.sdmse.common.debug.logging.logTag
 import eu.darken.sdmse.common.flow.intervalFlow
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.common.upgrade.isProForUi
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.corpsefinder.core.CorpseFinder
 import eu.darken.sdmse.corpsefinder.core.hasData
 import eu.darken.sdmse.corpsefinder.core.tasks.CorpseFinderDeleteTask
@@ -329,7 +330,7 @@ class DashboardMainActionEngine(
                     app = junkState.data,
                     dedupe = dedupeState.data,
                     oneClick = oneClickOptions,
-                    isPro = upgradeInfo?.isPro == true,
+                    isPro = upgradeInfo?.hasProAccess != false,
                     oneClickMode = oneClickMode,
                 )
                 // Post-scan "will be freed" takes priority; otherwise, once the action has settled,
@@ -354,7 +355,7 @@ class DashboardMainActionEngine(
                         app = junkState.data,
                         dedupe = dedupeState.data,
                         oneClick = oneClickOptions,
-                        isPro = upgradeInfo?.isPro == true,
+                        isPro = upgradeInfo?.hasProAccess != false,
                         scanTimes = taskState.latestScanTimes(),
                     )
                 } else {
@@ -384,7 +385,7 @@ class DashboardMainActionEngine(
                             app = junkState.data,
                             dedupe = dedupeState.data,
                             oneClick = oneClickOptions,
-                            isPro = upgradeInfo?.isPro == true,
+                            isPro = upgradeInfo?.hasProAccess != false,
                         ).filterNot { it.type in provenance?.submitted.orEmpty() }
                         outcome.copy(
                             residueSize = residue?.size ?: 0L,

@@ -29,6 +29,16 @@ class UpgradeRepoExtensionsTest : BaseTest() {
         override val upgradedAt: Instant? = null
     }
 
+    // A settled Info whose store never answered, like GPlay's seed while Play is unreachable.
+    private class UnansweredInfo : UpgradeRepo.Info, UpgradeRepo.MaybeUnanswered {
+        override val type: UpgradeRepo.Type = UpgradeRepo.Type.GPLAY
+        override val isPro: Boolean = false
+        override val isSettled: Boolean = true
+        override val error: Throwable? = null
+        override val upgradedAt: Instant? = null
+        override val isAnswered: Boolean = false
+    }
+
     private class FakeRepo(
         pro: Boolean,
         settled: Boolean,
@@ -55,6 +65,21 @@ class UpgradeRepoExtensionsTest : BaseTest() {
             infoFlow.value = FakeInfo(pro, isSettled = true, error = error)
         }
     }
+
+    // region isConfirmedFree
+
+    @Test
+    fun `only a settled, answered, error-free non-pro state is a confirmed no`() {
+        FakeInfo(isPro = false, isSettled = true).isConfirmedFree shouldBe true
+
+        FakeInfo(isPro = true, isSettled = true).isConfirmedFree shouldBe false
+        FakeInfo(isPro = false, isSettled = false).isConfirmedFree shouldBe false
+        FakeInfo(isPro = false, isSettled = true, error = IllegalStateException()).isConfirmedFree shouldBe false
+        UnansweredInfo().isConfirmedFree shouldBe false
+        UnansweredInfo().hasProAccess shouldBe true
+    }
+
+    // endregion
 
     // region isProSettled (backend gate)
 
@@ -112,10 +137,21 @@ class UpgradeRepoExtensionsTest : BaseTest() {
     }
 
     @Test
-    fun `an initial settled error state fails open`() = runTest {
+    fun `an initial settled error state fails open at once`() = runTest {
         val repo = FakeRepo(pro = false, settled = true, error = IllegalStateException("billing broke"))
 
         repo.isProSettled() shouldBe true
+        currentTime shouldBe 0
+    }
+
+    @Test
+    fun `a settled lookup the store never answered fails open at once`() = runTest {
+        val repo = FakeRepo(pro = false, settled = true)
+        repo.infoFlow.value = UnansweredInfo()
+
+        repo.isProSettled() shouldBe true
+        currentTime shouldBe 0
+        repo.refreshCalls shouldBe 0
     }
 
     @Test
@@ -236,10 +272,37 @@ class UpgradeRepoExtensionsTest : BaseTest() {
     }
 
     @Test
-    fun `billing that never settles falls back to non-pro after the timeout`() = runTest {
+    fun `billing that never settles gets the benefit of the doubt after the timeout`() = runTest {
         val repo = FakeRepo(pro = false, settled = false)
-        repo.isProForUi() shouldBe false
+        repo.isProForUi() shouldBe true
         currentTime shouldBe 3_000
+    }
+
+    @Test
+    fun `a settled error state allows without waiting`() = runTest {
+        val repo = FakeRepo(pro = false, settled = true, error = IllegalStateException("billing broke"))
+        repo.isProForUi() shouldBe true
+        currentTime shouldBe 0
+    }
+
+    @Test
+    fun `a lookup the store never answered allows without waiting`() = runTest {
+        val repo = FakeRepo(pro = false, settled = true)
+        repo.infoFlow.value = UnansweredInfo()
+        repo.isProForUi() shouldBe true
+        currentTime shouldBe 0
+    }
+
+    @Test
+    fun `an error published while waiting for billing allows`() = runTest {
+        val repo = FakeRepo(pro = false, settled = false)
+
+        launch {
+            advanceTimeBy(500)
+            repo.settle(pro = false, error = IllegalStateException("billing broke"))
+        }
+
+        repo.isProForUi() shouldBe true
     }
 
     @Test
