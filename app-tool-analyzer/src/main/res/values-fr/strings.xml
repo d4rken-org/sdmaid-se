@@ -64,14 +64,14 @@
     </plurals>
     <string name="analyzer_content_delete_incomplete_title">Suppression incomplète</string>
     <plurals name="analyzer_content_delete_failed_x_items">
-        <item quantity="one">%d élément n’a pas pu être supprimé. Certaines de ses parties ont peut-être déjà disparu.</item>
-        <item quantity="other">%d éléments n’ont pas pu être supprimés. Certaines de leurs parties ont peut-être déjà disparu.</item>
+        <item quantity="one">Impossible de supprimer %d élément. Il a peut-être déjà été partiellement supprimé.</item>
+        <item quantity="other">Impossible de supprimer %d éléments. Ils ont peut-être déjà été partiellement supprimés.</item>
     </plurals>
     <plurals name="analyzer_content_delete_failed_more_x">
-        <item quantity="one">…et %d de plus.</item>
-        <item quantity="other">…et %d de plus.</item>
+        <item quantity="one">… et %d autre.</item>
+        <item quantity="other">… et %d autres.</item>
     </plurals>
-    <string name="analyzer_content_delete_failed_first_reason">Erreur pour le premier élément : %s</string>
+    <string name="analyzer_content_delete_failed_first_reason">Erreur pour le premier élément : %s</string>
     <string name="analyzer_settings_storage_category_label">Mémoire</string>
     <string name="analyzer_settings_lowstorage_title">Seuil d’espace libre insuffisant</string>
     <string name="analyzer_settings_lowstorage_desc">Si l’espace libre passe sous ce seuil, SD Maid considère que la mémoire est presque pleine.</string>
@@ -79,7 +79,7 @@
     <string name="analyzer_settings_lowstorage_value_auto_unknown">Automatique</string>
     <string name="analyzer_settings_lowstorage_automatic_action">Automatique</string>
     <string name="analyzer_settings_lowspace_notification_title">Avertissement d’espace libre insuffisant</string>
-    <string name="analyzer_settings_lowspace_notification_desc">Recevez une notification avant que la mémoire ne soit pleine.</string>
+    <string name="analyzer_settings_lowspace_notification_desc">Recevoir une notification avant que la mémoire ne soit pleine.</string>
     <string name="analyzer_lowspace_hint_title">Évitez de manquer d’espace libre</string>
     <string name="analyzer_lowspace_hint_body">Surclassez l’appli pour recevoir un avertissement avant que la mémoire ne soit pleine. Vous pourrez ainsi nettoyer votre appareil tant qu’il reste assez d’espace libre.</string>
     <string name="tour_analyzer_intro_body">Découvrez ce qui occupe réellement votre mémoire. L’Analyseur vous montre comment l’espace est utilisé. Chaque carte représente un espace de stockage de votre appareil.</string>

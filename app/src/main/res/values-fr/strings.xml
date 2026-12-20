@@ -39,8 +39,8 @@
     <string name="dashboard_card_config_title">Cartes du tableau de bord</string>
     <string name="dashboard_card_config_desc">Configurer les cartes affichées et leur ordre d’affichage</string>
     <string name="dashboard_card_config_header_title">Faites glisser les lignes pour réorganiser les cartes et utilisez les interrupteurs pour les afficher ou les cacher.</string>
-    <string name="dashboard_bottombar_ready_scan_hint">Prêt à analyser</string>
-    <string name="dashboard_bottombar_ready_oneclick_hint">Prêt pour un nettoyage en un seul geste</string>
+    <string name="dashboard_bottombar_ready_scan_hint">L’analyse peut commencer</string>
+    <string name="dashboard_bottombar_ready_oneclick_hint">Le nettoyage en un toucher peut commencer</string>
     <string name="debug_debuglog_file_label">Fichier journal enregistré</string>
     <string name="debug_debuglog_recording_progress">Enregistrement du journal de débogage</string>
     <string name="debug_debuglog_record_action">Enregistrer le journal de débogage</string>
@@ -69,12 +69,12 @@
     <string name="debug_debuglog_screen_session_path_label">Chemin de la session</string>
     <string name="debug_debuglog_screen_log_files_label">Fichiers journaux</string>
     <plurals name="debug_debuglog_screen_log_files_ready">
-        <item quantity="one">Fichiers prêts : %1$d (%2$s) · %3$s</item>
-        <item quantity="other">Fichiers prêts : %1$d (%2$s) · %3$s</item>
+        <item quantity="one">%1$d fichier prêt (%2$s) · %3$s</item>
+        <item quantity="other">%1$d fichiers prêts (%2$s) · %3$s</item>
     </plurals>
     <string name="settings_debuglog_explanation">Cette fonction enregistre les actions de l’appli dans un fichier partageable. Le fichier généré comprend des renseignements sensibles (p. ex. des noms de fichier et les applis installées). Ne le partagez qu’avec des tiers de confiance (p. ex. un développeur qui cherche à résoudre un problème).</string>
     <string name="debug_debuglog_short_recording_title">Enregistrement très court</string>
-    <string name="debug_debuglog_short_recording_desc">L’enregistrement était très court. Les journaux de débogage sont des enregistrements, pas des instantanés. Pour que le journal soit utile, reproduisez le problème pendant que l’enregistrement est actif .</string>
+    <string name="debug_debuglog_short_recording_desc">L’enregistrement était très court. Les journaux de débogage sont des enregistrements, pas des instantanés. Pour que le journal soit utile, reproduisez le problème pendant que l’enregistrement est actif.</string>
     <string name="debug_debuglog_short_recording_continue_action">Poursuivre l’enregistrement</string>
     <string name="debug_debuglog_short_recording_stop_action">Arrêter quand même</string>
     <string name="debug_debuglog_screen_failed_title">Échec de la session</string>
@@ -87,7 +87,7 @@
     <string name="debug_debuglog_sessions_failed_missing_log_label">Échec : journal introuvable</string>
     <string name="debug_debuglog_sessions_failed_corrupt_zip_label">Échec : l’archive est corrompue</string>
     <string name="debug_debuglog_sessions_failed_zip_error_label">Échec : erreur de compression</string>
-    <string name="debug_debuglog_sessions_delete_confirmation_message">Supprimer cette session de journal de débogage ?</string>
+    <string name="debug_debuglog_sessions_delete_confirmation_message">Supprimer cette session de débogage ?</string>
     <string name="support_contact_post_send_message">Le message a-t-il été envoyé ?</string>
     <string name="tasks_activity_notification_channel_label">Tâches actives</string>
     <string name="tasks_activity_working_notification_title">SD Maid travaille</string>
@@ -146,7 +146,7 @@
     <string name="ui_theme_style_highcontrast_label">Contraste élevé</string>
     <string name="ui_theme_color_setting_label">Couleur du thème</string>
     <string name="ui_theme_color_setting_explanation">La palette de couleurs utilisée pour le thème de l’appli.</string>
-    <string name="ui_theme_color_setting_disabled_materialyou">Material You détermine les couleurs à partir de votre fond d’écran.</string>
+    <string name="ui_theme_color_setting_disabled_materialyou">« Material You » détermine les couleurs à partir de votre fond d’écran.</string>
     <string name="ui_theme_color_value_system">Couleurs système</string>
     <string name="ui_previews_title">Aperçus de fichiers</string>
     <string name="ui_previews_summary">Afficher les aperçus de fichiers dans tous les outils (p. ex. les imagettes d’images et de vidéos).</string>
@@ -166,11 +166,11 @@
     </plurals>
     <string name="support_debuglog_folder_empty_desc">Aucun journal de débogage n’est enregistré</string>
     <string name="support_debuglog_folder_delete_confirmation_title">Supprimer tous les journaux de débogage ?</string>
-    <string name="support_debuglog_folder_delete_confirmation_message">Vous allez supprimer toutes les sessions du journal de débogage enregistrées. Cette opération est irréversible.</string>
+    <string name="support_debuglog_folder_delete_confirmation_message">Vous allez supprimer irrémédiablement toutes les sessions de débogage enregistrées. Cette opération ne pourra pas être annulée.</string>
     <string name="discord_label">Discord</string>
     <string name="discord_description">Un espace d’échange où poser vos questions.</string>
     <string name="support_contact_label">Contacter le développeur</string>
-    <string name="support_contact_desc">Remplissez un formulaire pour envoyer un courriel au développeur.</string>
+    <string name="support_contact_desc">Remplir un formulaire pour envoyer un courriel au développeur.</string>
     <string name="support_contact_welcome">Je lis moi-même chaque message et fais de mon mieux pour y répondre. Comme j’assure seul le développement, cela peut prendre un peu de temps. Merci de votre patience.</string>
     <string name="support_contact_footer">Votre message sera envoyé par courriel. Les renseignements sur l’appareil et la configuration sont joints automatiquement. Vous pouvez joindre des captures d’écran ou une vidéo au courriel. Certaines parties du courriel seront en anglais afin que le développeur puisse facilement les comprendre.</string>
     <string name="support_contact_category_label">Catégorie</string>
@@ -189,7 +189,7 @@
     <string name="support_contact_description_label">Description</string>
     <string name="support_contact_description_bug_hint">Décrivez précisément ce qui s’est passé et comment reproduire le problème (au moins 20 mots).</string>
     <string name="support_contact_description_feature_hint">Décrivez précisément la fonction que vous souhaitez voir ajoutée (au moins 20 mots).</string>
-    <string name="support_contact_description_question_hint">Rédigez précisément votre question (au moins 20 mots).</string>
+    <string name="support_contact_description_question_hint">Décrivez votre question de manière précise et détaillée (au moins 20 mots).</string>
     <string name="support_contact_expected_label">Comportement attendu</string>
     <string name="support_contact_expected_hint">Décrivez le comportement auquel vous vous attendiez (au moins 10 mots).</string>
     <plurals name="support_contact_word_count">
@@ -198,14 +198,14 @@
     </plurals>
     <string name="support_contact_debuglog_label">Journal de débogage</string>
     <string name="support_contact_debuglog_zip_error">Échec de compression du journal de débogage</string>
-    <string name="support_contact_debuglog_picker_hint">Joindre un journal de débogage existant, ou en enregistrer un nouveau.</string>
+    <string name="support_contact_debuglog_picker_hint">Joignez un journal de débogage existant ou enregistrez-en un nouveau.</string>
     <string name="support_contact_debuglog_picker_empty">Aucun journal de débogage n’a été trouvé. Commencez par en enregistrer un.</string>
     <string name="support_contact_send_action">Ouvrir l’appli de courriel</string>
     <string name="support_contact_no_email_app">Aucune appli de courriel n’a été trouvée sur cet appareil.</string>
     <string name="changelog_label">Journal des changements</string>
     <string name="settings_acknowledgements_label">Remerciements</string>
     <string name="settings_acknowledgements_category_translations_title">Traductions</string>
-    <string name="settings_acknowledgements_category_translations_subtitle">Traduction</string>
+    <string name="settings_acknowledgements_category_translations_subtitle">Qui a traduit cette appli ?</string>
     <string name="settings_acknowledgements_category_thanks_title">Remerciements</string>
     <string name="settings_acknowledgements_category_thanks_subtitle">Un grand merci à nos amis.</string>
     <string name="settings_acknowledgements_category_licenses_title">Licences</string>
@@ -221,11 +221,11 @@
     <string name="general_error_setup_require_msg">Cette fonction nécessite des réglages supplémentaires. Terminez les étapes de configuration restantes.</string>
     <string name="setup_saf_card_title">Cadre d’accès à la mémoire</string>
     <string name="setup_saf_card_body">Accordez à SD Maid l’accès à d’autres zones pour améliorer les résultats.</string>
-    <string name="setup_saf_card_body2">Dans la plupart des cas, le bon chemin aura déjà été choisi à l’ouverture de la fenêtre. Les éléments deviennent verts quand l’accès est accordé.</string>
+    <string name="setup_saf_card_body2">Dans la plupart des cas, le bon chemin sera déjà sélectionné à l’ouverture de la fenêtre. Les éléments deviennent verts quand l’accès est accordé.</string>
     <string name="setup_saf_error_wrong_path">Vous avez choisi le mauvais chemin</string>
     <string name="setup_saf_missing_app_error">L’appli « Documents UI » est absente de votre appareil. Cette appli système intégrée devrait être installée sur tous les appareils Android.</string>
     <string name="setup_manage_storage_card_title">Gérer la mémoire</string>
-    <string name="setup_manage_storage_card_body">Autoriser SD Maid à gérer la mémoire de votre appareil.</string>
+    <string name="setup_manage_storage_card_body">Autorisez SD Maid à gérer la mémoire de votre appareil.</string>
     <string name="setup_manage_storage_card_body2">Accès de base à la mémoire publique, p. ex. « Download/ » et « DCIM/ », mais pas toujours à « Android/data ».</string>
     <string name="setup_root_card_title">Accès superutilisateur</string>
     <string name="setup_root_card_body">SD Maid doit-elle utiliser l’accès superutilisateur s’il est proposé ? Cet accès lui permet d’examiner d’autres dossiers système et les données privées des applications.</string>
@@ -264,7 +264,7 @@
     <string name="setup_usagestats_body">L’autorisation « Statistiques d’utilisation » donne accès à davantage de renseignements sur les applis. SD Maid l’utilise pour déterminer la taille d’autres caches.</string>
     <string name="setup_usagestats_hint">Nécessaire pour la suppression du cache grâce au service d’accessibilité.</string>
     <string name="setup_notification_title">Notifications</string>
-    <string name="setup_notification_body">Autoriser SD Maid à afficher des notifications pour vous signaler les opérations en cours ou les événements importants.</string>
+    <string name="setup_notification_body">Autorisez SD Maid à afficher des notifications pour vous signaler les opérations en cours ou les événements importants.</string>
     <string name="setup_notification_hint">Les notifications sont utilisées avec parcimonie 🤞</string>
     <string name="setup_acs_card_title">Service d’accessibilité</string>
     <string name="setup_acs_card_body">Le service d’accessibilité permet à SD Maid d’interagir avec votre écran et d’automatiser des actions fastidieuses, p. ex. les touchers successifs du bouton « Vider le cache » sur différents écrans.</string>
@@ -332,20 +332,20 @@
     <string name="device_settings_category">Appareil</string>
     <string name="review_app_review_action">Évaluer</string>
     <string name="review_app_dismiss_action">Plus tard, peut-être</string>
-    <string name="review_app_body">Voulez-vous laisser une évaluation de SD Maid ? ❤️</string>
+    <string name="review_app_body">Voulez-vous donner votre avis sur SD Maid ? ❤️</string>
     <string name="anniversary_card_title">Joyeux anniversaire SD Maid ❤️</string>
     <string name="anniversary_card_install_date">Avec vous depuis %s</string>
     <plurals name="anniversary_card_body">
         <item quantity="one">Déjà %1$d an ensemble. Merci de faire confiance à SD Maid pour garder votre Android propre et bien rangé. Espace libéré : %2$s</item>
         <item quantity="other">Déjà %1$d ans ensemble. SD Maid garde votre appareil propre et bien rangé. Espace libéré : %2$s</item>
     </plurals>
-    <string name="anniversary_share_title">Partagez votre anniversaire SD Maid</string>
+    <string name="anniversary_share_title">Partager votre anniversaire SD Maid</string>
     <plurals name="anniversary_share_text">
         <item quantity="one">%1$d an avec SD Maid. Espace libéré : %2$s. Votre Android reste propre et bien rangé. #SDMaid\nEssayez-la : %3$s</item>
         <item quantity="other">%1$d ans avec SD Maid. Espace libéré : %2$s. Votre Android reste propre et bien rangé. #SDMaid\nEssayez-la : %3$s</item>
     </plurals>
     <string name="shortcut_onetap_short">Analyser + supprimer</string>
-    <string name="shortcut_onetap_long">Analysez et supprimez en une seule action</string>
+    <string name="shortcut_onetap_long">Analyser et supprimer en une seule action</string>
     <string name="shortcuts_settings_category">Raccourcis</string>
     <string name="shortcuts_onetap_enabled_title">Raccourci de nettoyage en un toucher</string>
     <string name="shortcuts_onetap_enabled_summary">Afficher le raccourci « Analyser + supprimer » après un toucher prolongé de l’icône de l’appli. Ce raccourci utilise les mêmes outils que le nettoyage en un toucher du tableau de bord.</string>
@@ -376,9 +376,9 @@
     <string name="shortcut_onetap_started">Analyse et suppression lancées…</string>
     <string name="shortcut_onetap_nothing_enabled">Aucun outil de nettoyage en un toucher n’est activé</string>
     <string name="backup_restore_title">Sauvegarde et restauration</string>
-    <string name="backup_restore_desc">Enregistrez vos paramètres et votre configuration dans un fichier ou restaurez-les</string>
+    <string name="backup_restore_desc">Enregistrer vos paramètres et votre configuration dans un fichier ou les restaurer</string>
     <string name="backup_restore_export_title">Créer une sauvegarde</string>
-    <string name="backup_restore_export_desc">Enregistrez les paramètres, exclusions, programmations et filtres personnalisés dans un fichier</string>
+    <string name="backup_restore_export_desc">Enregistrer les paramètres, exclusions, programmations et filtres personnalisés dans un fichier</string>
     <string name="backup_restore_import_title">Restaurer la sauvegarde</string>
     <string name="backup_restore_import_desc">Charger la configuration à partir d’un fichier de sauvegarde</string>
     <string name="backup_restore_export_success">La sauvegarde a été créée.</string>

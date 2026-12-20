@@ -29,8 +29,8 @@
     <string name="swiper_status_action_reset_selected">Annuler les décisions relatives aux éléments choisis</string>
     <string name="swiper_delete_confirmation_title">Supprimer les fichiers ?</string>
     <plurals name="swiper_delete_confirmation_message">
-        <item quantity="one">Vous allez supprimer %1$d fichier (%2$s). Cette opération est irréversible.</item>
-        <item quantity="other">Vous allez supprimer %1$d fichiers (%2$s). Cette opération est irréversible.</item>
+        <item quantity="one">Vous allez supprimer irrémédiablement %1$d fichier (%2$s). Cette opération ne pourra pas être annulée.</item>
+        <item quantity="other">Vous allez supprimer irrémédiablement %1$d fichiers (%2$s). Cette opération ne pourra pas être annulée.</item>
     </plurals>
     <plurals name="swiper_delete_confirmation_message_partial_undecided">
         <item quantity="one">%d élément sans décision restera dans la session pour un examen ultérieur.</item>
@@ -38,8 +38,8 @@
     </plurals>
     <string name="swiper_delete_confirmation_sensitive_root_warning">Cette session cible un volume de stockage entier : les suppressions peuvent concerner tous les dossiers de ce volume.</string>
     <plurals name="swiper_delete_confirmation_more_folders">
-        <item quantity="one">…et %d dossier supplémentaire</item>
-        <item quantity="other">…et %d dossiers supplémentaires</item>
+        <item quantity="one">… et %d dossier supplémentaire</item>
+        <item quantity="other">… et %d dossiers supplémentaires</item>
     </plurals>
     <string name="swiper_delete_confirmation_checkbox">Je comprends que ces fichiers seront irrémédiablement supprimés.</string>
     <string name="swiper_sensitive_root_warning_title">Analyser tout le volume de stockage ?</string>
@@ -82,12 +82,12 @@
     </plurals>
     <string name="swiper_session_default_label">Session no %d</string>
     <string name="swiper_session_rename_title">Renommer la session</string>
-    <string name="swiper_session_rename_hint">Saisir un nom pour cette session</string>
+    <string name="swiper_session_rename_hint">Saisissez un nom pour cette session</string>
     <string name="swiper_sessions_current_sessions">Sessions actuelles</string>
     <string name="swiper_session_paths_label">Chemins</string>
     <plurals name="swiper_session_paths_more">
-        <item quantity="one">…et %d de plus</item>
-        <item quantity="other">…et %d de plus</item>
+        <item quantity="one">… et %d de plus</item>
+        <item quantity="other">… et %d de plus</item>
     </plurals>
     <string name="swiper_session_status_label">État</string>
     <plurals name="swiper_session_status_to_keep">
