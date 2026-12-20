@@ -30,9 +30,11 @@
     <string name="general_fix_action">Fix</string>
     <string name="general_set_up_action">Set up</string>
     <string name="general_unavailable_label">Unavailable</string>
+    <!-- Screen reader announcement of the Pro badge, followed by its label ("PRO" or "FOSS"). Don't name a tier or "Pro" in the translation, the label follows. -->
     <string name="general_requires_upgrade_label">Requires upgrade</string>
-    <!-- Screen reader state of a switch that can't be toggled, e.g. a setting that requires an upgrade -->
+    <!-- Spoken state of a setting's switch ("switched on"), not the preposition. -->
     <string name="general_state_on_label">On</string>
+    <!-- Spoken state of a setting's switch ("switched on"), not the preposition. -->
     <string name="general_state_off_label">Off</string>
     <string name="general_edit_action">Edit</string>
     <string name="general_edit_x_action">Edit %s</string>
