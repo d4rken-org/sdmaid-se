@@ -6,6 +6,8 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -90,6 +92,49 @@ class CorpseFinderSettingsScreenTest : BaseComposeRobolectricTest() {
 
         changed shouldBe null
         badgeClicks shouldBe 1
+    }
+
+    @Test
+    fun `automatic deletion announces off while the watcher is off, also with a stored on value`() {
+        composeRule.setSettingsScreen(
+            state = CorpseFinderSettingsViewModel.State(
+                isPro = true,
+                isWatcherEnabled = false,
+                isWatcherAutoDeleteEnabled = true,
+            ),
+        )
+
+        composeRule.onNode(isToggleable() and hasText("Automatic deletion"))
+            .assertIsNotEnabled()
+            .assertIsOff()
+    }
+
+    @Test
+    fun `automatic deletion announces off while the watcher is locked without Pro`() {
+        composeRule.setSettingsScreen(
+            state = CorpseFinderSettingsViewModel.State(
+                isPro = false,
+                isWatcherEnabled = true,
+                isWatcherAutoDeleteEnabled = true,
+            ),
+        )
+
+        composeRule.onNode(isToggleable() and hasText("Automatic deletion"))
+            .assertIsNotEnabled()
+            .assertIsOff()
+    }
+
+    @Test
+    fun `automatic deletion announces on while the watcher runs`() {
+        composeRule.setSettingsScreen(
+            state = CorpseFinderSettingsViewModel.State(
+                isPro = true,
+                isWatcherEnabled = true,
+                isWatcherAutoDeleteEnabled = true,
+            ),
+        )
+
+        composeRule.onNode(isToggleable() and hasText("Automatic deletion")).assertIsOn()
     }
 
     @Test

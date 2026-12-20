@@ -153,7 +153,8 @@ internal fun CorpseFinderSettingsScreen(
                     iconPainter = painterResource(UiR.drawable.ic_delete_alert_24),
                     title = stringResource(R.string.corpsefinder_watcher_autodelete_title),
                     subtitle = stringResource(R.string.corpsefinder_watcher_autodelete_summary),
-                    checked = state.isWatcherAutoDeleteEnabled,
+                    // Auto deletion only happens while the watcher runs, so without it this shows off.
+                    checked = state.isPro && state.isWatcherEnabled && state.isWatcherAutoDeleteEnabled,
                     onCheckedChange = onWatcherAutoDeleteChanged,
                     // Disabled unless Pro and the watcher itself is on.
                     enabled = state.isPro && state.isWatcherEnabled,
