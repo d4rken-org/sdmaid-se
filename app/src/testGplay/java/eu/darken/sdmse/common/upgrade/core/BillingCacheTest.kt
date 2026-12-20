@@ -80,6 +80,15 @@ class BillingCacheTest : BaseTest() {
                 lastProStateSku = OurSku.Iap.PRO_UPGRADE.id,
                 proUnconfirmedSince = 9_000L,
             )
+
+            // The confirmed absence only moves forward: a late, older stamp must not hide a newer one.
+            cache.lastAbsentAt.value() shouldBe 0L
+            cache.stampLastAbsent(5_000L)
+            cache.lastAbsentAt.value() shouldBe 5_000L
+            cache.stampLastAbsent(3_000L)
+            cache.lastAbsentAt.value() shouldBe 5_000L
+            cache.stampLastAbsent(7_000L)
+            cache.lastAbsentAt.value() shouldBe 7_000L
         }
     }
 
@@ -94,6 +103,7 @@ class BillingCacheTest : BaseTest() {
 
         // The write only decorates the entitlement path, it must never block it.
         cache.stampLastProState(OurSku.Iap.PRO_UPGRADE.id, 1234L)
+        cache.stampLastAbsent(1234L)
     }
 
     @Test
@@ -104,6 +114,7 @@ class BillingCacheTest : BaseTest() {
         val cache = BillingCache(ThrowingPreferencesDataStore())
 
         cache.stampLastProState(OurSku.Iap.PRO_UPGRADE.id, 1234L)
+        cache.stampLastAbsent(1234L)
 
         // Reads stay loud: a snapshot that can't be read must not look like "never bought".
         shouldThrow<IOException> { cache.snapshot() }
@@ -116,6 +127,7 @@ class BillingCacheTest : BaseTest() {
         val cache = BillingCache(CancellingPreferencesDataStore())
 
         shouldThrow<CancellationException> { cache.stampLastProState(OurSku.Iap.PRO_UPGRADE.id, 1234L) }
+        shouldThrow<CancellationException> { cache.stampLastAbsent(1234L) }
     }
 }
 

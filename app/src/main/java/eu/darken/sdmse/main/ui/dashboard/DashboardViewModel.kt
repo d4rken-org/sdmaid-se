@@ -49,7 +49,7 @@ import eu.darken.sdmse.common.rngString
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.updater.UpdateService
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.isProForUi
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.corpsefinder.core.CorpseFinder
 import eu.darken.sdmse.corpsefinder.core.hasData
 import eu.darken.sdmse.corpsefinder.core.tasks.CorpseFinderDeleteTask
@@ -525,7 +525,7 @@ class DashboardViewModel @Inject constructor(
     fun confirmAppJunkDeletion() = launch {
         log(TAG, INFO) { "confirmAppJunkDeletion()" }
 
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(UpgradeRoute())
             return@launch
         }
@@ -593,7 +593,7 @@ class DashboardViewModel @Inject constructor(
     fun confirmDeduplicatorDeletion() = launch {
         log(TAG, INFO) { "confirmDeduplicatorDeletion()" }
 
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(UpgradeRoute())
             return@launch
         }

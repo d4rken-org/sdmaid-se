@@ -1,7 +1,11 @@
 package eu.darken.sdmse.appcontrol.ui.settings
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -199,6 +203,9 @@ class AppControlSettingsScreenTest : BaseComposeRobolectricTest() {
 
         composeRule.scrollToText("Include other users")
         composeRule.onAllNodes(isToggleable() and hasText("Include other users")).assertCountEquals(0)
+        // The drawn switch shows the effective state, which TalkBack announces too.
+        composeRule.onNode(hasClickAction() and hasText("Include other users"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Off"))
         composeRule.onNodeWithText("Include other users").performClick()
 
         changed shouldBe null

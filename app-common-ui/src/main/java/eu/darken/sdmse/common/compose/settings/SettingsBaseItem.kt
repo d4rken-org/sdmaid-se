@@ -30,6 +30,7 @@ import androidx.compose.ui.layout.HorizontalAlignmentLine
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +45,7 @@ import kotlin.math.roundToInt
 
 /**
  * @param checked non-null turns the whole row into one switch toggle; [onClick] is its action.
+ * @param stateDescription read by screen readers for a row that shows a state without being a switch.
  * @param disabledReason a line saying why the row is disabled; unlike the rest it is not dimmed.
  * @param showValueArrow whether [value] opens a picker; the arrow also needs [enabled] and no [requiresUpgrade].
  * @param content a panel below the row, outside the row's tap target.
@@ -65,6 +67,7 @@ fun SettingsBaseItem(
     requiresUpgrade: Boolean = false,
     showValueArrow: Boolean = true,
     checked: Boolean? = null,
+    stateDescription: String? = null,
     onLongClick: (() -> Unit)? = null,
     focusKey: String? = null,
     trailingContent: @Composable (() -> Unit)? = null,
@@ -81,11 +84,16 @@ fun SettingsBaseItem(
     // One click element for switch, button and plain rows, so a switch that becomes locked while focused
     // keeps its focus (SettingsSwitchItemTest pins this).
     val interaction = if (onLongClick != null) {
-        Modifier.combinedClickable(enabled = enabled, role = role, onClick = onClick, onLongClick = onLongClick)
+        Modifier
+            .combinedClickable(enabled = enabled, role = role, onClick = onClick, onLongClick = onLongClick)
+            .semantics { if (stateDescription != null) this.stateDescription = stateDescription }
     } else {
         Modifier
             .clickable(enabled = enabled, role = role, onClick = onClick)
-            .semantics { if (checked != null) toggleableState = ToggleableState(checked) }
+            .semantics {
+                if (checked != null) toggleableState = ToggleableState(checked)
+                if (stateDescription != null) this.stateDescription = stateDescription
+            }
     }
 
     // One structure whether or not there is a panel, so a panel appearing on toggle doesn't recreate

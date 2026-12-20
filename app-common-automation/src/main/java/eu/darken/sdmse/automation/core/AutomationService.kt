@@ -34,7 +34,6 @@ import eu.darken.sdmse.automation.ui.OverlayLifecycleOwner
 import eu.darken.sdmse.common.coroutine.DispatcherProvider
 import eu.darken.sdmse.common.device.DeviceDetective
 import eu.darken.sdmse.common.theming.SdmSeTheme
-import eu.darken.sdmse.common.theming.ThemeState
 import eu.darken.sdmse.common.datastore.value
 import eu.darken.sdmse.common.debug.Bugs
 import eu.darken.sdmse.common.debug.logging.Logging.Priority.ERROR
@@ -48,6 +47,7 @@ import eu.darken.sdmse.common.hasApiLevel
 import eu.darken.sdmse.common.isValidAndroidEntryPoint
 import eu.darken.sdmse.common.pkgs.Pkg
 import eu.darken.sdmse.common.progress.Progress
+import eu.darken.sdmse.main.core.AppTheme
 import eu.darken.sdmse.main.core.GeneralSettings
 import eu.darken.sdmse.setup.SetupModule
 import eu.darken.sdmse.setup.automation.mightBeRestrictedDueToSideload
@@ -95,6 +95,8 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
     private val automationProcessor: AutomationProcessor by lazy { automationProcessorFactory.create(this) }
 
     @Inject lateinit var generalSettings: GeneralSettings
+    // Lazy: building AppTheme reads blocking, which must not happen in onCreate on the main thread.
+    @Inject lateinit var appTheme: dagger.Lazy<AppTheme>
 
     /** `by lazy` because `generalSettings` is field-injected, i.e. not available at construction time. */
     private val acsConsent by lazy { AcsConsent(generalSettings.hasAcsConsent.flow, serviceScope) }
@@ -503,12 +505,7 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
             throw AutomationNoConsentException()
         }
 
-        val themeStateSnapshot = ThemeState(
-            mode = generalSettings.themeMode.value(),
-            style = generalSettings.themeStyle.value(),
-            // Include the user's chosen palette — omitting it pinned the overlay to the GREEN default.
-            color = generalSettings.themeColor.value(),
-        )
+        val themeStates = appTheme.get().state
         val overlay = OverlayHandle()
 
         try {
@@ -527,7 +524,8 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
                         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
                         alpha = 0f
                         setContent {
-                            SdmSeTheme(state = themeStateSnapshot) {
+                            val themeState by themeStates.collectAsState()
+                            SdmSeTheme(state = themeState) {
                                 val s by overlayState.collectAsState()
                                 AutomationOverlay(
                                     state = s,

@@ -155,8 +155,8 @@ internal class DashboardMainActionEngineTest : BaseTest() {
         /** Initial value of the "show summary automatically" setting; see [Harness.heroAutoShow]. */
         heroAutoShow: Boolean = true,
         /**
-         * What `isProForUi()` sees, which the branches consult instead of the combine's upgrade
-         * flow. Defaults to [isPro]; set it apart to stage the fail-open mismatch between the two.
+         * What `hasProAccess()` sees, which the branches consult instead of the combine's upgrade
+         * flow. Defaults to [isPro]; set it apart to stage a mismatch between the two.
          */
         repoIsPro: Boolean = isPro,
         failingTaskType: Class<out SDMTool.Task>? = null,
@@ -216,8 +216,7 @@ internal class DashboardMainActionEngineTest : BaseTest() {
             deduplicator = deduplicator,
             generalSettings = generalSettings,
             upgradeRepo = mockk<UpgradeRepo>(relaxed = true) {
-                // isProForUi() reads isPro and isSettled off the same Info; an unsettled mock would
-                // make it wait out its timeout and then fail open to Pro.
+                // hasProAccess() reads isPro off this Info.
                 every { upgradeInfo } returns flowOf(upgradeInfoMock(repoIsPro))
             },
             upgradeInfo = flowOf(upgradeInfoMock(isPro)),
@@ -1125,7 +1124,7 @@ internal class DashboardMainActionEngineTest : BaseTest() {
 
     @Test
     fun `a tool the cleanup did submit to is residue, never also locked`() {
-        // isProForUi() fails open to true, so a cleanup can submit a Pro-gated tool while the
+        // hasProAccess() reads Pro at tap time, so a cleanup can submit a Pro-gated tool while the
         // combine's upgrade flow still reports non-Pro. Without the submitted-set filter the same
         // bytes would be counted twice under contradictory framing: "999 B left" next to
         // "unlock 999 B more with Pro".

@@ -1,5 +1,7 @@
 package eu.darken.sdmse.scheduler.ui.manager
 
+import io.mockk.coVerify
+import java.time.Instant
 import android.content.Context
 import eu.darken.sdmse.common.BatteryHelper
 import eu.darken.sdmse.common.WebpageTool
@@ -36,18 +38,23 @@ class SchedulerManagerViewModelTest : BaseTest() {
         val useRoot: MutableStateFlow<Boolean>,
         val useAdb: MutableStateFlow<Boolean>,
         val schedules: MutableStateFlow<SchedulerManager.State>,
+        val schedulerManager: SchedulerManager,
     )
 
     private fun TestScope.harness(
         useRoot: Boolean = false,
         useAdb: Boolean = false,
+        isPro: Boolean = true,
+        scheduledAt: Instant? = null,
     ): Harness {
         val rootFlow = MutableStateFlow(useRoot)
         val adbFlow = MutableStateFlow(useAdb)
         // A seeded schedule keeps the init block's one-shot default-entry creation from firing and
         // mutating what the test is observing.
         val schedules = MutableStateFlow(
-            SchedulerManager.State(schedules = setOf(Schedule(id = "test-schedule", label = "Test"))),
+            SchedulerManager.State(
+                schedules = setOf(Schedule(id = "test-schedule", label = "Test", scheduledAt = scheduledAt)),
+            ),
         )
         val schedulerManager = mockk<SchedulerManager>(relaxed = true).apply {
             every { state } returns schedules
@@ -70,7 +77,10 @@ class SchedulerManagerViewModelTest : BaseTest() {
             appCleanerAdvisor = mockk<SchedulerAppCleanerAdvisor>().apply {
                 every { acsScheduleRisk } returns flowOf(AcsScheduleRisk.NONE)
             },
-            upgradeRepo = mockk<UpgradeRepo>(relaxed = true),
+            upgradeRepo = mockk<UpgradeRepo>(relaxed = true).apply {
+                val info = mockk<UpgradeRepo.Info>().apply { every { this@apply.isPro } returns isPro }
+                every { upgradeInfo } returns flowOf(info)
+            },
             rootManager = mockk<RootManager>().apply { every { this@apply.useRoot } returns rootFlow },
             adbManager = mockk<AdbManager>().apply { every { this@apply.useAdb } returns adbFlow },
             batteryHelper = mockk<BatteryHelper>().apply {
@@ -80,7 +90,7 @@ class SchedulerManagerViewModelTest : BaseTest() {
             shellOps = mockk<ShellOps>(relaxed = true),
         )
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) { vm.state.collect { } }
-        return Harness(vm, rootFlow, adbFlow, schedules)
+        return Harness(vm, rootFlow, adbFlow, schedules, schedulerManager)
     }
 
     @Test
@@ -129,5 +139,25 @@ class SchedulerManagerViewModelTest : BaseTest() {
         advanceUntilIdle()
 
         h.vm.state.first().showCommands shouldBe false
+    }
+
+    @Test
+    fun `without Pro an enabled schedule can still be switched off`() = runTest2 {
+        val h = harness(isPro = false, scheduledAt = Instant.now())
+
+        h.vm.toggleSchedule("test-schedule")
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { h.schedulerManager.saveSchedule(match { it.scheduledAt == null }) }
+    }
+
+    @Test
+    fun `without Pro a disabled schedule is not switched on`() = runTest2 {
+        val h = harness(isPro = false, scheduledAt = null)
+
+        h.vm.toggleSchedule("test-schedule")
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { h.schedulerManager.saveSchedule(any()) }
     }
 }

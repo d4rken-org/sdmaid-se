@@ -40,6 +40,7 @@ class BillingCache internal constructor(
     private val lastProStateAtKey = longPreferencesKey("gplay.cache.lastProAt")
     private val lastProStateSkuKey = stringPreferencesKey("gplay.cache.lastProSku")
     private val proUnconfirmedSinceKey = longPreferencesKey("gplay.cache.proUnconfirmedAt")
+    private val lastAbsentAtKey = longPreferencesKey("gplay.cache.lastAbsentAt")
 
     val lastProStateAt = dataStore.createValue(
         key = lastProStateAtKey,
@@ -60,6 +61,30 @@ class BillingCache internal constructor(
         reader = basicReader(0L),
         writer = basicWriter(),
     )
+
+    // Commit time of the latest complete Play lookup that found no Pro purchase (0 = none). Pro
+    // history older than this is spent: grace needs a confirmation newer than the last "no purchase".
+    val lastAbsentAt = dataStore.createValue(
+        key = lastAbsentAtKey,
+        reader = basicReader(0L),
+        writer = basicWriter(),
+    )
+
+    // Only moves forward, so a late, older absence can't hide a newer one. Fail-soft like
+    // stampLastProState: a lost stamp only means grace may still apply after the next outage.
+    suspend fun stampLastAbsent(at: Long) {
+        try {
+            withTimeoutOrNull(cacheTimeoutMs) {
+                dataStore.edit { prefs ->
+                    if ((prefs[lastAbsentAtKey] ?: 0L) < at) prefs[lastAbsentAtKey] = at
+                }
+            } ?: log(TAG, WARN) { "stampLastAbsent($at) timed out after ${cacheTimeoutMs}ms, write skipped" }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log(TAG, WARN) { "stampLastAbsent($at) failed, write skipped: ${e.asLog()}" }
+        }
+    }
 
     // Point-in-time view of all three values. Reading them via three separate .value() calls can
     // straddle a concurrent stampLastProState() and observe a combination that never existed --

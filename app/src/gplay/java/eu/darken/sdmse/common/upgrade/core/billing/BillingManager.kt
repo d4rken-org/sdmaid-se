@@ -47,6 +47,7 @@ class BillingManager @Inject constructor(
         val isFullSnapshot: Boolean,
         // Commit time of the underlying Play round-trip — see BillingConnection.FreshUpdate.occurredAt.
         val occurredAt: Long = System.currentTimeMillis(),
+        val isPartialLookup: Boolean = false,
     )
 
     // Bumped whenever someone actively wants billing NOW (see useConnection): a pending reconnect
@@ -77,6 +78,13 @@ class BillingManager @Inject constructor(
     // to settle their null seed instead of waiting on a broken connection indefinitely.
     private val failedOnce = MutableStateFlow(false)
     val isFailureSettled: Flow<Boolean> = failedOnce
+
+    // The latest connection attempt failed because Play said billing is unavailable on this device
+    // (BILLING_UNAVAILABLE). Unlike a disconnect or timeout that is not going to pass on its own, so
+    // the entitlement layer grants no grace for it. Cleared by the next established connection or a
+    // failure of any other kind.
+    private val billingUnavailable = MutableStateFlow(false)
+    val isBillingUnavailable: Flow<Boolean> = billingUnavailable
 
     // Fires once per reconciliation that couldn't confirm Pro: a failed connect-loop iteration
     // (connection setup failure, the mandatory initial refreshPurchases erroring or timing out, an
@@ -131,6 +139,7 @@ class BillingManager @Inject constructor(
                                 } ?: throw BillingException("Initial purchase refresh timed out")
 
                                 failStreak = 0
+                                billingUnavailable.value = false
                                 connectionHolder.value = connection
                                 log(TAG, INFO) { "Billing connection established" }
                                 // AFTER publishing: a partial refresh is still a usable connection
@@ -151,6 +160,7 @@ class BillingManager @Inject constructor(
                     throw e
                 } catch (e: Exception) {
                     log(TAG, WARN) { "Billing connection failed: ${e.asLog()}" }
+                    billingUnavailable.value = e.isBillingUnavailable()
                     // A failed iteration is a fresh reconciliation that couldn't confirm Pro — signal
                     // it (with its occurrence time) so the entitlement layer can advance the grace
                     // episode clock even when no explicit refresh() caller is watching. Superseded
@@ -204,7 +214,11 @@ class BillingManager @Inject constructor(
     private val purchases = connectionHolder
         // NOT filterNotNull(): the null emission is what detaches a dead connection's inner flows.
         .flatMapLatest { connection ->
-            (connection?.purchases ?: emptyFlow())
+            // No connection: null, in order with the connections' own emissions, so billingData can
+            // mark what it still lists as history rather than a current answer.
+            if (connection == null) return@flatMapLatest flowOf(null)
+            connection.purchases
+                .map<BillingConnection.Ownership, BillingConnection.Ownership?> { it }
                 // The retry sits INSIDE the flatMapLatest, and that placement is load-bearing:
                 // flatMapLatest hands values to its downstream across a channel, and a failure of
                 // the inner flow cancels the coroutine that drains it -- a value emitted just
@@ -228,8 +242,16 @@ class BillingManager @Inject constructor(
         .resubscribeOnFailure("purchases-share")
         .shareIn(scope, WhileSubscribed(3000L, 0L), replay = 1)
 
+    // A partial lookup mixes fresh answers with snapshots kept from earlier ones: only what its
+    // queries and later purchase events confirmed is listed as owned, pending payments stay visible.
+    // After the connection is gone, nothing it listed is current.
     val billingData: Flow<BillingData> = purchases
-        .map { BillingData.from(it) }
+        .runningFold<BillingConnection.Ownership?, BillingData?>(null) { last, ownership ->
+            ownership?.let { BillingData.fromLookup(it.current, it.purchases, it.isComplete) }
+                ?: last?.copy(isCurrent = false)
+        }
+        .filterNotNull()
+        .distinctUntilChanged()
         .shareIn(scope, WhileSubscribed(3000L, 0L), replay = 1)
 
     val purchaseFailures: Flow<BillingResult> = connectionHolder
@@ -253,7 +275,14 @@ class BillingManager @Inject constructor(
         // Through from() like every other exit, although the connection only ever puts PURCHASED
         // purchases on this stream: if that invariant ever broke, splitting keeps the grace
         // bookkeeping from stamping a pending payment as a confirmation.
-        .map { FreshData(data = BillingData.from(it.purchases), isFullSnapshot = it.isFullSnapshot, occurredAt = it.occurredAt) }
+        .map {
+            FreshData(
+                data = BillingData.from(it.purchases, isComplete = it.isFullSnapshot, isCurrent = true),
+                isFullSnapshot = it.isFullSnapshot,
+                occurredAt = it.occurredAt,
+                isPartialLookup = it.isPartialLookup,
+            )
+        }
         .setupCommonEventHandlers(TAG) { "freshBillingData" }
         // Same belt as `purchases`: an Eagerly shared flow that dies stays dead, and this one feeds
         // both the grace bookkeeping and the ack collector's re-drive signal.
@@ -281,9 +310,11 @@ class BillingManager @Inject constructor(
         combine(
             // The canonical list is the ONLY data slot. The other side is signal-only, so a partial
             // (e.g. SUBS-only) fresh emission can never become the retried set.
-            purchases,
+            // Deduped again past the no-connection nulls: a reconnect replaying the same list is not
+            // a new reason for an ack pass.
+            purchases.filterNotNull().distinctUntilChanged(),
             merge(freshBillingData.map { }, ackRetryTrigger.map { }),
-        ) { currentPurchases, _ -> currentPurchases }
+        ) { current, _ -> current.purchases }
             .onEach { runAckPass(it) }
             .setupCommonEventHandlers(TAG) { "connection-acks" }
             // Never-dying belt: runAckPass only lets CancellationException escape, so this catches
@@ -482,6 +513,19 @@ class BillingManager @Inject constructor(
         }
     }
 
+    // A refresh that found no Pro purchase while one of its queries said BILLING_UNAVAILABLE is that
+    // definitive answer, not a partial lookup to bridge with grace. A complete or Pro-confirming
+    // refresh clears it.
+    private fun noteBillingAvailability(refresh: BillingConnection.PurchaseRefresh) {
+        when {
+            refresh.definitiveFailure() != null -> billingUnavailable.value = true
+            refresh.isComplete || refresh.hasConfirmedProPurchase -> billingUnavailable.value = false
+        }
+    }
+
+    private fun BillingConnection.PurchaseRefresh.definitiveFailure(): Throwable? =
+        partialError?.takeIf { it.isBillingUnavailable() && !hasConfirmedProPurchase }
+
     // A partial refresh no longer reaches useConnection's dead-binder detection (it returns instead
     // of throwing), so the teardown that used to ride the throw path happens here. Cause chain, not
     // the exception itself: the failure arrives user-friendly-mapped. Deliberately no holder CAS:
@@ -504,6 +548,7 @@ class BillingManager @Inject constructor(
     // useConnection's).
     private fun processReconciliation(refresh: BillingConnection.PurchaseRefresh) {
         invalidateOnDeadConnection(refresh)
+        noteBillingAvailability(refresh)
 
         if (!refresh.isComplete && !refresh.hasConfirmedProPurchase) {
             // A reconciliation that couldn't confirm Pro. Stamped with the refresh's COMMIT time,
@@ -532,6 +577,7 @@ class BillingManager @Inject constructor(
             // from a refresh), so inspect the cause chain, not just the exception itself.
             // CAS + identity check: a fresh replacement must not be killed for its predecessor's
             // failure.
+            if (e.isBillingUnavailable()) billingUnavailable.value = true
             val clientError = (e as? BillingClientException) ?: (e.cause as? BillingClientException)
             if (clientError != null && clientError.result.responseCode in INVALIDATING_CODES && used != null) {
                 if (connectionHolder.compareAndSet(used, null)) {
@@ -594,7 +640,10 @@ class BillingManager @Inject constructor(
         // reducer's commit, in commit order — not here.
         val fresh = useConnection { refreshPurchases() }
         processReconciliation(fresh)
-        return BillingData.from(fresh.purchases)
+        // A known purchase in the current view outranks BILLING_UNAVAILABLE, as it does in the live state.
+        fresh.definitiveFailure()?.takeUnless { fresh.hasCurrentProPurchase }?.let { throw it.tryMapUserFriendly() }
+        // The same view billingData builds for this commit, so a restore and the live state agree.
+        return BillingData.fromLookup(fresh.current, fresh.purchases, fresh.isComplete)
     }
 
     // Strict variant for the pre-purchase gates: unlike refresh(), anything short of a COMPLETE
@@ -608,6 +657,7 @@ class BillingManager @Inject constructor(
         // check keeps reusing the corpse. No-op on a complete refresh. The episode clock stays out
         // of this path: an aborted gate is not a reconciliation outcome.
         invalidateOnDeadConnection(fresh)
+        noteBillingAvailability(fresh)
         if (!fresh.isComplete) {
             // partialError is set for every incomplete refresh; the fallback only exists so a
             // future incompleteness without a captured cause still fails closed instead of passing.
@@ -615,7 +665,7 @@ class BillingManager @Inject constructor(
             log(TAG, WARN) { "refreshStrict() incomplete: ${error.asLog()}" }
             throw error.tryMapUserFriendly()
         }
-        return BillingData.from(fresh.purchases)
+        return BillingData.from(fresh.purchases, isComplete = true, isCurrent = true)
     }
 
     companion object {
@@ -624,7 +674,7 @@ class BillingManager @Inject constructor(
 
             return when (result.responseCode) {
                 BillingResponseCode.USER_CANCELED -> UserCanceledBillingException(this)
-                BillingResponseCode.BILLING_UNAVAILABLE,
+                BillingResponseCode.BILLING_UNAVAILABLE -> GplayBillingUnavailableException(this)
                 BillingResponseCode.SERVICE_UNAVAILABLE,
                 BillingResponseCode.SERVICE_DISCONNECTED,
                 BillingResponseCode.SERVICE_TIMEOUT -> GplayServiceUnavailableException(this)

@@ -25,7 +25,7 @@ import eu.darken.sdmse.common.shell.ShellOps
 import eu.darken.sdmse.common.shell.ipc.ShellOpsCmd
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
-import eu.darken.sdmse.common.upgrade.isProForUi
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.main.core.GeneralSettings
 import eu.darken.sdmse.main.core.taskmanager.AcsScheduleRisk
 import eu.darken.sdmse.main.core.taskmanager.SchedulerAppCleanerAdvisor
@@ -200,11 +200,12 @@ class SchedulerManagerViewModel @Inject constructor(
     fun toggleSchedule(id: ScheduleId) = launch {
         log(TAG) { "toggleSchedule($id)" }
         val live = schedulerManager.state.first().schedules.firstOrNull { it.id == id } ?: return@launch
-        if (!upgradeRepo.isProForUi()) {
+        val enabling = !live.isEnabled
+        // Only switching on needs Pro: without it a user must still be able to stop a schedule.
+        if (enabling && !upgradeRepo.hasProAccess()) {
             navTo(UpgradeRoute())
             return@launch
         }
-        val enabling = !live.isEnabled
         schedulerManager.saveSchedule(
             live.copy(
                 scheduledAt = if (enabling) Instant.now() else null,

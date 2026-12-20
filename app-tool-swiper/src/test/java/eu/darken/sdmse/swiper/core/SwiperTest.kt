@@ -22,16 +22,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
 import javax.inject.Provider
-import kotlin.time.Duration.Companion.seconds
 
 class SwiperTest : BaseTest() {
 
@@ -111,15 +108,11 @@ class SwiperTest : BaseTest() {
 
     @Test
     fun `pro user at the session limit is not refused while billing is still connecting`() = runTest2 {
-        val upgradeInfo = MutableStateFlow(info(isPro = false, isSettled = false))
+        // The repo's grace answer for an install with recent Pro history decides before Play answers.
         val (swiper, dao) = create(
             activeSessions = SwiperSettings.FREE_VERSION_SESSION_LIMIT,
-            upgradeInfo = upgradeInfo,
+            upgradeInfo = MutableStateFlow(info(isPro = true, isSettled = false)),
         )
-        launch {
-            delay(1.seconds)
-            upgradeInfo.value = info(isPro = true)
-        }
 
         swiper.createSession(paths).shouldBeInstanceOf<SwiperSessionCreator.Result.Created>()
 

@@ -19,7 +19,9 @@ import eu.darken.sdmse.common.theming.ThemeStyle
 import eu.darken.sdmse.common.uix.ViewModel4
 import eu.darken.sdmse.common.updater.UpdateChecker
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
+import eu.darken.sdmse.common.upgrade.hasProAccess
 import eu.darken.sdmse.main.core.GeneralSettings
+import eu.darken.sdmse.main.core.effectiveTheme
 import eu.darken.sdmse.main.core.motd.MotdSettings
 import eu.darken.sdmse.main.core.themeState
 import eu.darken.sdmse.common.compose.tour.GuidedTourController
@@ -31,7 +33,7 @@ import javax.inject.Inject
 @HiltViewModel
 class GeneralSettingsViewModel @Inject constructor(
     dispatcherProvider: DispatcherProvider,
-    upgradeRepo: UpgradeRepo,
+    private val upgradeRepo: UpgradeRepo,
     private val generalSettings: GeneralSettings,
     private val debugSettings: DebugSettings,
     private val motdSettings: MotdSettings,
@@ -61,14 +63,16 @@ class GeneralSettingsViewModel @Inject constructor(
     ) { isPro, isUpdateCheckSupported, oneClick, shortcut, theme, previews, romType, updateCheck, motd, debug, locales,
         oneClickCorpseFinder, oneClickSystemCleaner, oneClickAppCleaner, oneClickDeduplicator, widgetOneClick,
         summaryAutoShow ->
+        // Locked rows show the theme the app actually uses.
+        val shownTheme = effectiveTheme(theme, isPro)
         State(
             isPro = isPro,
             isUpdateCheckSupported = isUpdateCheckSupported,
             enableDashboardOneClick = oneClick,
             shortcutOneClickEnabled = shortcut,
-            themeMode = theme.mode,
-            themeStyle = theme.style,
-            themeColor = theme.color,
+            themeMode = shownTheme.mode,
+            themeStyle = shownTheme.style,
+            themeColor = shownTheme.color,
             usePreviews = previews,
             romTypeDetection = romType,
             isUpdateCheckEnabled = updateCheck,
@@ -108,14 +112,17 @@ class GeneralSettingsViewModel @Inject constructor(
     }
 
     fun setThemeMode(mode: ThemeMode) = launch {
+        if (!upgradeRepo.hasProAccess()) return@launch
         generalSettings.themeMode.value(mode)
     }
 
     fun setThemeStyle(style: ThemeStyle) = launch {
+        if (!upgradeRepo.hasProAccess()) return@launch
         generalSettings.themeStyle.value(style)
     }
 
     fun setThemeColor(color: ThemeColor) = launch {
+        if (!upgradeRepo.hasProAccess()) return@launch
         generalSettings.themeColor.value(color)
     }
 

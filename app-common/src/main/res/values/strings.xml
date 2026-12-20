@@ -31,6 +31,9 @@
     <string name="general_set_up_action">Set up</string>
     <string name="general_unavailable_label">Unavailable</string>
     <string name="general_requires_upgrade_label">Requires upgrade</string>
+    <!-- Screen reader state of a switch that can't be toggled, e.g. a setting that requires an upgrade -->
+    <string name="general_state_on_label">On</string>
+    <string name="general_state_off_label">Off</string>
     <string name="general_edit_action">Edit</string>
     <string name="general_edit_x_action">Edit %s</string>
     <string name="general_add_action">Add</string>

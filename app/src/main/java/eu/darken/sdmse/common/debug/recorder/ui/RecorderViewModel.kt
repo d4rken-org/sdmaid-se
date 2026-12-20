@@ -21,16 +21,13 @@ import eu.darken.sdmse.common.debug.recorder.core.SessionId
 import eu.darken.sdmse.common.flow.SingleEventFlow
 import eu.darken.sdmse.common.theming.ThemeState
 import eu.darken.sdmse.common.uix.ViewModel4
-import eu.darken.sdmse.main.core.GeneralSettings
-import eu.darken.sdmse.main.core.themeState
-import kotlinx.coroutines.flow.SharingStarted
+import eu.darken.sdmse.main.core.AppTheme
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -49,7 +46,7 @@ class RecorderViewModel @Inject constructor(
     private val webpageTool: WebpageTool,
     private val sessionManager: DebugLogSessionManager,
     private val debugLogZipper: DebugLogZipper,
-    generalSettings: GeneralSettings,
+    appTheme: AppTheme,
 ) : ViewModel4(dispatcherProvider, tag = TAG) {
 
     private val sessionId = SessionId(
@@ -60,8 +57,7 @@ class RecorderViewModel @Inject constructor(
     private val sessionFlow = sessionManager.sessions
         .map { sessions -> sessions.find { it.id == sessionId } }
 
-    val themeState: StateFlow<ThemeState> = generalSettings.themeState
-        .stateIn(vmScope, SharingStarted.WhileSubscribed(5000), ThemeState())
+    val themeState: StateFlow<ThemeState> = appTheme.state
 
     val state: StateFlow<State> = sessionFlow
         .mapLatest { session ->

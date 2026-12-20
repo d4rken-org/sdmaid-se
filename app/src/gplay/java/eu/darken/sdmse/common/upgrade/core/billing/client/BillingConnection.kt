@@ -21,6 +21,7 @@ import eu.darken.sdmse.common.upgrade.core.billing.BillingManager.Companion.tryM
 import eu.darken.sdmse.common.upgrade.core.billing.OfferUnavailableBillingException
 import eu.darken.sdmse.common.upgrade.core.billing.Sku
 import eu.darken.sdmse.common.upgrade.core.billing.SkuDetails
+import eu.darken.sdmse.common.upgrade.core.billing.isBillingUnavailable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -60,6 +61,14 @@ class BillingConnection(
         val subSnapshot: Collection<Purchase>? = null,
         val overlay: List<OverlayEntry> = emptyList(),
         val eventGen: Long = 0L,
+        // The LATEST refresh had both product types answer. Only then can the merged view prove that
+        // something is NOT owned: a partial refresh mixes a fresh answer with an older one (or none),
+        // so it counts as a failed lookup. That a complete "no purchase" stands through later
+        // failures is kept outside, in UpgradeRepoGplay's cache.
+        val lastLookupComplete: Boolean = false,
+        // The product types that answered in the LATEST refresh, and the event generation it started at.
+        val lastLookupTypes: Set<Sku.Type> = emptySet(),
+        val lastLookupStartGen: Long = 0L,
     ) {
 
         internal fun withEvent(
@@ -90,6 +99,9 @@ class BillingConnection(
             return copy(
                 iapSnapshot = iap ?: iapSnapshot,
                 subSnapshot = sub ?: subSnapshot,
+                lastLookupComplete = isComplete,
+                lastLookupTypes = clearedTypes,
+                lastLookupStartGen = genAtQueryStart,
                 // A successful per-type query is authoritative for that type: overlay entries it
                 // could have seen (gen <= start) are superseded by its result. Entries of a FAILED
                 // type survive, as do events that arrived after the query started. Untyped entries
@@ -111,11 +123,25 @@ class BillingConnection(
         // data (ack state etc.) is fresher. Dedup by purchaseToken (the stable purchase identity):
         // snapshot and overlay instances of the same purchase can differ in ack state, so Purchase
         // equality or object identity would retain both instead of letting the newer one win.
-        internal fun merged(): Collection<Purchase> {
+        internal fun merged(): Collection<Purchase> = merge(iapSnapshot, subSnapshot, overlay)
+
+        // merged() without what a failed query left behind: what the latest refresh and the purchase
+        // events since its start confirmed. Older events only survived because their type's query failed.
+        internal fun current(): Collection<Purchase> = merge(
+            iapSnapshot.takeIf { Sku.Type.IAP in lastLookupTypes },
+            subSnapshot.takeIf { Sku.Type.SUBSCRIPTION in lastLookupTypes },
+            overlay.filter { it.gen > lastLookupStartGen },
+        )
+
+        private fun merge(
+            iap: Collection<Purchase>?,
+            sub: Collection<Purchase>?,
+            events: List<OverlayEntry>,
+        ): Collection<Purchase> {
             val byToken = LinkedHashMap<String, Purchase>()
-            iapSnapshot.orEmpty().forEach { byToken[it.purchaseToken] = it }
-            subSnapshot.orEmpty().forEach { byToken[it.purchaseToken] = it }
-            overlay.forEach { byToken[it.purchase.purchaseToken] = it.purchase }
+            iap.orEmpty().forEach { byToken[it.purchaseToken] = it }
+            sub.orEmpty().forEach { byToken[it.purchaseToken] = it }
+            events.forEach { byToken[it.purchase.purchaseToken] = it.purchase }
             return byToken.values.sortedByDescending { it.purchaseTime }
         }
     }
@@ -136,6 +162,8 @@ class BillingConnection(
         // around to processing them — see UpgradeRepoGplay.recordProState / BillingCache
         // .stampLastProState.
         val occurredAt: Long = System.currentTimeMillis(),
+        // A refresh where one of the two product queries failed.
+        val isPartialLookup: Boolean = false,
     )
 
     // Guards state mutation + fresh emission as one atomic step. Kept a plain monitor (not a
@@ -154,8 +182,18 @@ class BillingConnection(
     // served a stale failure. Consumed by a single persistent collector chain.
     val purchaseFailures: Flow<BillingResult> = failureChannel.receiveAsFlow()
 
-    val purchases: Flow<Collection<Purchase>> = state
-        .mapNotNull { current -> current.takeIf { it.isSettled }?.merged() }
+    // The merged view plus whether it can prove absence and what of it is current, from the SAME
+    // committed state: a separate completeness flow could pair with a different commit.
+    data class Ownership(
+        val purchases: Collection<Purchase>,
+        val isComplete: Boolean,
+        val current: Collection<Purchase> = purchases,
+    )
+
+    val purchases: Flow<Ownership> = state
+        .mapNotNull { current ->
+            current.takeIf { it.isSettled }?.let { Ownership(it.merged(), it.lastLookupComplete, it.current()) }
+        }
         .setupCommonEventHandlers(TAG) { "purchases" }
 
     // Called synchronously from the PurchasesUpdatedListener on Play's callback thread:
@@ -207,9 +245,15 @@ class BillingConnection(
         // ONLY what these queries returned: never retained state of a failed type, so a consumer
         // can tell "Play said so just now" from "we still remember this".
         val confirmed: Collection<Purchase> = emptyList(),
+        // The committed state's current(): what these queries confirmed plus purchase events since
+        // they started, the same view the purchases flow lists as current for this commit.
+        val current: Collection<Purchase>,
         // A confirmed PURCHASED purchase of a product this app knows. Fail-safe default: "we
         // couldn't confirm Pro" is the direction that keeps the grace bookkeeping honest.
         val hasConfirmedProPurchase: Boolean = false,
+        // A PURCHASED purchase of a product this app knows in `current`: what decides ownership for
+        // the caller, while bookkeeping stays on hasConfirmedProPurchase.
+        val hasCurrentProPurchase: Boolean = hasConfirmedProPurchase,
         val isComplete: Boolean,
         // Commit time under reducerLock — the same instant stamped on this refresh's FreshUpdate,
         // so a confirmation and a later failure signal are ordered by when they HAPPENED.
@@ -266,7 +310,12 @@ class BillingConnection(
                     // either — a payment in progress would otherwise freeze the episode clock.
                     val provesAbsence = isComplete && next.overlay.none { it.purchase.isPurchased }
                     freshUpdatesChannel.trySend(
-                        FreshUpdate(confirmed, isFullSnapshot = provesAbsence, occurredAt = committedAt)
+                        FreshUpdate(
+                            confirmed,
+                            isFullSnapshot = provesAbsence,
+                            occurredAt = committedAt,
+                            isPartialLookup = !isComplete,
+                        )
                     )
                 }
                 next
@@ -293,12 +342,18 @@ class BillingConnection(
             PurchaseRefresh(
                 purchases = committed.merged(),
                 confirmed = confirmed,
+                current = committed.current(),
                 hasConfirmedProPurchase = confirmed.any { purchase ->
                     purchase.products.any { skuTypeOf(it) != null }
                 },
+                hasCurrentProPurchase = committed.current().any { purchase ->
+                    purchase.isPurchased && purchase.products.any { skuTypeOf(it) != null }
+                },
                 isComplete = isComplete,
                 occurredAt = committedAt,
-                partialError = iap.exceptionOrNull() ?: sub.exceptionOrNull(),
+                partialError = listOfNotNull(iap.exceptionOrNull(), sub.exceptionOrNull()).let { errors ->
+                    errors.firstOrNull { it.isBillingUnavailable() } ?: errors.firstOrNull()
+                },
             )
         }
     }
@@ -554,7 +609,9 @@ class BillingConnection(
             return when {
                 found.isNotEmpty() -> found.sortedByDescending { it.purchaseTime }
                 else -> {
-                    (iap.exceptionOrNull() ?: sub.exceptionOrNull())?.let { throw it }
+                    // BILLING_UNAVAILABLE first: it is definitive, a sibling's network error is not.
+                    val errors = listOfNotNull(iap.exceptionOrNull(), sub.exceptionOrNull())
+                    (errors.firstOrNull { it.isBillingUnavailable() } ?: errors.firstOrNull())?.let { throw it }
                     emptyList()
                 }
             }
