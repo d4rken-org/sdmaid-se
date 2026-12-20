@@ -5,6 +5,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -31,6 +32,7 @@ class CorpseFinderSettingsScreenTest : BaseComposeRobolectricTest() {
         state: CorpseFinderSettingsViewModel.State,
         onWatcherChanged: (Boolean) -> Unit = {},
         onWatcherBadgeClick: () -> Unit = {},
+        onWatcherAutoDeleteChanged: (Boolean) -> Unit = {},
         onFilterSdcardChanged: (Boolean) -> Unit = {},
         onIncludeRiskKeeperChanged: (Boolean) -> Unit = {},
         onHelp: () -> Unit = {},
@@ -41,6 +43,7 @@ class CorpseFinderSettingsScreenTest : BaseComposeRobolectricTest() {
                     state = state,
                     onWatcherChanged = onWatcherChanged,
                     onWatcherBadgeClick = onWatcherBadgeClick,
+                    onWatcherAutoDeleteChanged = onWatcherAutoDeleteChanged,
                     onFilterSdcardChanged = onFilterSdcardChanged,
                     onIncludeRiskKeeperChanged = onIncludeRiskKeeperChanged,
                     onHelp = onHelp,
@@ -134,7 +137,29 @@ class CorpseFinderSettingsScreenTest : BaseComposeRobolectricTest() {
             ),
         )
 
-        composeRule.onNode(isToggleable() and hasText("Automatic deletion")).assertIsOn()
+        composeRule.onNode(isToggleable() and hasText("Automatic deletion"))
+            .assertIsEnabled()
+            .assertIsOn()
+    }
+
+    @Test
+    fun `automatic deletion stored off toggles on while the watcher runs`() {
+        var changed: Boolean? = null
+        composeRule.setSettingsScreen(
+            state = CorpseFinderSettingsViewModel.State(
+                isPro = true,
+                isWatcherEnabled = true,
+                isWatcherAutoDeleteEnabled = false,
+            ),
+            onWatcherAutoDeleteChanged = { changed = it },
+        )
+
+        composeRule.onNode(isToggleable() and hasText("Automatic deletion"))
+            .assertIsEnabled()
+            .assertIsOff()
+            .performClick()
+
+        assertEquals(true, changed)
     }
 
     @Test
