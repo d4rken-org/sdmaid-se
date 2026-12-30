@@ -82,7 +82,7 @@ import eu.darken.sdmse.common.compose.layout.SdmTooltipAnchor
 import eu.darken.sdmse.common.compose.layout.SdmTooltipIconButton
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
-import eu.darken.sdmse.common.easterEggProgressMsg
+import eu.darken.sdmse.common.compose.rememberLoadingEgg
 import eu.darken.sdmse.common.ui.R as UiR
 import eu.darken.sdmse.main.ui.dashboard.BottomBarState
 import eu.darken.sdmse.main.ui.dashboard.HeroSummary
@@ -431,7 +431,7 @@ private fun BarContent(
 
             state == null || !state.isReady -> {
                 Text(
-                    text = stringResource(easterEggProgressMsg),
+                    text = stringResource(rememberLoadingEgg()),
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 2,
                     // Clip would drop an overlong message's tail with nothing to show for it.

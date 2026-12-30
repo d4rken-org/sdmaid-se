@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="60dp"
+    android:height="56dp"
+    android:viewportWidth="600"
+    android:viewportHeight="560">
+    <path
+        android:pathData="M20,470 C20,425 160,405 300,405 C440,405 580,425 580,470 C580,515 440,540 300,540 C160,540 20,515 20,470 Z"
+        android:fillColor="#1F6B33" />
+    <path
+        android:pathData="M45,462 C60,432 170,420 300,420 C430,420 540,432 555,462 C525,495 430,508 300,508 C170,508 75,495 45,462 Z"
+        android:fillColor="#2E8B3E" />
+    <path
+        android:pathData="M172,468 L150,80 L450,80 L428,468 C350,490 250,490 172,468 Z"
+        android:fillColor="#2E8B3E" />
+    <path
+        android:pathData="M428,468 L450,80 C450,96 425,104 395,107 L378,478 C398,476 414,472 428,468 Z"
+        android:fillColor="#22702F" />
+    <path
+        android:pathData="M150,80 C150,50 450,50 450,80 C450,110 150,110 150,80 Z"
+        android:fillColor="#3FA34D" />
+    <path
+        android:pathData="M161,325 C250,345 350,345 439,325 L433,418 C350,438 250,438 167,418 Z"
+        android:fillColor="#1A1A1A" />
+    <path
+        android:pathData="M258,318 L342,318 L342,436 L258,436 Z"
+        android:fillColor="#F5C542" />
+    <path
+        android:pathData="M282,344 L318,344 L318,410 L282,410 Z"
+        android:fillColor="#1A1A1A" />
+    <path
+        android:pathData="M212,190 C212,176.745 222.745,166 236,166 C249.255,166 260,176.745 260,190 C260,203.255 249.255,214 236,214 C222.745,214 212,203.255 212,190 Z M188,228 C188,214.745 198.745,204 212,204 C225.255,204 236,214.745 236,228 C236,241.255 225.255,252 212,252 C198.745,252 188,241.255 188,228 Z M236,228 C236,214.745 246.745,204 260,204 C273.255,204 284,214.745 284,228 C284,241.255 273.255,252 260,252 C246.745,252 236,241.255 236,228 Z"
+        android:fillColor="#9CD67E" />
+    <path
+        android:pathData="M233,232 L241,232 L252,290 L244,292 Z"
+        android:fillColor="#9CD67E" />
+</vector>

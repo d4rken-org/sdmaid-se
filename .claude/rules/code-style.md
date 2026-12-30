@@ -55,7 +55,8 @@ internal fun MyScreen(
 
 ### Shared Compose Components
 
-- **`SdmMascot`** (`app-common-ui/.../compose/SdmMascot.kt`): Lottie-based animated mascot with seasonal costumes (a hat overlay plus a re-skinned cup layer). Modes: `SdmMascotMode.Animated` (default; picks the costume by date: Halloween Oct 24-31, Christmas Dec 21-28, New Year Dec 29-Jan 2; never in previews), `Halloween` / `Christmas` / `NewYear` (force that costume), `Party` (New Year hat, plain cup)
+- **`SdmMascot`** (`app-common-ui/.../compose/SdmMascot.kt`): Lottie-based animated mascot with occasion costumes (a hat overlay plus a re-skinned cup layer). Modes: `SdmMascotMode.Animated` (default; dresses for the current `Occasions.Period` from `app-common/.../occasion/Occasions.kt`) and `Party` (New Year hat, plain cup). The dashboard slogan and loading lines follow the same occasion. `LocalMascotOccasion` pins one; `PreviewWrapper` pins `NONE`, so previews and screenshots never depend on the date
+  - Debug builds read a forced occasion from a file, re-read whenever the app comes back to the foreground: `adb shell 'f=/sdcard/Android/data/eu.darken.sdmse/files/occasion-override; echo HALLOWEEN > $f && chmod 644 $f'`, then leave and return to the app (start the app once after installing, and keep the `chmod`: a file the shell creates there is unreadable for the app otherwise). Any `Occasions.Period` name works (case-insensitive), `NONE` forces no occasion. Clear with `adb shell rm /sdcard/Android/data/eu.darken.sdmse/files/occasion-override` and leave/return again
 - **Settings toolkit** (`app-common-ui/.../compose/settings/`): `SettingsPreferenceItem`, `SettingsSwitchItem`, `SettingsBaseItem`
 - **`Preview2`/`PreviewWrapper`** (`app-common-ui/.../compose/preview/`): Multi-preview annotation (light+dark) and themed wrapper
 

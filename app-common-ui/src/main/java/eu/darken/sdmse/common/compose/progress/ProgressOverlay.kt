@@ -41,6 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.common.ca.toCaString
+import eu.darken.sdmse.common.compose.asProgressText
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.progress.Progress
@@ -128,7 +129,7 @@ private fun ProgressOverlayPanel(
 ) {
     val context = LocalContext.current
     val primary = data.primary.get(context)
-    val secondary = data.secondary.get(context)
+    val secondary = data.secondary.asProgressText()
 
     val count = data.count
     val subCount = data.subCount
