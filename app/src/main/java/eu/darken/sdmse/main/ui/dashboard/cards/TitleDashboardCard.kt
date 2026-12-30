@@ -1,6 +1,5 @@
 package eu.darken.sdmse.main.ui.dashboard.cards
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.Spring
@@ -47,25 +46,14 @@ import kotlinx.coroutines.launch
 import eu.darken.sdmse.common.BuildConfigWrap
 import eu.darken.sdmse.common.R as CommonR
 import eu.darken.sdmse.common.WebpageTool
+import eu.darken.sdmse.common.compose.currentOccasion
 import eu.darken.sdmse.common.compose.SdmMascot
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.upgrade.UpgradeRepo
 import eu.darken.sdmse.common.upgrade.ui.brandTitle
-
-@StringRes
-private fun getRngSlogan() = when ((0..8).random()) {
-    0 -> CommonR.string.slogan_message_0
-    1 -> CommonR.string.slogan_message_1
-    2 -> CommonR.string.slogan_message_2
-    3 -> CommonR.string.slogan_message_3
-    4 -> CommonR.string.slogan_message_4
-    5 -> CommonR.string.slogan_message_5
-    6 -> CommonR.string.slogan_message_6
-    7 -> CommonR.string.slogan_message_7
-    8 -> CommonR.string.slogan_message_8
-    else -> throw IllegalArgumentException()
-}
+import eu.darken.sdmse.common.pickSlogan
+import kotlin.random.Random
 
 internal const val TITLE_MASCOT_TEST_TAG = "dashboard.title.mascot"
 
@@ -84,7 +72,8 @@ internal fun TitleDashboardCard(
     item: TitleDashboardCardItem,
     mascotTopBump: Int = 0,
 ) {
-    val slogan = remember { getRngSlogan() }
+    val occasion = currentOccasion()
+    val slogan = remember(occasion) { pickSlogan(occasion, Random) }
     val sloganText = stringResource(slogan)
     val isPro = item.upgradeInfo?.isPro == true
     val titleText = brandTitle(includeQualifier = isPro, highlightQualifier = isPro)

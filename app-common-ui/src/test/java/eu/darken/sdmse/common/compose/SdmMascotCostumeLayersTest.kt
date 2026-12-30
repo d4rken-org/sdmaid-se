@@ -7,6 +7,7 @@ import com.airbnb.lottie.LottieDrawable
 import com.airbnb.lottie.model.KeyPath
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldBeUnique
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
 import org.json.JSONArray
@@ -48,9 +49,7 @@ class SdmMascotCostumeLayersTest : BaseTest() {
         drawable.resolveKeyPath(KeyPath(MASCOT_ROOT_LAYER, CUP_HANDLE_LAYER, "**")).shouldNotBeEmpty()
     }
 
-    // A costume only ever turns its own layer on, so a visible default would stack every cup all year.
-    @Test
-    fun `every cup costume layer starts hidden`() {
+    private val rootLayers by lazy {
         val animation = ApplicationProvider.getApplicationContext<Context>().assets
             .open(MASCOT_ANIMATION.assetName)
             .bufferedReader()
@@ -58,9 +57,14 @@ class SdmMascotCostumeLayersTest : BaseTest() {
         val rootRef = animation.getJSONArray("layers").objects()
             .single { it.getString("nm") == MASCOT_ROOT_LAYER }
             .getString("refId")
-        val rootLayers = animation.getJSONArray("assets").objects()
+        animation.getJSONArray("assets").objects()
             .single { it.optString("id") == rootRef }
             .getJSONArray("layers").objects()
+    }
+
+    // A costume only ever turns its own layer on, so a visible default would stack every cup all year.
+    @Test
+    fun `every cup costume layer starts hidden`() {
         CupCostume.entries.forEach { costume ->
             val opacity = rootLayers.single { it.getString("nm") == costume.layerName }
                 .getJSONObject("ks")
@@ -70,6 +74,28 @@ class SdmMascotCostumeLayersTest : BaseTest() {
                 opacity.getDouble("k") shouldBe 0.0
             }
         }
+    }
+
+    // A costume layer on another parent or timeline would sit still or vanish while the cup moves.
+    @Test
+    fun `every cup costume layer follows the cup`() {
+        val body = rootLayers.single { it.getString("nm") == "cup_body" }
+        CupCostume.entries.forEach { costume ->
+            val layer = rootLayers.single { it.getString("nm") == costume.layerName }
+            withClue(costume) {
+                layer.getInt("parent") shouldBe body.getInt("parent")
+                layer.getDouble("ip") shouldBe body.getDouble("ip")
+                layer.getDouble("op") shouldBe body.getDouble("op")
+                layer.getDouble("st") shouldBe body.getDouble("st")
+                layer.getJSONObject("ks").getJSONObject("p").toString() shouldBe
+                    body.getJSONObject("ks").getJSONObject("p").toString()
+            }
+        }
+    }
+
+    @Test
+    fun `layer indices are unique`() {
+        rootLayers.map { it.getInt("ind") }.shouldBeUnique()
     }
 
     private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }

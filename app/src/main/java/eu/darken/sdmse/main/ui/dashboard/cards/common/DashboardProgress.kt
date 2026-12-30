@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.darken.sdmse.common.ca.toCaString
 import eu.darken.sdmse.common.compose.asComposable
+import eu.darken.sdmse.common.compose.asProgressText
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.progress.Progress
@@ -163,7 +164,7 @@ internal fun DashboardProgress(progress: Progress.Data) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            val secondary = progress.secondary.asComposable()
+            val secondary = progress.secondary.asProgressText()
             if (secondary.isNotEmpty()) {
                 Text(
                     text = secondary,

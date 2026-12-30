@@ -12,6 +12,28 @@
     <string name="slogan_message_6">Bytes, be gone!</string>
     <string name="slogan_message_7">Free space, happy place.</string>
     <string name="slogan_message_8">Never Gonna Give You Up.</string>
+    <!-- Halloween dashboard slogan under the app name. -->
+    <string name="slogan_halloween_message_0">No tricks, just a clean device.</string>
+    <!-- Halloween dashboard slogan under the app name. -->
+    <string name="slogan_halloween_message_1">Spooky clean.</string>
+    <!-- St. Patrick's Day dashboard slogan under the app name. -->
+    <string name="slogan_stpatricks_message_0">Feeling lucky?</string>
+    <!-- St. Patrick's Day dashboard slogan under the app name. -->
+    <string name="slogan_stpatricks_message_1">Finding your pot of free space.</string>
+    <!-- April Fools' Day dashboard slogan under the app name. -->
+    <string name="slogan_aprilfools_message_0">No fooling around.</string>
+    <!-- April Fools' Day dashboard slogan under the app name. -->
+    <string name="slogan_aprilfools_message_1">Seriously clean.</string>
+    <!-- Oktoberfest dashboard slogan under the app name. -->
+    <string name="slogan_oktoberfest_message_0">Prost!</string>
+    <!-- Oktoberfest dashboard slogan under the app name. -->
+    <string name="slogan_oktoberfest_message_1">Free space on tap.</string>
+    <!-- Christmas dashboard slogan under the app name. -->
+    <string name="slogan_xmas_message_0">Checking your files twice.</string>
+    <!-- Christmas dashboard slogan under the app name. -->
+    <string name="slogan_xmas_message_1">On the nice list.</string>
+    <!-- New Year dashboard slogan under the app name. -->
+    <string name="slogan_newyear_message_0">Fresh start, free space.</string>
 
     <string name="general_thank_you_label">Thank you</string>
 
@@ -71,6 +93,42 @@
     <string name="general_progress_loading_egg_11">This is fine</string>
     <string name="general_progress_loading_egg_12">Please hold</string>
     <string name="general_progress_loading_egg_13">At least you\'re not on hold</string>
+    <!-- Playful Halloween loading message. -->
+    <string name="general_progress_loading_egg_halloween_0">Exorcising the cache</string>
+    <!-- Playful Halloween loading message. -->
+    <string name="general_progress_loading_egg_halloween_1">Counting the skeletons in your closet</string>
+    <!-- Playful Halloween loading message. -->
+    <string name="general_progress_loading_egg_halloween_2">Carving the pumpkins</string>
+    <!-- Playful Halloween loading message. -->
+    <string name="general_progress_loading_egg_halloween_3">Checking under the bed for zombie processes</string>
+    <!-- Playful St. Patrick's Day loading message. -->
+    <string name="general_progress_loading_egg_stpatricks_0">Chasing the rainbow to the pot of gold</string>
+    <!-- Playful St. Patrick's Day loading message. -->
+    <string name="general_progress_loading_egg_stpatricks_1">Searching for a four-leaf clover</string>
+    <!-- Playful St. Patrick's Day loading message. -->
+    <string name="general_progress_loading_egg_stpatricks_2">Bribing the leprechauns</string>
+    <!-- Playful April Fools' Day loading message. -->
+    <string name="general_progress_loading_egg_aprilfools_0">Loading. Or am I?</string>
+    <!-- Playful April Fools' Day loading message. -->
+    <string name="general_progress_loading_egg_aprilfools_1">Turning it off and on again</string>
+    <!-- Playful Oktoberfest loading message. -->
+    <string name="general_progress_loading_egg_oktoberfest_0">Fetching more pretzels</string>
+    <!-- Playful Christmas loading message. -->
+    <string name="general_progress_loading_egg_xmas_0">Checking the list twice</string>
+    <!-- Playful Christmas loading message. -->
+    <string name="general_progress_loading_egg_xmas_1">Wrapping your files</string>
+    <!-- Playful Christmas loading message. -->
+    <string name="general_progress_loading_egg_xmas_2">Untangling the fairy lights</string>
+    <!-- Playful Christmas loading message. -->
+    <string name="general_progress_loading_egg_xmas_3">Feeding the reindeer</string>
+    <!-- Playful New Year loading message. -->
+    <string name="general_progress_loading_egg_newyear_0">Counting down to midnight</string>
+    <!-- Playful New Year loading message. -->
+    <string name="general_progress_loading_egg_newyear_1">Popping the champagne</string>
+    <!-- Playful New Year loading message. -->
+    <string name="general_progress_loading_egg_newyear_2">Drafting resolutions nobody will keep</string>
+    <!-- Playful New Year loading message. -->
+    <string name="general_progress_loading_egg_newyear_3">Sweeping out the old year</string>
     <string name="general_help_action">Help</string>
     <string name="general_continue">Continue</string>
     <string name="general_progress_queued">In queue</string>

@@ -5,9 +5,11 @@ import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,18 +35,15 @@ import com.airbnb.lottie.compose.LottieDynamicProperties
 import com.airbnb.lottie.compose.LottieDynamicProperty
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.airbnb.lottie.model.KeyPath
+import eu.darken.sdmse.common.occasion.Occasions
 import eu.darken.sdmse.common.ui.R
-import java.time.LocalDate
-import java.time.Month
-import java.time.temporal.ChronoUnit
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 sealed interface SdmMascotMode {
+    /** Dresses up for the current occasion. */
     data object Animated : SdmMascotMode
-    data object Halloween : SdmMascotMode
-    data object Christmas : SdmMascotMode
-    data object NewYear : SdmMascotMode
+
+    /** New Year hat with the plain cup, whatever the date. */
     data object Party : SdmMascotMode
 }
 
@@ -92,6 +91,45 @@ private val HALLOWEEN_HAT = HatConfig(
     visibleBottom = 0.2508f,
 )
 
+private val ST_PATRICKS_HAT = HatConfig(
+    drawableRes = R.drawable.mascot_hat_stpatricks,
+    rotation = 28f,
+    widthPercent = 0.54f,
+    heightPercent = 0.3725f,
+    leftPercent = 0.48f,
+    topPercent = -0.135f,
+    visibleLeft = 0.4241f,
+    visibleTop = -0.1365f,
+    visibleRight = 0.975f,
+    visibleBottom = 0.2811f,
+)
+
+private val APRIL_FOOLS_HAT = HatConfig(
+    drawableRes = R.drawable.mascot_hat_aprilfools,
+    rotation = 25f,
+    widthPercent = 0.56f,
+    heightPercent = 0.3622f,
+    leftPercent = 0.43f,
+    topPercent = -0.13f,
+    visibleLeft = 0.4147f,
+    visibleTop = -0.1338f,
+    visibleRight = 1.0266f,
+    visibleBottom = 0.2768f,
+)
+
+private val OKTOBERFEST_HAT = HatConfig(
+    drawableRes = R.drawable.mascot_hat_oktoberfest,
+    rotation = 20f,
+    widthPercent = 0.54f,
+    heightPercent = 0.3725f,
+    leftPercent = 0.48f,
+    topPercent = -0.13f,
+    visibleLeft = 0.4725f,
+    visibleTop = -0.0391f,
+    visibleRight = 1.0578f,
+    visibleBottom = 0.2572f,
+)
+
 internal const val MASCOT_ROOT_LAYER = "mascot_root"
 internal const val CUP_HANDLE_LAYER = "cup_handle"
 
@@ -100,13 +138,19 @@ internal enum class CupCostume(val layerName: String, val handleColor: Int) {
     HALLOWEEN("cup_halloween", 0xFFD35400.toInt()),
     CHRISTMAS("cup_christmas", 0xFFD62828.toInt()),
     NEW_YEAR("cup_newyear", 0xFFE0A82E.toInt()),
+    ST_PATRICKS("cup_stpatricks", 0xFF1F6B33.toInt()),
+    APRIL_FOOLS("cup_aprilfools", 0xFFD63B3B.toInt()),
+    OKTOBERFEST("cup_oktoberfest", 0xFF1E73BE.toInt()),
 }
 
-private data class MascotCostume(val hat: HatConfig, val cup: CupCostume?)
+internal data class MascotCostume(val hat: HatConfig, val cup: CupCostume?)
 
 private val HALLOWEEN_COSTUME = MascotCostume(HALLOWEEN_HAT, CupCostume.HALLOWEEN)
 private val CHRISTMAS_COSTUME = MascotCostume(CHRISTMAS_HAT, CupCostume.CHRISTMAS)
 private val NEW_YEAR_COSTUME = MascotCostume(NEW_YEAR_HAT, CupCostume.NEW_YEAR)
+private val ST_PATRICKS_COSTUME = MascotCostume(ST_PATRICKS_HAT, CupCostume.ST_PATRICKS)
+private val APRIL_FOOLS_COSTUME = MascotCostume(APRIL_FOOLS_HAT, CupCostume.APRIL_FOOLS)
+private val OKTOBERFEST_COSTUME = MascotCostume(OKTOBERFEST_HAT, CupCostume.OKTOBERFEST)
 private val PARTY_COSTUME = MascotCostume(NEW_YEAR_HAT, cup = null)
 
 @Composable
@@ -139,8 +183,7 @@ private fun SdmMascotContent(
     composition: LottieComposition?,
     mode: SdmMascotMode,
 ) {
-    // Store screenshots render previews; keep them free of whatever season they happen to be taken in.
-    val costume = resolveCostume(mode, today = if (LocalInspectionMode.current) null else LocalDate.now())
+    val costume = resolveCostume(mode, currentOccasion())
     val hat = costume?.hat
     val dynamicProperties = remember(costume?.cup) { costume?.cup?.toDynamicProperties() }
     Box(
@@ -257,26 +300,17 @@ private fun CupCostume.toDynamicProperties() = LottieDynamicProperties(
     )
 )
 
-private fun resolveCostume(mode: SdmMascotMode, today: LocalDate?): MascotCostume? = when (mode) {
+internal fun resolveCostume(mode: SdmMascotMode, occasion: Occasions.Period): MascotCostume? = when (mode) {
     SdmMascotMode.Party -> PARTY_COSTUME
-    SdmMascotMode.NewYear -> NEW_YEAR_COSTUME
-    SdmMascotMode.Christmas -> CHRISTMAS_COSTUME
-    SdmMascotMode.Halloween -> HALLOWEEN_COSTUME
-    SdmMascotMode.Animated -> when (today?.let { mascotSeasonOf(it) }) {
-        MascotSeason.NEW_YEAR -> NEW_YEAR_COSTUME
-        MascotSeason.CHRISTMAS -> CHRISTMAS_COSTUME
-        MascotSeason.HALLOWEEN -> HALLOWEEN_COSTUME
-        null -> null
+    SdmMascotMode.Animated -> when (occasion) {
+        Occasions.Period.HALLOWEEN -> HALLOWEEN_COSTUME
+        Occasions.Period.XMAS -> CHRISTMAS_COSTUME
+        Occasions.Period.NEW_YEAR -> NEW_YEAR_COSTUME
+        Occasions.Period.ST_PATRICKS -> ST_PATRICKS_COSTUME
+        Occasions.Period.APRIL_FOOLS -> APRIL_FOOLS_COSTUME
+        Occasions.Period.OKTOBERFEST -> OKTOBERFEST_COSTUME
+        Occasions.Period.NONE -> null
     }
-}
-
-internal enum class MascotSeason { HALLOWEEN, CHRISTMAS, NEW_YEAR }
-
-internal fun mascotSeasonOf(date: LocalDate): MascotSeason? = when {
-    isNewYears(date) -> MascotSeason.NEW_YEAR
-    isXmasSeason(date) -> MascotSeason.CHRISTMAS
-    isHalloweenSeason(date) -> MascotSeason.HALLOWEEN
-    else -> null
 }
 
 /**
@@ -284,7 +318,7 @@ internal fun mascotSeasonOf(date: LocalDate): MascotSeason? = when {
  * visible bounds are its opaque pixels after rotation plus a 2% margin; the frame grows to
  * include them.
  */
-private data class HatConfig(
+internal data class HatConfig(
     val drawableRes: Int,
     val rotation: Float,
     val widthPercent: Float,
@@ -297,23 +331,6 @@ private data class HatConfig(
     val visibleBottom: Float,
 )
 
-private fun isHalloweenSeason(now: LocalDate): Boolean =
-    now.month == Month.OCTOBER && now.dayOfMonth >= 24
-
-private fun isXmasSeason(now: LocalDate): Boolean {
-    val start = LocalDate.of(now.year, Month.DECEMBER, 21)
-    val end = LocalDate.of(now.year, Month.DECEMBER, 29)
-    return now.isEqual(start) || now.isEqual(end) || (now.isAfter(start) && now.isBefore(end))
-}
-
-private fun isNewYears(now: LocalDate): Boolean {
-    val newYearsEveThisYear = LocalDate.of(now.year, 12, 31)
-    val newYearsEveLastYear = LocalDate.of(now.year - 1, 12, 31)
-    val daysDifferenceThisYear = abs(ChronoUnit.DAYS.between(now, newYearsEveThisYear))
-    val daysDifferenceLastYear = abs(ChronoUnit.DAYS.between(now, newYearsEveLastYear))
-    return daysDifferenceThisYear <= 2 || daysDifferenceLastYear <= 2
-}
-
 @Preview2
 @Composable
 private fun SdmMascotPreview() {
@@ -322,20 +339,16 @@ private fun SdmMascotPreview() {
 
 @Preview2
 @Composable
-private fun SdmMascotHalloweenPreview() {
-    SdmMascotPreviewContent(mode = SdmMascotMode.Halloween)
-}
-
-@Preview2
-@Composable
-private fun SdmMascotChristmasPreview() {
-    SdmMascotPreviewContent(mode = SdmMascotMode.Christmas)
-}
-
-@Preview2
-@Composable
-private fun SdmMascotNewYearPreview() {
-    SdmMascotPreviewContent(mode = SdmMascotMode.NewYear)
+private fun SdmMascotOccasionsPreview() {
+    PreviewWrapper {
+        FlowRow {
+            Occasions.Period.entries.forEach { occasion ->
+                CompositionLocalProvider(LocalMascotOccasion provides occasion) {
+                    SdmMascot(modifier = Modifier.size(96.dp))
+                }
+            }
+        }
+    }
 }
 
 @Preview2

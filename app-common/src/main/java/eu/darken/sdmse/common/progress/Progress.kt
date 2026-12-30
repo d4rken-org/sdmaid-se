@@ -4,7 +4,7 @@ import android.content.Context
 import android.text.format.Formatter
 import eu.darken.sdmse.common.ca.CaString
 import eu.darken.sdmse.common.ca.toCaString
-import eu.darken.sdmse.common.easterEggProgressMsg
+import eu.darken.sdmse.common.LoadingEggText
 import kotlinx.coroutines.flow.Flow
 import kotlin.math.ceil
 
@@ -12,7 +12,7 @@ interface Progress {
 
     data class Data(
         val primary: CaString = eu.darken.sdmse.common.R.string.general_progress_loading.toCaString(),
-        val secondary: CaString = easterEggProgressMsg.toCaString(),
+        val secondary: CaString = LoadingEggText,
         val count: Count = Count.Indeterminate(),
         /** Progress *within* the item [count] is currently on. Null when the producer has no per-item concept. */
         val subCount: Count? = null,

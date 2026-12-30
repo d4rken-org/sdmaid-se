@@ -68,6 +68,7 @@ import eu.darken.sdmse.main.core.shortcuts.ShortcutManager
 import eu.darken.sdmse.main.ui.shortcuts.ShortcutActivity
 import eu.darken.sdmse.common.compose.tour.GuidedTourController
 import eu.darken.sdmse.common.compose.tour.LocalGuidedTourController
+import eu.darken.sdmse.common.compose.OccasionRefresh
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -124,6 +125,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 log(TAG) { "WindowInsets primed: $primedInsets" }
             }
+            OccasionRefresh()
 
             val themeState by vm.themeState.collectAsStateWithLifecycle()
 

@@ -47,6 +47,7 @@ import eu.darken.sdmse.common.hasApiLevel
 import eu.darken.sdmse.common.isValidAndroidEntryPoint
 import eu.darken.sdmse.common.pkgs.Pkg
 import eu.darken.sdmse.common.progress.Progress
+import eu.darken.sdmse.common.compose.OccasionRefresh
 import eu.darken.sdmse.main.core.AppTheme
 import eu.darken.sdmse.main.core.GeneralSettings
 import eu.darken.sdmse.setup.SetupModule
@@ -525,6 +526,7 @@ class AutomationService : AccessibilityService(), AutomationHost, AutomationServ
                         alpha = 0f
                         setContent {
                             val themeState by themeStates.collectAsState()
+                            OccasionRefresh()
                             SdmSeTheme(state = themeState) {
                                 val s by overlayState.collectAsState()
                                 AutomationOverlay(

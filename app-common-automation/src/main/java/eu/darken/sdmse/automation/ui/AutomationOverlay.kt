@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.common.ca.CaString
 import eu.darken.sdmse.common.ca.toCaString
 import eu.darken.sdmse.common.compose.SdmMascot
+import eu.darken.sdmse.common.compose.asProgressText
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.progress.Progress
@@ -163,7 +164,7 @@ private fun ControlCard(
         )
 
         Text(
-            text = progress.secondary.get(ctx),
+            text = progress.secondary.asProgressText(),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier
                 .fillMaxWidth()
