@@ -12,6 +12,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -27,7 +28,7 @@ import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.ui.SizeParser
 
-private const val KB_MULTIPLIER = 1024L
+private const val SLIDER_STEP_BYTES = 1000L
 
 @Composable
 fun SizeInputDialog(
@@ -47,12 +48,11 @@ fun SizeInputDialog(
     // current caller passes max > min, so this only guards future ones.
     val effectiveMax = maxOf(maximumSize, minimumSize)
 
-    val minKb = minimumSize / KB_MULTIPLIER
-    val maxKb = effectiveMax / KB_MULTIPLIER
+    val sliderRange = minimumSize.toFloat() / SLIDER_STEP_BYTES..effectiveMax.toFloat() / SLIDER_STEP_BYTES
 
     val initialValue = currentSize.coerceIn(minimumSize, effectiveMax)
 
-    var sliderKb by remember { mutableStateOf(initialValue.toFloat() / KB_MULTIPLIER) }
+    var sizeBytes by remember { mutableLongStateOf(initialValue) }
     var textValue by remember { mutableStateOf(Formatter.formatShortFileSize(context, initialValue)) }
     var error by remember { mutableStateOf<String?>(null) }
     var saveEnabled by remember { mutableStateOf(true) }
@@ -70,7 +70,7 @@ fun SizeInputDialog(
                         when {
                             parsed != null && parsed in minimumSize..effectiveMax -> {
                                 error = null
-                                sliderKb = parsed.toFloat() / KB_MULTIPLIER
+                                sizeBytes = parsed
                                 saveEnabled = true
                             }
                             parsed != null -> {
@@ -96,15 +96,18 @@ fun SizeInputDialog(
                 )
                 Spacer(Modifier.height(8.dp))
                 Slider(
-                    value = sliderKb.coerceIn(minKb.toFloat(), maxKb.toFloat()),
+                    value = (sizeBytes.toFloat() / SLIDER_STEP_BYTES).coerceIn(sliderRange),
                     onValueChange = { value ->
-                        sliderKb = value
-                        val bytes = value.toLong() * KB_MULTIPLIER
-                        textValue = Formatter.formatShortFileSize(context, bytes)
+                        sizeBytes = when {
+                            value <= sliderRange.start -> minimumSize
+                            value >= sliderRange.endInclusive -> effectiveMax
+                            else -> (value.toLong() * SLIDER_STEP_BYTES).coerceIn(minimumSize, effectiveMax)
+                        }
+                        textValue = Formatter.formatShortFileSize(context, sizeBytes)
                         error = null
                         saveEnabled = true
                     },
-                    valueRange = minKb.toFloat()..maxKb.toFloat(),
+                    valueRange = sliderRange,
                 )
             }
         },
@@ -115,7 +118,7 @@ fun SizeInputDialog(
                 positive = SdmDialogAction(
                     label = stringResource(R.string.general_save_action),
                     enabled = saveEnabled,
-                    onClick = { onSave(sliderKb.toLong() * KB_MULTIPLIER) },
+                    onClick = { onSave(sizeBytes) },
                 ),
                 negative = SdmDialogAction(
                     label = stringResource(R.string.general_cancel_action),
