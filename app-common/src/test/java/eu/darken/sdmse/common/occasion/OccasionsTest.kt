@@ -66,10 +66,11 @@ class OccasionsTest : BaseTest() {
 
     @Test
     fun `oktoberfest when september 1st is a saturday`() {
-        on(2029, 9, 14) shouldBe Period.NONE
-        on(2029, 9, 15) shouldBe Period.OKTOBERFEST
-        on(2029, 9, 17) shouldBe Period.OKTOBERFEST
-        on(2029, 9, 18) shouldBe Period.NONE
+        on(2029, 9, 15) shouldBe Period.NONE
+        on(2029, 9, 21) shouldBe Period.NONE
+        on(2029, 9, 22) shouldBe Period.OKTOBERFEST
+        on(2029, 9, 24) shouldBe Period.OKTOBERFEST
+        on(2029, 9, 25) shouldBe Period.NONE
     }
 
     @Test

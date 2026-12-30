@@ -33,11 +33,10 @@ object Occasions {
         }
     }
 
-    // Saturday to Monday, two weeks after the first Saturday of September.
+    // Opening weekend, Saturday to Monday: the first Saturday on or after September 16.
     private fun isOktoberfest(today: LocalDate): Boolean {
-        val start = LocalDate.of(today.year, Month.SEPTEMBER, 1)
+        val start = LocalDate.of(today.year, Month.SEPTEMBER, 16)
             .with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY))
-            .plusWeeks(2)
         return today in start..start.plusDays(2)
     }
 
