@@ -1,6 +1,5 @@
 package eu.darken.sdmse.scheduler.ui.manager.items
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,8 +32,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.common.R as CommonR
+import eu.darken.sdmse.common.compose.layout.SdmStartEndWrapRow
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.common.toSystemTimezone
@@ -190,35 +191,35 @@ internal fun ScheduleRow(
             }
 
             Spacer(modifier = Modifier.padding(vertical = 4.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(
-                    onClick = onRemove,
-                    enabled = rowEnabled,
-                ) {
-                    Icon(
-                        Icons.TwoTone.Cancel,
-                        contentDescription = null,
-                        tint = if (rowEnabled) MaterialTheme.colorScheme.error else LocalContentColor.current,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(CommonR.string.general_remove_action),
-                        color = if (rowEnabled) MaterialTheme.colorScheme.error else LocalContentColor.current,
-                    )
-                }
-                OutlinedButton(
-                    onClick = onEdit,
-                    enabled = rowEnabled,
-                ) {
-                    Icon(Icons.TwoTone.Edit, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.scheduler_edit_schedule_action))
-                }
-            }
+            SdmStartEndWrapRow(
+                start = {
+                    TextButton(
+                        onClick = onRemove,
+                        enabled = rowEnabled,
+                    ) {
+                        Icon(
+                            Icons.TwoTone.Cancel,
+                            contentDescription = null,
+                            tint = if (rowEnabled) MaterialTheme.colorScheme.error else LocalContentColor.current,
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(CommonR.string.general_remove_action),
+                            color = if (rowEnabled) MaterialTheme.colorScheme.error else LocalContentColor.current,
+                        )
+                    }
+                },
+                end = {
+                    OutlinedButton(
+                        onClick = onEdit,
+                        enabled = rowEnabled,
+                    ) {
+                        Icon(Icons.TwoTone.Edit, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.scheduler_edit_schedule_action))
+                    }
+                },
+            )
         }
     }
 }
@@ -342,6 +343,34 @@ private fun ScheduleRowEnabledWithCommandsPreview() {
                     commandsAfterSchedule = listOf("reboot", "echo done"),
                 ),
                 showCommands = true,
+                onEdit = {},
+                onToggle = {},
+                onRemove = {},
+                onToggleCorpseFinder = {},
+                onToggleSystemCleaner = {},
+                onToggleAppCleaner = {},
+                onEditCommands = {},
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, fontScale = 2f, locale = "fr")
+@Composable
+private fun ScheduleRowLargeFontPreview() {
+    PreviewWrapper {
+        Box(modifier = Modifier.padding(16.dp)) {
+            ScheduleRow(
+                schedule = Schedule(
+                    id = "preview",
+                    label = "Daily clean",
+                    hour = 22,
+                    minute = 0,
+                    useCorpseFinder = true,
+                    useSystemCleaner = true,
+                    useAppCleaner = false,
+                ),
+                showCommands = false,
                 onEdit = {},
                 onToggle = {},
                 onRemove = {},

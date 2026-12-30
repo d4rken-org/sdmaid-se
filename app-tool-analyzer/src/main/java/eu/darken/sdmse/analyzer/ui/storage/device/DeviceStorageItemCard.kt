@@ -1,19 +1,20 @@
 package eu.darken.sdmse.analyzer.ui.storage.device
 
 import android.text.format.Formatter
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.KeyboardArrowRight
 import androidx.compose.material.icons.twotone.Lock
 import androidx.compose.material.icons.twotone.Memory
 import androidx.compose.material.icons.twotone.SdCard
 import androidx.compose.material.icons.twotone.Usb
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
@@ -29,11 +30,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.darken.sdmse.analyzer.R
 import eu.darken.sdmse.analyzer.core.device.DeviceStorage
 import eu.darken.sdmse.analyzer.ui.storage.preview.previewDeviceStorage
 import eu.darken.sdmse.common.ByteFormatter
+import eu.darken.sdmse.common.compose.layout.SdmStartEndWrapRow
 import eu.darken.sdmse.common.compose.preview.Preview2
 import eu.darken.sdmse.common.compose.preview.PreviewWrapper
 import eu.darken.sdmse.stats.core.db.SpaceSnapshotEntity
@@ -130,28 +133,30 @@ internal fun DeviceStorageItemCard(
 
             Spacer(Modifier.size(12.dp))
 
-            // Capacity: available + total text, with the bar directly beneath its own numbers.
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                val freeQuantity = ByteFormatter.stripSizeUnit(formattedFree)?.roundToInt() ?: 1
-                val availableText = pluralStringResource(
-                    R.plurals.analyzer_space_available,
-                    freeQuantity,
-                    formattedFree,
-                )
-                Text(
-                    text = "$availableText · $percentUsed%",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (percentUsed > 95) MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = "$formattedUsed / $formattedTotal",
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
+            // Capacity: available + total text, with the bar directly beneath its own numbers. The total
+            // moves to its own line when both don't fit.
+            val freeQuantity = ByteFormatter.stripSizeUnit(formattedFree)?.roundToInt() ?: 1
+            val availableText = pluralStringResource(
+                R.plurals.analyzer_space_available,
+                freeQuantity,
+                formattedFree,
+            )
+            SdmStartEndWrapRow(
+                start = {
+                    Text(
+                        text = "$availableText · $percentUsed%",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (percentUsed > 95) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.onSurface,
+                    )
+                },
+                end = {
+                    Text(
+                        text = "$formattedUsed / $formattedTotal",
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                },
+            )
 
             Spacer(Modifier.size(8.dp))
 
@@ -163,37 +168,43 @@ internal fun DeviceStorageItemCard(
             Spacer(Modifier.size(16.dp))
 
             // Trend zone at the bottom: a divider, then the delta sentence + the explicit
-            // "Storage Trend" button on one row. The button is the only path into the history
-            // screen. Free users get a lock badge so the upgrade jump is expected, not a surprise.
+            // "Storage Trend" button on one row, the button moving to its own line when both don't
+            // fit. The button is the only path into the history screen. Free users get a lock badge
+            // so the upgrade jump is expected, not a surprise.
             if (row.snapshots.size >= 2) {
                 HorizontalDivider(
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TrendDeltaText(
-                        modifier = Modifier.weight(1f),
-                        snapshots = row.snapshots,
-                    )
-                    TextButton(onClick = onTrendClick) {
-                        if (!row.isPro) {
-                            Icon(
-                                imageVector = Icons.TwoTone.Lock,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
+                SdmStartEndWrapRow(
+                    start = { TrendDeltaText(snapshots = row.snapshots) },
+                    end = {
+                        // Fixed radius: the default full pill grows its corners with the button and clips a
+                        // wrapped label; at the default button height this is the same pill.
+                        TextButton(
+                            onClick = onTrendClick,
+                            shape = RoundedCornerShape(ButtonDefaults.MinHeight / 2),
+                        ) {
+                            if (!row.isPro) {
+                                Icon(
+                                    imageVector = Icons.TwoTone.Lock,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(Modifier.size(4.dp))
+                            }
+                            // Weighted so a label wider than the line wraps and leaves room for the arrow.
+                            Text(
+                                text = stringResource(StatsR.string.stats_storage_trend_action),
+                                modifier = Modifier.weight(1f, fill = false),
                             )
-                            Spacer(Modifier.size(4.dp))
+                            Icon(
+                                imageVector = Icons.AutoMirrored.TwoTone.KeyboardArrowRight,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
                         }
-                        Text(text = stringResource(StatsR.string.stats_storage_trend_action))
-                        Icon(
-                            imageVector = Icons.AutoMirrored.TwoTone.KeyboardArrowRight,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
+                    },
+                )
             }
         }
     }
@@ -263,6 +274,38 @@ private fun DeviceStorageItemCardProPreview() {
 @Preview2
 @Composable
 private fun DeviceStorageItemCardFreePreview() {
+    PreviewWrapper {
+        DeviceStorageItemCard(
+            row = DeviceStorageViewModel.Row(
+                storage = previewDeviceStorage(),
+                snapshots = previewSnapshots(),
+                isPro = false,
+            ),
+            onClick = {},
+            onTrendClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 328, fontScale = 2f, locale = "fr")
+@Composable
+private fun DeviceStorageItemCardProLargeFontPreview() {
+    PreviewWrapper {
+        DeviceStorageItemCard(
+            row = DeviceStorageViewModel.Row(
+                storage = previewDeviceStorage(),
+                snapshots = previewSnapshots(),
+                isPro = true,
+            ),
+            onClick = {},
+            onTrendClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 328, fontScale = 2f, locale = "fr")
+@Composable
+private fun DeviceStorageItemCardFreeLargeFontPreview() {
     PreviewWrapper {
         DeviceStorageItemCard(
             row = DeviceStorageViewModel.Row(
