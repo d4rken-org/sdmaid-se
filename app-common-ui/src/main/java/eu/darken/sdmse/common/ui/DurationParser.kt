@@ -15,6 +15,20 @@ class DurationParser(private val context: Context) {
         RegexOption.IGNORE_CASE
     )
 
+    private val units: List<Pair<Int, KFunction1<Long, Duration?>>> = listOf(
+        R.plurals.general_age_hours to Duration::ofHours,
+        R.plurals.general_age_days to Duration::ofDays,
+    )
+
+    private val allLabels: List<Pair<Set<String>, KFunction1<Long, Duration?>>> by lazy {
+        units.map { (res, toDuration) ->
+            val labels = SAMPLE_QUANTITIES
+                .map { context.getQuantityString2(res, it).filterNot { c -> c.isDigit() }.trim().lowercase() }
+                .toSet()
+            labels to toDuration
+        }
+    }
+
     fun parse(input: String): Duration? {
         val normalizedInput = input.trim()
         val match = ageSplitRegex.matchEntire(normalizedInput) ?: return null
@@ -27,14 +41,19 @@ class DurationParser(private val context: Context) {
 
         val unit = unitRaw.lowercase()
 
-        val localizedUnits: List<Pair<String, KFunction1<Long, Duration?>>> = listOf(
-            context.getQuantityString2(R.plurals.general_age_hours, value.toInt()).lowercase() to Duration::ofHours,
-            context.getQuantityString2(R.plurals.general_age_days, value.toInt()).lowercase() to Duration::ofDays
-        )
+        // Exact form, then the typed number's own form, then any form: inputs accepted before keep their meaning
+        val toDuration = allLabels.firstOrNull { (labels, _) -> unit in labels }?.second
+            ?: units.firstOrNull { (res, _) ->
+                context.getQuantityString2(res, value.toInt()).lowercase().contains(unit)
+            }?.second
+            ?: allLabels.firstOrNull { (labels, _) -> labels.any { it.contains(unit) } }?.second
+            ?: return null
 
-        return localizedUnits
-            .firstOrNull { (label, _) -> label.contains(unit) }
-            ?.second
-            ?.invoke(value)
+        return toDuration(value)
+    }
+
+    companion object {
+        // fr/es/it/pt select the "many" form only for large round numbers such as 1,000,000
+        private val SAMPLE_QUANTITIES = (0..199) + 1_000_000
     }
 }
