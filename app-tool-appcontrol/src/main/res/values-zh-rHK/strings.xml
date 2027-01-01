@@ -103,7 +103,7 @@
         <item quantity="other">已停止 %d 個應用程式</item>
     </plurals>
     <string name="appcontrol_automation_title">自動化</string>
-    <string name="appcontrol_automation_subtitle_force_stopping">強制停止 %s</string>
+    <string name="appcontrol_automation_subtitle_force_stopping">正在強制停止…</string>
     <string name="appcontrol_automation_progress_find_force_stop">尋找「強制停止」按鈕（關鍵字：%s）</string>
     <string name="appcontrol_automation_subtitle_archiving">正在封存…</string>
     <string name="appcontrol_automation_progress_find_archive">尋找「封存」按鈕（關鍵字：%s）</string>

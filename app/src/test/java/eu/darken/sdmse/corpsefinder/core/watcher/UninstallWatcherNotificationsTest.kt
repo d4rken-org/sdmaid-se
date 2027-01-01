@@ -1,9 +1,11 @@
 package eu.darken.sdmse.corpsefinder.core.watcher
 
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.PackageManager
+import android.text.format.Formatter
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.sdmse.common.ca.toCaString
 import eu.darken.sdmse.common.pkgs.toPkgId
@@ -92,6 +94,63 @@ class UninstallWatcherNotificationsTest : BaseTest() {
         )
 
         assertChannelCreatedAndPosted()
+    }
+
+    private fun postedText(): String? = Shadows.shadowOf(notificationManager)
+        .getNotification(NOTIFICATION_ID)
+        .shouldNotBeNull()
+        .extras
+        .getCharSequence(Notification.EXTRA_TEXT)
+        ?.toString()
+
+    private fun postDeletion(deletedItems: Int) = notifications().notifyOfDeletion(
+        ExternalWatcherResult.Deletion(
+            appName = "Example".toCaString(),
+            pkgId = "com.example.app".toPkgId(),
+            deletedItems = deletedItems,
+            freedSpace = 1_000_000L,
+        ),
+    )
+
+    private fun postScan(foundItems: Int) = notifications().notifyOfScan(
+        ExternalWatcherResult.Scan(
+            pkgId = "com.example.app".toPkgId(),
+            foundItems = foundItems,
+        ),
+    )
+
+    @Test
+    @Config(qualifiers = "ka-rGE")
+    fun `Georgian deletion result with one item posts the translated text`() {
+        postDeletion(deletedItems = 1)
+
+        val size = Formatter.formatShortFileSize(context, 1_000_000L)
+        postedText() shouldBe "გასუფთავება წარმატებით დასრულდა (Example): გათავისუფლდა $size, წაიშალა 1 ელემენტი."
+    }
+
+    @Test
+    @Config(qualifiers = "ka-rGE")
+    fun `Georgian deletion result with two items posts the translated text`() {
+        postDeletion(deletedItems = 2)
+
+        val size = Formatter.formatShortFileSize(context, 1_000_000L)
+        postedText() shouldBe "გასუფთავება წარმატებით დასრულდა (Example): გათავისუფლდა $size, წაიშალა 2 ელემენტი."
+    }
+
+    @Test
+    @Config(qualifiers = "ka-rGE")
+    fun `Georgian scan result with one item posts the translated text`() {
+        postScan(foundItems = 1)
+
+        postedText() shouldBe "com.example.app-ის წაშლის შემდეგ ნაპოვნია 1 ნარჩენი."
+    }
+
+    @Test
+    @Config(qualifiers = "ka-rGE")
+    fun `Georgian scan result with two items posts the translated text`() {
+        postScan(foundItems = 2)
+
+        postedText() shouldBe "com.example.app-ის წაშლის შემდეგ ნაპოვნია 2 ნარჩენი."
     }
 
     companion object {

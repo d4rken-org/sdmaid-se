@@ -11,12 +11,12 @@
     <string name="corpsefinder_watcher_autodelete_title">ავტომატური წაშლა</string>
     <string name="corpsefinder_watcher_autodelete_summary">ავტომატურად წაშალოს ნებისმიერი ნარჩენი, რომელიც დაკავშირებულია წაშლილ აპთან.</string>
     <plurals name="corpsefinder_watcher_notification_scan_result">
-        <item quantity="one">%d ნარჩენი ნაპოვნია</item>
-        <item quantity="other">%d ნარჩენი ნაპოვნია</item>
+        <item quantity="one">%2$s-ის წაშლის შემდეგ ნაპოვნია %1$d ნარჩენი.</item>
+        <item quantity="other">%2$s-ის წაშლის შემდეგ ნაპოვნია %1$d ნარჩენი.</item>
     </plurals>
     <plurals name="corpsefinder_watcher_notification_delete_result">
-        <item quantity="one">%d ნარჩენი წაშლილია</item>
-        <item quantity="other">%d ნარჩენი წაშლილია</item>
+        <item quantity="one">გასუფთავება წარმატებით დასრულდა (%1$s): გათავისუფლდა %2$s, წაიშალა %3$d ელემენტი.</item>
+        <item quantity="other">გასუფთავება წარმატებით დასრულდა (%1$s): გათავისუფლდა %2$s, წაიშალა %3$d ელემენტი.</item>
     </plurals>
     <string name="corpsefinder_watcher_notification_delete_action">ნარჩენების წაშლა</string>
     <string name="corpsefinder_filter_publicmedia_label">საზოგადოებრივი მედია</string>
