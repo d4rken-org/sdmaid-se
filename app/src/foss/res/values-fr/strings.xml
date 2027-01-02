@@ -2,7 +2,7 @@
 <resources>
     <string name="upgrades_dashcard_title">Surclassez SD Maid SE</string>
     <string name="upgrades_dashcard_body">Débloquez des fonctions supplémentaires et devenez mécène pour soutenir la poursuite du développement.</string>
-    <string name="upgrades_dashcard_upgrade_action">Surclassez l’appli</string>
+    <string name="upgrades_dashcard_upgrade_action">Surclasser l’appli</string>
     <string name="upgrade_screen_title">Soutenir SD Maid</string>
     <string name="upgrade_screen_preamble">SD Maid n’affiche pas de publicités et ne vend pas vos données. La poursuite du développement n’est possible que grâce à vous.</string>
     <string name="upgrade_screen_how_title">Comment aider</string>

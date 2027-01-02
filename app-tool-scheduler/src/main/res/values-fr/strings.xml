@@ -23,7 +23,7 @@
     </plurals>
     <string name="scheduler_inaccurate_execution_hint">Les heures d’exécution prévues sont approximatives. Android peut avancer ou retarder l’exécution des tâches pour économiser la batterie.</string>
     <string name="scheduler_no_active_schedules_subtitle">Aucune programmation n’est active</string>
-    <string name="scheduler_setting_nopowersaving_title">Ignorer en mode d’économie d’énergie</string>
+    <string name="scheduler_setting_nopowersaving_title">Ignorer si la batterie est faible</string>
     <string name="scheduler_setting_nopowersaving_summary">L’exécution programmée sera ignorée si l’appareil est en mode d’économie d’énergie.</string>
     <string name="scheduler_setting_charging_title">Ignorer si l’appareil n’est pas en cours de recharge</string>
     <string name="scheduler_setting_charging_summary">La tâche programmée sera ignorée si l’appareil n’est pas en cours de recharge.</string>

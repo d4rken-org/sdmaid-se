@@ -124,12 +124,12 @@
     <string name="appcontrol_item_lastupdate_x_label">Dernière mise à jour : %s</string>
     <string name="appcontrol_item_installedat_x_label">Installée le : %s</string>
     <string name="appcontrol_apk_hash_label">SHA-256 (APK de base)</string>
-    <string name="appcontrol_apk_hash_loading_label">Calcul en cours…</string>
+    <string name="appcontrol_apk_hash_loading_label">Calcul…</string>
     <string name="appcontrol_apk_hash_unavailable_label">Non disponible</string>
-    <string name="appcontrol_apk_hash_split_description">Cette appli est installée sous forme de plusieurs fichiers APK. Seul l’APK de base est haché.</string>
-    <string name="appcontrol_apk_hash_copied_message">SHA-256 copié dans le presse-papiers</string>
+    <string name="appcontrol_apk_hash_split_description">Cette appli est installée sous forme de plusieurs fichiers APK. Seule l’empreinte SHA-256 de l’APK de base est calculée.</string>
+    <string name="appcontrol_apk_hash_copied_message">Empreinte SHA-256 copiée dans le presse-papiers</string>
     <string name="shortcut_appcontrol_short">Gestion des applis</string>
-    <string name="shortcut_appcontrol_long">Gérez les applis installées</string>
+    <string name="shortcut_appcontrol_long">Gérer les applis installées</string>
     <string name="tour_appcontrol_search_body">Recherchez une appli par son nom. Cela est utile si de nombreuses applis sont installées sur votre appareil.</string>
     <string name="tour_appcontrol_filter_body">Affinez la liste selon le type d’appli (système ou non système), l’état d’activation, l’activité récente, etc. Les filtres actifs s’affichent ici sous forme de puces.</string>
     <string name="tour_appcontrol_sort_body">Triez les applis par nom, date d’installation, dernière mise à jour, taille ou temps d’écran. Touchez la même option pour inverser l’ordre de tri.</string>

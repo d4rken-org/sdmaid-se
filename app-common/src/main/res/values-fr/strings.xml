@@ -24,7 +24,7 @@
     <string name="general_cancel_action">Annuler</string>
     <string name="general_discard_action">Abandonner</string>
     <string name="general_reset_action">Réinitialiser</string>
-    <string name="general_drag_handle_description">Faire glisser pour réorganiser</string>
+    <string name="general_drag_handle_description">Faites glisser pour réorganiser</string>
     <string name="general_save_action">Enregistrer</string>
     <string name="general_gotit_action">J’ai compris</string>
     <string name="general_fix_action">Corriger</string>
@@ -39,7 +39,7 @@
     <string name="general_dismiss_action">Ignorer</string>
     <string name="general_manage_action">Gérer</string>
     <string name="general_error_label">Erreur</string>
-    <string name="general_upgrade_action">Surclassez l’appli</string>
+    <string name="general_upgrade_action">Surclasser l’appli</string>
     <string name="general_refresh_action">Actualiser</string>
     <string name="general_retry_action">Réessayer</string>
     <string name="general_progress_searching">Recherche…</string>

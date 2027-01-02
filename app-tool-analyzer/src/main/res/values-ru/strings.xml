@@ -73,9 +73,9 @@
     <string name="analyzer_content_delete_incomplete_title">Удаление не завершено</string>
     <plurals name="analyzer_content_delete_failed_x_items">
         <item quantity="one">Не удалось удалить %d элемент. Его часть могла уже быть удалена.</item>
-        <item quantity="few">Не удалось удалить %d элемента. Их части могли уже быть удалены.</item>
-        <item quantity="many">Не удалось удалить %d элементов. Их части могли уже быть удалены.</item>
-        <item quantity="other">Не удалось удалить %d элемента. Их части могли уже быть удалены.</item>
+        <item quantity="few">Не удалось удалить %d элем. Их части могли уже быть удалены.</item>
+        <item quantity="many">Не удалось удалить %d элем. Их части могли уже быть удалены.</item>
+        <item quantity="other">Не удалось удалить %d элем. Их части могли уже быть удалены.</item>
     </plurals>
     <plurals name="analyzer_content_delete_failed_more_x">
         <item quantity="one">…и ещё %d.</item>

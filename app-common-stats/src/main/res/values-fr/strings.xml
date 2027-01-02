@@ -26,7 +26,7 @@
     </plurals>
     <string name="stats_report_status_partial_success">Réussite partielle</string>
     <string name="stats_report_status_partial_failure">Échec</string>
-    <string name="stats_settings_desc">Configurez les statistiques, les relevés et la conservation des données de SD Maid.</string>
+    <string name="stats_settings_desc">Configurer les statistiques, les relevés et la conservation des données de SD Maid.</string>
     <string name="stats_settings_retention_category">Conservation</string>
     <string name="stats_settings_retention_reports_label">Relevés généraux</string>
     <string name="stats_settings_retention_reports_desc">Nombre de jours de conservation des relevés de base des opérations de SD Maid.</string>
@@ -48,7 +48,7 @@
     <string name="stats_space_history_range_180d">180 jours</string>
     <string name="stats_space_history_range_365d">1 an</string>
     <string name="stats_space_history_storage_title">Mémoire</string>
-    <string name="stats_space_history_current_free_label">Actuellement libre</string>
+    <string name="stats_space_history_current_free_label">Espace libre actuellement</string>
     <string name="stats_space_history_current_used_label">Espace occupé actuellement</string>
     <string name="stats_space_history_min_label">Espace occupé minimal</string>
     <string name="stats_space_history_max_label">Espace occupé maximal</string>
